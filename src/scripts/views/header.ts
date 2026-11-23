@@ -13,7 +13,7 @@ onPage('[data-burger]', ({ signal }) => {
   };
   b.addEventListener('click', () => set(b.getAttribute('aria-expanded') !== 'true'));
   nav.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) set(false); });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && b.getAttribute('aria-expanded') === 'true') { set(false); b.focus(); } }, { signal });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && b.getAttribute('aria-expanded') === 'true') { e.preventDefault(); set(false); b.focus(); } }, { signal });
   matchMedia('(min-width: 761px)').addEventListener('change', (m) => { if (m.matches) set(false); }, { signal });
 });
 // le menu se referme à chaque changement de page

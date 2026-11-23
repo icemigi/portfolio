@@ -160,7 +160,7 @@ onPage('.screens-host.case', (ctx) => {
     host.addEventListener('screens:above', () => { if (prev && !leaving) { leaving = true; navigate(prev.href); } });
     // Échap : retour à la page Projets (l'objet repart à sa place sur la scène) — sauf menu ouvert
     addEventListener('keydown', (e) => {
-      if (e.key !== 'Escape' || e.defaultPrevented || document.documentElement.classList.contains('menu-open')) return;
+      if (e.key !== 'Escape' || e.defaultPrevented) return; // Échap déjà pris (menu, mode dev) : on reste
       navigate(`/${document.documentElement.lang === 'fr' ? 'fr' : 'en'}/work/`);
     }, { signal: ctx.signal });
     ring.addEventListener('click', (e) => { e.preventDefault(); open(); });

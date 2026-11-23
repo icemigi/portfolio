@@ -103,7 +103,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
   addEventListener('keydown', (e) => {
     const target = e.target as HTMLElement;
     if (target && (target.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(target.tagName))) return;
-    if (e.key === 'Escape' && html.hasAttribute('data-dev')) { toggle(false); return; }
+    if (e.key === 'Escape' && html.hasAttribute('data-dev')) { e.preventDefault(); toggle(false); return; }
     if (e.key.length !== 1) return;
     buffer = (buffer + e.key.toLowerCase()).slice(-3);
     if (buffer === 'dev') { toggle(!html.hasAttribute('data-dev')); buffer = ''; }

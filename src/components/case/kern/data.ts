@@ -24,9 +24,6 @@ const D = {
   word: { w: wW, reg1: wR, reg2: wR },
 };
 
-export const kernD = D;
-export type KernD = typeof D;
-
 export function kernData(fr: boolean) {
   // carrousels : dossiers post 1, 2, 3 (public/work/kern-outdoor/car/p<n>-<i>.webp, 720 × 960)
   const CAR = [
