@@ -37,7 +37,7 @@ export const cv: Record<Lang, Cv> = {
         { when: '2025 — auj.', what: 'Conseiller spécialisé randonnée & matériel technique', where: 'Commerce de sport', items: [
           'Expertise produit et conseil technique sur l’équipement outdoor (randonnée, bivouac, textile technique).',
         ] },
-        { when: '2018 — 2020', what: 'Designer web & graphique (alternance et stage)', where: 'Agence DOERS · Paris', items: [
+        { when: '2019 — 2021', what: 'Designer UX/UI junior (stage puis alternance)', where: 'Agence DOERS · Paris', items: [
           'Sites interactifs, déclinaisons de chartes, direction artistique, micro-interactions et assets graphiques pour des comptes dont PlayStation, Chanel, Nespresso.',
           'Direction artistique de tournage : set design et scénographie visuelle pour campagnes et shootings de marques.',
         ] },
@@ -62,7 +62,7 @@ export const cv: Record<Lang, Cv> = {
       ] },
       { id: 'formation', cmd: ['formation', 'education', 'edu'], title: 'formation', entries: [
         { when: '2018 — 2021', what: 'Bachelor Web, option Front-End & UI Design', where: 'HETIC' },
-        { when: '2015 — 2017', what: 'Informatique, algorithmique & développement système', where: 'École 42 · C/C++, POO, architecture logicielle, Git' },
+        { when: '2015 — 2018', what: 'Informatique, algorithmique & développement système', where: 'École 42 · C/C++, POO, architecture logicielle, Git' },
         { what: 'Design graphique, typographie et dessin de caractères', where: 'autodidacte' },
       ] },
       { id: 'outils', cmd: ['outils', 'tools', 'stack'], title: 'outils & méthodes', list: [
@@ -123,7 +123,7 @@ export const cv: Record<Lang, Cv> = {
         { when: '2025 — now', what: 'Hiking & technical gear specialist advisor', where: 'Sports retail', items: [
           'Product expertise and technical advice on outdoor equipment (hiking, bivouac, technical apparel).',
         ] },
-        { when: '2018 — 2020', what: 'Web & graphic designer (work-study and internship)', where: 'DOERS agency · Paris', items: [
+        { when: '2019 — 2021', what: 'Junior UX/UI designer (internship, then work-study)', where: 'DOERS agency · Paris', items: [
           'Interactive websites, brand guideline adaptations, art direction, micro-interactions and graphic assets for accounts including PlayStation, Chanel, Nespresso.',
           'Shoot art direction: set design and visual scenography for brand campaigns and shoots.',
         ] },
@@ -148,7 +148,7 @@ export const cv: Record<Lang, Cv> = {
       ] },
       { id: 'formation', cmd: ['education', 'formation', 'edu'], title: 'education', entries: [
         { when: '2018 — 2021', what: 'Bachelor’s in Web, Front-End & UI Design', where: 'HETIC' },
-        { when: '2015 — 2017', what: 'Computer science, algorithms & systems development', where: 'École 42 · C/C++, OOP, software architecture, Git' },
+        { when: '2015 — 2018', what: 'Computer science, algorithms & systems development', where: 'École 42 · C/C++, OOP, software architecture, Git' },
         { what: 'Graphic design, typography and type design', where: 'self-taught' },
       ] },
       { id: 'outils', cmd: ['tools', 'outils', 'stack'], title: 'tools & methods', list: [

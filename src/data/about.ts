@@ -57,8 +57,8 @@ export const stackBanners = [
 
 // Parcours : {m:…} = note datée accrochée au mot ; {v:n} = vignette.
 export const path = {
-  fr: "Indépendant depuis 2020{m:2020 —}, pour des artistes {v:0} et des marques. Avant, designer chez DOERS à Paris{m:2018 — 20} pour PlayStation {l:playstation}, Nespresso {l:nespresso} et Chanel {l:chanel}. Formé à HETIC{m:2018 — 21} et à l'École 42{m:2015 — 17}.",
-  en: 'Independent since 2020{m:2020 —}, for artists {v:0} and brands. Before that, designer at DOERS in Paris{m:2018 — 20} for PlayStation {l:playstation}, Nespresso {l:nespresso} and Chanel {l:chanel}. Trained at HETIC{m:2018 — 21} and École 42{m:2015 — 17}.',
+  fr: "Indépendant depuis 2020{m:2020 —}, pour des artistes {v:0} et des marques. Avant, designer chez DOERS à Paris{m:2019 — 21} pour PlayStation {l:playstation}, Nespresso {l:nespresso} et Chanel {l:chanel}. Formé à HETIC{m:2018 — 21} et à l'École 42{m:2015 — 18}.",
+  en: 'Independent since 2020{m:2020 —}, for artists {v:0} and brands. Before that, designer at DOERS in Paris{m:2019 — 21} for PlayStation {l:playstation}, Nespresso {l:nespresso} and Chanel {l:chanel}. Trained at HETIC{m:2018 — 21} and École 42{m:2015 — 18}.',
 };
 export const pathVigs: Vig[] = [
   { src: '', label: { fr: 'pochette', en: 'cover' } },
