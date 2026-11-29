@@ -1,5 +1,5 @@
 // Lab : une salle plein écran par pièce, chacune à sa propre adresse (/xx/lab/<id>/).
-// kind 'font'  : fonte libre — texte modifiable au clavier + Télécharger
+// kind 'font'  : fonte libre — texte modifiable au clavier + Télécharger (font : la fonte jouée dans le testeur)
 // kind 'slot'  : pièce à intégrer (emplacement)
 export type Room = {
   id: string;
@@ -7,9 +7,21 @@ export type Room = {
   kind: 'font' | 'slot' | 'embed';
   src?: string; // embed : page autonome (dans /public/lab/)
   file?: string; // fonte : fichier à télécharger
+  font?: Font;    // fonte : ce que le testeur affiche
   wip?: boolean;  // en travaux : mention « (en travaux) » dans la liste du Lab
   en: { title: string; cat: string; note: string };
   fr: { title: string; cat: string; note: string };
+};
+
+// fonte d'une salle 'font' : famille et fichier WOFF2 du testeur, texte de départ ; alt = second style à basculer
+// (ex. le contour de HIMARE) ; tip = une phrase de plus dans l'aide (ce que la fonte cache au clavier)
+export type Font = {
+  family: string;
+  src: string;
+  sample: string;
+  size?: number;  // corps du testeur, relatif (1 = corps commun) : une fonte très large passe sous 1 pour que son texte de départ tienne sur une ligne
+  alt?: { family: string; src: string; label: { fr: string; en: string } };
+  tip?: { fr: string; en: string };
 };
 
 const all: Room[] = [
@@ -34,13 +46,28 @@ const all: Room[] = [
     en: { title: 'Growing letters', cat: 'Cellular automaton', note: 'Letters that grow like a culture: a cellular automaton spreads inside the glyph outline, then morphs into the next letter. You can drop in your own image. p5.js.' },
   },
   {
+    id: 'farquaad', year: '2025', kind: 'font', file: '/fonts/farquaad/farquaad.zip',
+    font: { family: 'Farquaad', src: '/fonts/farquaad/Farquaad-Regular.woff2', sample: 'farquaad', size: 1.4 },
+    fr: { title: 'Farquaad', cat: 'Fonte', note: 'Une gothique très étroite, en bas de casse seule, construite sur une grille : fûts de 140, contreformes de 70, coupes en pente 0,5 et une seule oblique, celle du slash. OTF, TTF et WOFF2, à télécharger.' },
+    en: { title: 'Farquaad', cat: 'Typeface', note: 'A very narrow blackletter, lowercase only, built on a grid: 140-unit stems, 70-unit counters, cuts at a 0.5 slope and a single oblique, the slash\'s. OTF, TTF and WOFF2, to download.' },
+  },
+  {
+    id: 'anneaux', year: '2026', wip: true, kind: 'font', file: '/fonts/anneaux/anneaux.zip',
+    font: { family: 'Anneaux', src: '/fonts/anneaux/Anneaux-Regular.woff2', sample: 'anneaux', size: 0.55,
+      tip: { fr: 'En capitale, une voyelle s\'allonge.', en: 'Typed as a capital, a vowel stretches out.' } },
+    fr: { title: 'Anneaux', cat: 'Fonte', note: 'Une typo de titrage en minuscules, sans une courbe : traits droits et chanfreins sur une grille de modules de 1,25 mm, voyelles longues, chiffres qui montent et qui descendent. TTF et WOFF2, à télécharger.' },
+    en: { title: 'Anneaux', cat: 'Typeface', note: 'A lowercase display typeface without a single curve: straight strokes and chamfers on a grid of 1.25 mm modules, long vowels, figures that rise and fall. TTF and WOFF2, to download.' },
+  },
+  {
     id: 'free-font', year: '2026', wip: true, kind: 'font', file: '/fonts/himare/himare.zip',
+    font: { family: 'HIMARE', src: '/fonts/himare/HIMARE.woff2', sample: 'himare',
+      alt: { family: 'HIMARE Outline', src: '/fonts/himare/HIMARE-Outline.woff2', label: { fr: 'contour', en: 'outline' } } },
     fr: { title: 'HIMARE', cat: 'Fonte', note: 'Une capitale de titrage horizontale, dessinée sur une grille de modules arrondis, en deux styles : plein et contour. OTF et WOFF2, à télécharger.' },
     en: { title: 'HIMARE', cat: 'Typeface', note: 'A horizontal display typeface drawn on a grid of rounded modules, in two styles: solid and outline. OTF and WOFF2, to download.' },
   },
 ];
 // pièces vides (kind 'slot') masquées tant qu'elles ne sont pas intégrées (décision du 03/11)
-export const rooms: Room[] = all.filter((r) => r.kind !== 'slot' && !(r.kind === 'font' && !r.file));
+export const rooms: Room[] = all.filter((r) => r.kind !== 'slot' && !(r.kind === 'font' && !(r.file && r.font)));
 
 // Apps autonomes (pages complètes dans /public/lab/) : ouvertes dans une fenêtre du bureau,
 // sans salle /xx/lab/<id>/. Seule source de vérité pour le bureau, la grille mobile et le compteur du menu.

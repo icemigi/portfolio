@@ -11,26 +11,34 @@ const t = ui[lang];
 const room = rooms[index];
 const r = room[lang];
 const fr = lang === 'fr';
-const intro = room.kind === 'font' ? (fr ? 'Tape ton texte : il s\'écrit en HIMARE. Bascule entre le plein et le contour, puis télécharge la fonte.' : 'Type your text: it sets in HIMARE. Switch between solid and outline, then download the typeface.')
-  : r.note;
+// fonte : l'aide se compose d'après la fonte (son nom, son second style s'il y en a un, ce qu'elle cache au clavier)
+const f = room.font;
+const tail = f?.alt
+  ? (fr ? ` Bascule entre le plein et le ${f.alt.label.fr}, puis télécharge la fonte.` : ` Switch between solid and ${f.alt.label.en}, then download the typeface.`)
+  : (fr ? ' Puis télécharge la fonte.' : ' Then download the typeface.');
+const tip = f?.tip ? ` ${f.tip[lang]}` : '';
+const intro = f ? (fr ? `Tape ton texte : il s'écrit en ${r.title}.` : `Type your text: it sets in ${r.title}.`) + tip + tail : r.note;
 // au doigt : on touche le texte pour l'écrire (back.js lit data-intro-touch)
-const introTouch = room.kind === 'font' ? (fr ? 'Touche le texte et écris : il s\'écrit en HIMARE. Bascule entre le plein et le contour, puis télécharge la fonte.' : 'Tap the text and type: it sets in HIMARE. Switch between solid and outline, then download the typeface.') : '';
+const introTouch = f ? (fr ? `Touche le texte et écris : il s'écrit en ${r.title}.` : `Tap the text and type: it sets in ${r.title}.`) + tip + tail : '';
+// @font-face de la fonte (et de son second style), écrits d'après les données de la salle
+const faces = f ? [f, f.alt].filter(Boolean).map((x) => `@font-face { font-family: '${x!.family}'; src: url('${x!.src}') format('woff2'); font-display: block; }`).join('\n') : '';
 ---
 <Base lang={lang} title={`${r.title} — Lab`} description={r.note} path={`lab/${room.id}/`} active="lab">
   {room.kind === 'embed' && <script is:inline define:vars={{ to: `${room.src}?lang=${lang}` }}>location.replace(to);</script>}
+  {faces && <style is:inline set:html={faces} />}
   <link rel="stylesheet" href="/lab/ui.css" />
   <h1 class="sr">{r.title}</h1>
   <div class="lab" data-room={room.kind}>
     <div class:list={['room', room.kind]}>
       {room.kind === 'slot' && <p class="mono mu">({r.note})</p>}
-      {room.kind === 'font' && <p class="tester" contenteditable="plaintext-only" spellcheck="false" data-own-keys data-tester>himare</p>}
+      {f && <p class="tester" contenteditable="plaintext-only" spellcheck="false" data-own-keys data-tester style={`--ff: '${f.family}'${f.alt ? `; --ff-alt: '${f.alt.family}'` : ''}; --fz: ${f.size ?? 1}`}>{f.sample}</p>}
       {room.kind === 'embed' && <p class="mono mu"><a href={`${room.src}?lang=${lang}`}>{r.title}</a></p>}
     </div>
   </div>
   <div class="kk-bar">
     <p class="hint">{room.kind === 'font' ? t.typeHere : ''}</p>
     <p class="act">
-      {room.kind === 'font' && <button type="button" data-fstyle aria-pressed="false">{fr ? 'contour' : 'outline'}</button>}
+      {f?.alt && <button type="button" data-fstyle aria-pressed="false">{f.alt.label[lang]}</button>}
       {room.kind === 'font' && (room.file ? <a href={room.file} download>{t.download.toLowerCase()}</a> : <span>{t.fileSoon.toLowerCase()}</span>)}
     </p>
   </div>
@@ -45,12 +53,10 @@ const introTouch = room.kind === 'font' ? (fr ? 'Touche le texte et écris : il
   .room { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 var(--m); }
   .room.slot { background: repeating-linear-gradient(45deg, #e6e6e6 0 10px, #dedede 10px 20px); }
   .room.slot p { max-width: 520px; text-align: center; }
-  /* fonte (HIMARE) : le testeur s'écrit dans la fonte, plein ou contour */
-  @font-face { font-family: 'HIMARE'; src: url('/fonts/himare/HIMARE.woff2') format('woff2'); font-display: block; }
-  @font-face { font-family: 'HIMARE Outline'; src: url('/fonts/himare/HIMARE-Outline.woff2') format('woff2'); font-display: block; }
-  .tester { font-family: 'HIMARE', var(--sans, sans-serif); font-weight: 400; font-size: clamp(56px, 9vw, 150px); line-height: 1.25; text-align: center; outline: none; max-width: 100%; overflow-wrap: anywhere; caret-color: var(--ac); }
-  .tester.ol { font-family: 'HIMARE Outline', var(--sans, sans-serif); }
+  /* fonte : le testeur s'écrit dans la fonte de la salle (--ff), ou dans son second style (--ff-alt) */
+  .tester { font-family: var(--ff), var(--sans, sans-serif); font-weight: 400; font-size: calc(var(--fz, 1) * clamp(56px, 9vw, 150px)); line-height: 1.25; text-align: center; outline: none; max-width: 100%; overflow-wrap: anywhere; caret-color: var(--ac); }
+  .tester.ol { font-family: var(--ff-alt), var(--sans, sans-serif); }
   .kk-bar :global(a), .kk-bar :global(span) { color: var(--k-fg); }
-  @media (max-width: 760px) { .tester { font-size: 40px; } }
+  @media (max-width: 760px) { .tester { font-size: calc(var(--fz, 1) * 40px); } }
 </style>
 
