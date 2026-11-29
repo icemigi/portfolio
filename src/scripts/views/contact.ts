@@ -51,7 +51,7 @@ onPage('.last .mail', (ctx) => {
       } else {
         if (!hit) {                                                                     // le choc
           hit = true;
-          dispatchEvent(new CustomEvent('kk:sound', { detail: 'drop' }));
+          dispatchEvent(new CustomEvent('kk:sound', { detail: 'thud' }));
           a.animate([{ transform: 'none' }, { transform: 'translateY(2px) scaleY(.985)' }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.7,.2,1)' });
           ctx.timeout(() => { location.href = a.href; }, 220);
         }

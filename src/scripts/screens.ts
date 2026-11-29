@@ -142,11 +142,14 @@ export function initScreens(host: HTMLElement, ctx: Ctx): Screens {
 
   // son de molette : un cran par huitième d'écran parcouru (pas plus d'un toutes les 28 ms), un cran mat à l'arrêt
   let cran = 0, lastTick = 0, lastY = 0, lastT = 0;
+  let touchT = -1e9;
+  addEventListener('touchstart', () => { touchT = performance.now(); }, { passive: true, signal });
+  addEventListener('touchmove', () => { touchT = performance.now(); }, { passive: true, signal });
   const crank = (y: number, now: number) => {
     const k = Math.floor(y / (H / 8));
     if (k === cran) return;
     cran = k;
-    if (now - lastTick < 28) return;
+    if (now - lastTick < 28 || now - touchT < 1500) return; // au doigt, pas de crans : le geste a son propre son (swipe, sound.ts)
     lastTick = now;
     const v = Math.abs(y - lastY) / Math.max(1, now - lastT);
     sound('tick', Math.min(1, 0.45 + v * 0.25));

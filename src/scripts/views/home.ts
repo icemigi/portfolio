@@ -97,7 +97,7 @@ onPage('#name', (ctx) => {
       place(); bub.classList.add('typing'); msg.textContent = ''; bub.classList.add('on');
       t1 = ctx.timeout(() => {
         msg.textContent = LINES[k % LINES.length]; k++; try { sessionStorage.setItem('kk-bub', String(k)); } catch { /* */ }
-        bub.classList.remove('typing'); dispatchEvent(new CustomEvent('kk:sound', { detail: 'pick' }));
+        bub.classList.remove('typing'); dispatchEvent(new CustomEvent('kk:sound', { detail: 'bubble' }));
       }, 750 + Math.random() * 350);
     };
     const leave = () => { over = false; clearTimeout(t1); clearTimeout(t2); bub.classList.remove('on'); };

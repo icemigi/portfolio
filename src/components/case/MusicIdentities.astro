@@ -13,10 +13,9 @@ const fr = lang === 'fr';
 const S = c.sections as { r: string; h: string; paras: { p: string }[] }[];
 const T = S.map((s) => ({ k: s.r, big: rich(`${s.h}.`), note: rich(s.paras[0].p, 'note') }));
 const all = [M.cover, ...(M.gal ?? []).flat()];
-// visuels d'un écran : numéro de fichier, ce qu'il montre (texte alternatif), place sur mesure éventuelle (MediaScreen)
-type Place = { at?: string; atTall?: string; row?: string };
-const imgs = (list: ([string, string] | [string, string, Place])[], sizes = '(max-width: 760px) 100vw, 30vw') =>
-  list.map(([n, alt, place]) => ({ ...pic(all.find((x) => x.src.endsWith(`/${n}.webp`))!, sizes), alt: `${c.title} — ${alt}`, ...place }));
+// visuels d'un écran : numéro de fichier, ce qu'il montre (texte alternatif)
+const imgs = (list: [string, string][], sizes = '(max-width: 760px) 100vw, 30vw') =>
+  list.map(([n, alt]) => ({ ...pic(all.find((x) => x.src.endsWith(`/${n}.webp`))!, sizes), alt: `${c.title} — ${alt}` }));
 const todo = fr ? 'à fournir' : 'to come';
 ---
 <TextScreen {...T[0]} />

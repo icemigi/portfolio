@@ -7,6 +7,7 @@
 //   - parcours (formulaires, questions) : filmé en temps réel (capture d'écran du navigateur), par séquences enchaînées en
 //     coupe franche, les temps morts sautés.
 // Lancer, site servi sur :4321 (astro dev) : node tools/lab-previews.mjs [id…]   (Playwright + Chromium requis)
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import sharp from 'sharp';
@@ -14,7 +15,7 @@ import ffmpeg from 'ffmpeg-static';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 
-const BASE = 'http://localhost:4321', OUT = new URL('../public/lab/previews/', import.meta.url).pathname;
+const BASE = 'http://localhost:4321', OUT = fileURLToPath(new URL('../public/lab/previews/', import.meta.url));
 const W = 960, H = 600, FPS = 25, CRF = 30;
 mkdirSync(OUT, { recursive: true });
 const only = process.argv.slice(2);

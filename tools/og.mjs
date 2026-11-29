@@ -1,18 +1,21 @@
 // Images de partage (public/og/*.png, 1200 × 630), dans la typo du site.
 // Usage : node tools/og.mjs   (Playwright + Chromium requis)
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const root = resolve(new URL('..', import.meta.url).pathname);
+const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const font = (f) => `data:font/woff2;base64,${readFileSync(`${root}/public/fonts/${f}`).toString('base64')}`;
 // logo : la pièce d'argent (8/11/2026)
 const logo = `data:image/webp;base64,${readFileSync(`${root}/public/logo-coin.webp`).toString('base64')}`;
 const src = readFileSync(`${root}/src/data/projects.ts`, 'utf8');
 // slugs et titres, dans l'ordre du site
-const projects = [...src.matchAll(/slug: '([^']+)'[\s\S]*?fr: \{\s*title: '((?:[^'\\]|\\.)*)'[\s\S]*?en: \{\s*title: '((?:[^'\\]|\\.)*)'/g)]
-  .map((m) => ({ slug: m[1], fr: m[2].replace(/\\'/g, "'"), en: m[3].replace(/\\'/g, "'") }));
+// (projets masqués exclus, comme sur le site : hidden: true entre le slug et le titre)
+const projects = [...src.matchAll(/slug: '([^']+)'([\s\S]*?)fr: \{\s*title: '((?:[^'\\]|\\.)*)'[\s\S]*?en: \{\s*title: '((?:[^'\\]|\\.)*)'/g)]
+  .filter((m) => !/hidden: true/.test(m[2]))
+  .map((m) => ({ slug: m[1], fr: m[3].replace(/\\'/g, "'"), en: m[4].replace(/\\'/g, "'") }));
 const tag = 'type designer + digital creative — paris & remote';
 const pages = [];
 for (const l of ['fr', 'en']) {

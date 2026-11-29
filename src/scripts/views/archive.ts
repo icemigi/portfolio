@@ -44,7 +44,9 @@ onPage('[data-track]', (ctx) => {
   const bx = base.getContext('2d')!, fx = fly.getContext('2d')!;
   type Card = { i: number; x0: number; y0: number; rot: number; dx: number; dy: number; img: HTMLImageElement; ok: boolean };
   let order: number[] = []; // affiches posées, de dessous à dessus
-  let air: { i: number; t0: number; kind: 'in' | 'out' }[] = [];
+  // z : rang de l'affiche dans la pile ; les affiches en vol se dessinent dans cet ordre (celle du dessus reste dessus, à l'aller
+  // comme au retour)
+  let air: { i: number; t0: number; kind: 'in' | 'out'; z: number }[] = [];
   let hold: { i: number; sx: number; sy: number; dx0: number; dy0: number; moved: boolean } | null = null;
   let lifted = -1, dirty = false, W = 0, H = 0, dpr = 1, raf2 = 0, shown = 0;
   const cards: Card[] = items.map((_, i) => {
@@ -86,9 +88,10 @@ onPage('[data-track]', (ctx) => {
     raf2 = 0;
     if (dirty) { dirty = false; bake(); }
     fx.setTransform(dpr, 0, 0, dpr, 0, 0); fx.clearRect(0, 0, W, H);
-    for (const a of [...air]) {
+    for (const a of [...air].sort((u, v) => u.z - v.z)) {
       const c = cards[a.i], [x, y] = pos(c), p = (now - a.t0) / (a.kind === 'in' ? 520 : 420);
-      if (p < 0) continue;
+      // pas encore partie : à l'aller elle n'est pas encore à l'écran ; au retour elle reste posée à sa place jusqu'à son départ
+      if (p < 0) { if (a.kind === 'out') paint(fx, c, x, y, c.rot); continue; }
       if (p >= 1) {
         air.splice(air.indexOf(a), 1);
         if (a.kind === 'in') {
@@ -111,8 +114,8 @@ onPage('[data-track]', (ctx) => {
     const n = index() + 1, now = performance.now();
     // vignettes chargées d'avance (12) : une vignette qui arrive sous d'autres affiches oblige à repeindre la pile
     for (let i = Math.max(0, n - DEPTH); i < Math.min(items.length, n + 12); i++) want(i);
-    if (n > shown) for (let i = shown; i < n; i++) { order = order.filter((o) => o !== i); order.push(i); air = air.filter((a) => a.i !== i); if (!reduced()) air.push({ i, t0: now + (i - shown) * 45, kind: 'in' }); else dirty = true; }
-    else for (let i = shown - 1; i >= n; i--) { order = order.filter((o) => o !== i); air = air.filter((a) => a.i !== i); if (!reduced()) air.push({ i, t0: now + (shown - 1 - i) * 30, kind: 'out' }); dirty = true; }
+    if (n > shown) for (let i = shown; i < n; i++) { order = order.filter((o) => o !== i); order.push(i); air = air.filter((a) => a.i !== i); if (!reduced()) air.push({ i, t0: now + (i - shown) * 45, kind: 'in', z: order.length - 1 }); else dirty = true; }
+    else for (let i = shown - 1; i >= n; i--) { const z = order.indexOf(i); order = order.filter((o) => o !== i); air = air.filter((a) => a.i !== i); if (!reduced()) air.push({ i, t0: now + (shown - 1 - i) * 30, kind: 'out', z }); dirty = true; }
     // geste rapide : au plus 8 affiches en vol à la fois ; les plus anciennes se posent directement (sinon des dizaines d'ombres par image)
     for (const kind of ['in', 'out'] as const) { const k = air.filter((a) => a.kind === kind); if (k.length > 8) { const drop = new Set(k.slice(0, k.length - 8)); air = air.filter((a) => !drop.has(a)); dirty = true; } }
     shown = n; go();
@@ -152,6 +155,9 @@ onPage('[data-track]', (ctx) => {
   fly.addEventListener('pointercancel', drop);
   fly.addEventListener('pointerleave', () => { if (!hold) fly.classList.remove('stage'); });
   if (desktop()) fit();
+  // vignettes de toute l'archive chargées d'avance, une à la fois, après l'affichage (ordinateur, 6,5 Mo en tout) : un geste rapide
+  // ne fait plus voler d'affiche grise dont l'image surgit en route
+  if (desktop()) (async () => { for (const c of cards) { if (ctx.signal.aborted) return; want(c.i); await c.img.decode().catch(() => {}); } })();
   addEventListener('resize', () => { if (desktop()) fit(); }, { signal: ctx.signal });
 
   let lastK = -1, lastN: number | null = null;

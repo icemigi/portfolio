@@ -8,7 +8,7 @@ onPage('[data-burger]', ({ signal }) => {
   const set = (o: boolean) => {
     document.documentElement.classList.toggle('menu-open', o);
     b.setAttribute('aria-expanded', String(o)); (b.querySelector('.bl') || b).textContent = o ? b.dataset.close! : b.dataset.open!; b.classList.toggle('bx', o);
-    dispatchEvent(new CustomEvent('kk:sound', { detail: o ? 'pick' : 'drop' }));
+    dispatchEvent(new CustomEvent('kk:sound', { detail: o ? 'open' : 'close' }));
     if (o) nav.querySelector<HTMLElement>('a')?.focus({ preventScroll: true });
   };
   b.addEventListener('click', () => set(b.getAttribute('aria-expanded') !== 'true'));

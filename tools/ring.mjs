@@ -9,14 +9,15 @@
 // - chaque sous-dossier nommé <nom>.mp4 (photos) → même enchaînement, mais en vidéo H.264 <nom>.mp4 (un WebP animé sans perte de
 //   photos pèserait plusieurs Mo) et sa première image <nom>.webp, affichée en attendant la vidéo (Ring.astro).
 // Les noms de fichiers sont mis en minuscules, espaces → tirets.
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import ffmpeg from 'ffmpeg-static';
 import { spawn } from 'node:child_process';
 import { readdirSync, mkdirSync } from 'node:fs';
 import { join, parse } from 'node:path';
 
-const SRC = new URL('../../assets/roue/', import.meta.url).pathname;
-const OUT = new URL('../public/ring/', import.meta.url).pathname;
+const SRC = fileURLToPath(new URL('../../assets/roue/', import.meta.url));
+const OUT = fileURLToPath(new URL('../public/ring/', import.meta.url));
 const W = 960, H = 540, Q = 82;
 const HOLD = 900, WIPE = 240, STEP = 40; // ms
 const CRF = 28; // qualité des vidéos (plus bas = plus net et plus lourd)

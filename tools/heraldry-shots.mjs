@@ -2,12 +2,13 @@
 // dans le générateur, l'écu exporté en carré 1440 × 1440 (public/work/algorithmic-heraldry/key-<clé>.webp) ; les meubles sont
 // rendus seuls, en carré, depuis leurs SVG (meuble-<nom>.webp).
 // Lancer, site servi sur :4329 (npx astro preview --port 4329) : node tools/heraldry-shots.mjs   (Playwright + Chromium requis)
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import sharp from 'sharp';
 
-const OUT = new URL('../public/work/algorithmic-heraldry/', import.meta.url).pathname;
-const MEUBLES = new URL('../public/lab/heraldry/assets/meubles/', import.meta.url).pathname;
+const OUT = fileURLToPath(new URL('../public/work/algorithmic-heraldry/', import.meta.url));
+const MEUBLES = fileURLToPath(new URL('../public/lab/heraldry/assets/meubles/', import.meta.url));
 // HERALDIQUE / HERALDIQUF : un seul caractère d'écart, deux écus sans rapport ; puis quatre clés tirées au hasard pur pour le livre
 // (algorithmic-heraldry-manuscrit/edition/out/planche-essai-cles.txt)
 const KEYS = ['heraldique', 'heraldiquf', 'azspw6usj4', '56fkro9q54', 'nya8gqwh6p', '4waohuuag1'];

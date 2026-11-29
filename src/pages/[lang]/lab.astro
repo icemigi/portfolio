@@ -31,7 +31,7 @@ const DESC = fr ? 'Le Lab de kerningkastle : expériences typographiques et gén
         <ol class="ll" data-lablist>
           {items.map((x, i) => (
             <li>
-              <a class="row" href={x.href} data-astro-reload data-id={x.id} data-cover={av(`/lab/covers/${x.id}.webp`)} data-live={x.live} {...loop(x.id)}>
+              <a class="row" href={x.href} data-own-sound data-astro-reload data-id={x.id} data-cover={av(`/lab/covers/${x.id}.webp`)} data-live={x.live} {...loop(x.id)}>
                 <span class="n mono ac">({pad(i + 1)})</span>
                 <span class="t t28">{x.title}</span>
                 {x.wip && <span class="wip">{t.wip}</span>}

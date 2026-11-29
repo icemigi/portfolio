@@ -94,7 +94,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
     if (on) { html.setAttribute('data-dev', ''); fill(); t0 = performance.now(); frames = 0; if (!raf) raf = requestAnimationFrame(fps); addEventListener('pointermove', inspect, { passive: true }); }
     else { html.removeAttribute('data-dev'); cancelAnimationFrame(raf); raf = 0; removeEventListener('pointermove', inspect); tip.classList.remove('on'); hl?.classList.remove('dev-hl'); }
     store.set(on);
-    dispatchEvent(new CustomEvent('kk:sound', { detail: on ? 'pick' : 'drop' }));
+    dispatchEvent(new CustomEvent('kk:sound', { detail: { name: 'dev', v: on ? 1 : -1 } }));
   }
   if (new URLSearchParams(location.search).has('dev') || store.get()) {
     if (document.readyState === 'complete') toggle(true); else addEventListener('load', () => toggle(true));

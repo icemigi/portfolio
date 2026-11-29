@@ -6,13 +6,14 @@
 // Lancer, site servi sur :4329 (npx astro preview --port 4329) : node tools/lab-reel.mjs [nom…]   (Playwright + Chromium requis ;
 // avec des noms, seulement ces vignettes, ex. lab-matrice). night : la pièce en mode nuit (fond noir), pour que la vignette
 // se détache du fond clair du site.
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import sharp from 'sharp';
 import ffmpeg from 'ffmpeg-static';
 import { spawn } from 'node:child_process';
 
-const BASE = 'http://localhost:4329', OUT = new URL('../public/ring/', import.meta.url).pathname;
+const BASE = 'http://localhost:4329', OUT = fileURLToPath(new URL('../public/ring/', import.meta.url));
 const W = 480, H = 270, FPS = 20, CRF = 32;
 const FADE = Math.round(0.3 * FPS), LOOP = Math.round(1 * FPS); // passage bref d'un état à l'autre (net, sans coupe sèche) ; fondu de la fin dans le début
 

@@ -52,7 +52,7 @@ export const cv: Record<Lang, Cv> = {
           'Interfaces web interactives et générateurs de formes en JavaScript / Canvas.',
         ] },
         { when: '2025', what: 'Algorithmic Heraldry', where: 'Direction artistique, édition & génératif', items: [
-          'Ouvrage théorique inédit de 500 pages : direction artistique intégrale, mise en page générée en Python.',
+          'Projet d’ouvrage théorique d’environ 400 pages : direction artistique intégrale, mise en page générée en Python.',
           'Générateur p5.js : visuels uniques indexés par clé de hash parmi des milliards de combinaisons.',
         ] },
         { when: '2023 — auj.', what: 'kern.outdoor', where: 'Média outdoor · direction de création & production', items: [
@@ -138,7 +138,7 @@ export const cv: Record<Lang, Cv> = {
           'Interactive web interfaces and shape generators in JavaScript / Canvas.',
         ] },
         { when: '2025', what: 'Algorithmic Heraldry', where: 'Art direction, publishing & generative', items: [
-          'Unpublished 500-page theoretical book: full art direction, layout generated in Python.',
+          'Theoretical book project of about 400 pages: full art direction, layout generated in Python.',
           'p5.js generator: unique visuals indexed by hash key among billions of combinations.',
         ] },
         { when: '2023 — now', what: 'kern.outdoor', where: 'Outdoor media · creative direction & production', items: [

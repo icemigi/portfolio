@@ -9,11 +9,12 @@
 // Le titre et l'alphabet peuvent être de deux styles d'une même famille (ex. Helvetica Neue : titre en Bold, alphabet en Roman).
 // Tracés en SVG (currentColor) plutôt qu'une police à charger : nets à toute taille, clairs la nuit, et aucune police n'est
 // distribuée (licences de bureau : Helvetica Neue, Coolvetica). Les fichiers restent hors dépôt (../assets/fonts, ou le système).
+import { fileURLToPath } from 'node:url';
 import { openSync } from 'fontkit';
 import { writeFileSync } from 'node:fs';
 
-const FONTS_DIR = new URL('../../assets/fonts/', import.meta.url).pathname;
-const OUT = new URL('../src/data/specimens.json', import.meta.url).pathname;
+const FONTS_DIR = fileURLToPath(new URL('../../assets/fonts/', import.meta.url));
+const OUT = fileURLToPath(new URL('../src/data/specimens.json', import.meta.url));
 const ABC = 'abcdefghijklmnopqrstuvwxyz';
 const POOL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789&?!@#%*+=/<>$'; // signes du mélange (comme le titre de l'accueil)
 const HN = '/System/Library/Fonts/HelveticaNeue.ttc';

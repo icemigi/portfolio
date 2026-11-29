@@ -6,20 +6,21 @@
 // Hors champ : les images Open Graph (les réseaux veulent du PNG / JPG), les icônes et curseurs, les cartes de données du
 // portrait 3D (portrait3d/geo, nrm : WebP sans perte, la compression déformerait le relief), les marques des fanions (stack/), et les images animées (l'AVIF de sharp n'en garderait que la
 // première image).
+import { fileURLToPath } from 'node:url';
 import { readdir, stat, unlink, writeFile, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import sharp from 'sharp';
 
-const ROOT = new URL('../public/', import.meta.url).pathname;
-const OUT = new URL('../src/data/avif.json', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('../public/', import.meta.url));
+const OUT = fileURLToPath(new URL('../src/data/avif.json', import.meta.url));
 const SKIP = /^(og|stack|fanions|vendor|fonts)\/|^portrait3d\/(geo|nrm)|^(cur2-|icon-|apple-touch|coin-cursor|favicon)/;
 const Q = 62;      // qualité AVIF (le texte des captures reste net)
 const GAIN = 0.85; // gardé seulement s'il pèse au plus 85 % de l'image publiée
 // originaux en meilleure définition que l'image publiée (chemin publié → fichier source)
-const EXP = '/Users/kerningkastle/Desktop/brouillon ker.outdoor/exports/';
+const EXP = '/Users/kerningkastle/Desktop/Kern Outdoor — Compte Instagram rando/Avant-après du profil (étude de cas)/';
 const SRC = {
-  'work/kern-outdoor/fil-apres-784.webp': EXP + 'Frame 904.png', 'work/kern-outdoor/fil-apres-1176.webp': EXP + 'Frame 904.png',
-  'work/kern-outdoor/fil-entete-784.webp': EXP + 'Group 19.png', 'work/kern-outdoor/fil-entete-1176.webp': EXP + 'Group 19.png',
+  'work/kern-outdoor/fil-apres-784.webp': EXP + 'Feed — après.png', 'work/kern-outdoor/fil-apres-1176.webp': EXP + 'Feed — après.png',
+  'work/kern-outdoor/fil-entete-784.webp': EXP + 'Profil mobile — en-tête.png', 'work/kern-outdoor/fil-entete-1176.webp': EXP + 'Profil mobile — en-tête.png',
 };
 
 const dry = process.argv.includes('--dry');

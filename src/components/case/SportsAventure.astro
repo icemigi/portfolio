@@ -23,13 +23,13 @@ const S = c.sections as { r: string; h: string; paras: { p: string }[] }[];
 const T = S.map((s) => ({ k: s.r, big: rich(`${s.h}.`), note: rich(s.paras[0].p, 'note') }));
 const im = (n: string) => [M.cover, ...(M.gal ?? []).flat()].find((x) => x.src.endsWith(`/${n}.webp`))!;
 // place : colonnes sur mesure (MediaScreen) pour un visuel haut qui dépasserait de l'écran à la place par défaut
-const img = (n: string, alt: string, sizes = '(max-width: 760px) 100vw, 40vw', place?: { at?: string; atTall?: string; row?: string }) => ({ ...pic(im(n), sizes), alt: `Sports Aventure — ${alt}`, ...place });
+const img = (n: string, alt: string, sizes = '(max-width: 760px) 100vw, 40vw') => ({ ...pic(im(n), sizes), alt: `Sports Aventure — ${alt}` });
 const A = {
   cover: img('cover', fr ? "l'écran d'accueil de la refonte" : 'the redesign hero', '(max-width: 760px) 100vw, 70vw'),
   hero2: img('03', fr ? "l'écran d'accueil, variante randonnée" : 'hero variant, hiking'),
   hero3: img('05', fr ? "l'écran d'accueil, variante surf" : 'hero variant, surf'),
   logo: img('01', fr ? 'le logo, ses déclinaisons et l\'enseigne' : 'the logo, its variants and the shop sign'),
-  mockups: img('06', fr ? 'les déclinaisons : sacs, affichage, signalétique' : 'roll-outs: bags, billboard, signage', '(max-width: 760px) 100vw, 30vw', { at: '6 / 8', atTall: '5 / 8' }), // planche haute (2:1)
+  mockups: img('06', fr ? 'les déclinaisons : sacs, affichage, signalétique' : 'roll-outs: bags, billboard, signage', '(max-width: 760px) 100vw, 30vw'), // planche haute (2:1)
   home: img('04', fr ? 'la page d\'accueil, en entier' : 'the full homepage', '(max-width: 760px) 100vw, 70vw'),
 };
 const todo = fr ? 'à fournir' : 'to come', mine = fr ? 'en préparation' : 'in progress';

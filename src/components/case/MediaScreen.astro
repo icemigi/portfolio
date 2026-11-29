@@ -1,19 +1,19 @@
 ---
-// Écran de médias des études à mise en page propre : un libellé, puis 1 à 4 visuels posés sur les colonnes de la grille, dans
-// leurs proportions, jamais recadrés ; entre deux visuels, la gouttière (placements .sqg.cN / .big / .big-r dans [slug].astro).
-// layout (3 visuels) : 'big' : un grand et deux petits empilés à sa droite ; 'big-r' : en miroir.
-// at / atTall / row : place sur mesure d'un visuel (colonnes « début / fin », sur écran large / plus haut ; rangée), pour un
-// visuel haut qui dépasserait de l'écran à la place par défaut.
+// Écran de médias des études : un libellé, puis 1 à 4 visuels dans leurs proportions, jamais recadrés, aussi grands que possible
+// sans sortir des colonnes de la grille ni de l'écran (28/11) ; entre deux visuels, la gouttière (.fit dans [slug].astro).
+// cN : N visuels côte à côte (c4 : 2 × 2) ; layout (3 visuels) : 'big' : un grand et deux petits empilés à sa droite ; 'big-r' : en miroir.
+// Les proportions (--a0…, --as : le plus large des deux petits, --r : la rangée la plus large du 2 × 2) servent au calcul de la taille.
 // items : sorties de pic() ([slug].astro) avec leur texte alternatif. Chaque visuel est une carte (data-card, card.ts) : il oscille
 // doucement au repos et s'incline vers le curseur au survol.
-interface Item { src: string; srcset?: string; sizes: string; w: number; h: number; alt: string; at?: string; atTall?: string; row?: string }
+interface Item { src: string; srcset?: string; sizes: string; w: number; h: number; alt: string }
 interface Props { label: string; items: Item[]; layout?: 'big' | 'big-r' }
 const { label, items, layout } = Astro.props;
-const place = (p: Item) => (p.at ? `--s:${p.at};${p.atTall ? `--t:${p.atTall};` : ''}${p.row ? `--r:${p.row};` : ''}` : undefined);
+const a = items.map((p) => p.w / p.h);
+const vars = [...a.map((x, k) => `--a${k}:${x.toFixed(4)}`), `--as:${Math.max(a[1] ?? 1, a[2] ?? 1).toFixed(4)}`, `--r:${Math.max(a[0] + (a[1] ?? 0), (a[2] ?? 0) + (a[3] ?? 0)).toFixed(4)}`].join(';');
 ---
 <section class="scr mds" data-media>
-  <div class:list={['in g med sqg', layout ?? `c${items.length}`]}>
+  <div class:list={['in g med fit', layout ?? `c${items.length}`]} style={vars}>
     <p class="lab mono mu par">{label}</p>
-    {items.map((p, k) => <figure class:list={['mi', `m${k}`]} style={place(p)}><span class="mf" data-card="0.4"><img class="md" src={p.src} srcset={p.srcset} sizes={p.sizes} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" /></span></figure>)}
+    {items.map((p, k) => <figure class:list={['mi', `m${k}`]}><span class="mf" data-card="0.4"><img class="md" src={p.src} srcset={p.srcset} sizes={p.sizes} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" /></span></figure>)}
   </div>
 </section>

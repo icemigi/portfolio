@@ -49,9 +49,9 @@ const mine = fr ? 'en préparation' : 'in progress';
 <TextScreen {...T[5]} />
 <MediaScreen label={fr ? 'le livre' : 'the book'} layout="big-r" items={[
   // couverture haute (1,3) : 4 colonnes aussi sur écran haut, les pages collées à une gouttière
-  { ...I('object', 1000, 1315, fr ? 'la couverture du livre' : 'the book cover', '(max-width: 760px) 100vw, 35vw'), at: '7 / 11', atTall: '8 / 12', row: '1 / 3' },
-  { ...I('08', 1223, 1400, fr ? "l'index des clés" : 'the index of keys'), at: '5 / 7', atTall: '6 / 8', row: '1' },
-  { ...I('03', 1223, 1400, fr ? "une page d'écus" : 'a page of shields'), at: '5 / 7', atTall: '6 / 8', row: '2' },
+  { ...I('object', 1000, 1315, fr ? 'la couverture du livre' : 'the book cover', '(max-width: 760px) 100vw, 35vw') },
+  { ...I('08', 1223, 1400, fr ? "l'index des clés" : 'the index of keys') },
+  { ...I('03', 1223, 1400, fr ? "une page d'écus" : 'a page of shields') },
 ]} />
 <MediaScreen label={fr ? 'les pages' : 'the pages'} items={[
   I('01', 1223, 1400, fr ? 'une page de texte' : 'a text page', '(max-width: 760px) 50vw, 40vw'),

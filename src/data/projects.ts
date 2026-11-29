@@ -40,9 +40,9 @@ const all: Project[] = [
     generator: '/lab/heraldry/index.html',
     fr: {
       title: 'Algorithmic Heraldry',
-      short: 'Générateur & livre de 500 pages',
+      short: 'Générateur & projet de livre',
       meta: { year: '2025', context: 'Recherche personnelle', role: 'Conception, code, dessin, édition', tools: 'p5.js, Python, Illustrator, InDesign' },
-      lead: "Un générateur de blasons et un livre de 500 pages, écrits à partir des règles de l'héraldique.",
+      lead: "Un générateur de blasons et un projet de livre d'environ 400 pages, écrits à partir des règles de l'héraldique.",
       note: "Recherche personnelle, 2025 : d'un livre de Michel Pastoureau à un système capable de plus de vingt mille milliards d'écus, tous dans les règles.",
       sections: [
         { r: "le point de départ", h: "Trop d'écus pour les dessiner à la main", paras: [{ p: "Chaque blason est une identité construite avec des règles strictes, l'équivalent médiéval d'une identité de marque. Les itérer à la main prenait trop de temps : un script s'en est chargé, à partir de formes et de figures dessinées à l'avance." }] },
@@ -50,15 +50,15 @@ const all: Project[] = [
         { r: "le contraste", h: "Noir et blanc, sans exception", paras: [{ p: "La règle des émaux interdit de poser un métal sur un métal ou une couleur sur une couleur. Le programme la pousse jusqu'au bout : dès qu'une forme en recouvre une autre, la zone s'inverse. Les hachures reprennent celles des graveurs du XVIIe siècle." }] },
         { r: "la grille", h: "Quatre points d'ancrage", paras: [{ p: "Les meubles se posent sur quatre ancrages fixes, à 35 % et 65 % de l'écu. Le premier tiré devient la figure principale et prend plus de place ; deux cellules peuvent rester vides, pour que l'écu respire." }] },
         { r: "la clé", h: "Dix caractères pour retrouver un écu", paras: [{ p: "Chaque écu a sa clé, en base 36. On la tape, l'écu se reconstruit à l'identique ; on change un seul caractère, et c'est un autre écu. Contrairement à une image d'IA, tout repose sur des règles écrites une à une, lisibles, imprimées dans le livre." }] },
-        { r: "le livre", h: "336 pages que personne n'a choisies", paras: [{ p: "Le texte est mis en page sur InDesign, les pages d'écus par un script Python : des clés tirées au hasard, compilées sans tri, puis un index qui rend à chaque écu son nom. Le code complet est imprimé en annexe. Le livre cherche aujourd'hui son éditeur." }] },
+        { r: "le livre", h: "Près de 400 pages que personne n'a choisies", paras: [{ p: "Le texte est mis en page sur InDesign, les pages d'écus par un script Python : des clés tirées au hasard, compilées sans tri, puis un index qui rend à chaque écu son nom. Le code complet est imprimé en annexe. Le livre cherche aujourd'hui son éditeur." }] },
         { r: "les erreurs", h: "Corriger la règle, jamais l'image", paras: [{ p: "Le moteur n'a longtemps su produire qu'une soixantaine de millions d'écus, et 93 % gardaient un filet parasite entre deux bords. Aucune image n'a été retouchée : chaque défaut a été réglé par une règle." }] },
       ],
     },
     en: {
       title: 'Algorithmic Heraldry',
-      short: 'Generator & 500-page book',
+      short: 'Generator & book project',
       meta: { year: '2025', context: 'Personal research', role: 'Concept, code, drawing, publishing', tools: 'p5.js, Python, Illustrator, InDesign' },
-      lead: "A coat-of-arms generator and a 500-page book, written from the rules of heraldry.",
+      lead: "A coat-of-arms generator and a book project of about 400 pages, written from the rules of heraldry.",
       note: "Personal research, 2025: from a book by Michel Pastoureau to a system capable of more than twenty trillion shields, all within the rules.",
       sections: [
         { r: "the starting point", h: "Too many shields to draw by hand", paras: [{ p: "Every coat of arms is an identity built with strict rules, the medieval equivalent of a brand identity. Iterating them by hand took too long, so a script took over, from shapes and figures drawn beforehand." }] },
@@ -66,7 +66,7 @@ const all: Project[] = [
         { r: "contrast", h: "Black and white, no exceptions", paras: [{ p: "The rule of tinctures forbids metal on metal and colour on colour. The program takes it all the way: whenever one shape covers another, the area inverts. The hatching comes from seventeenth-century engravers." }] },
         { r: "the grid", h: "Four anchor points", paras: [{ p: "Charges sit on four fixed anchors, at 35% and 65% of the shield. The first one drawn becomes the main figure and takes more room; two cells can stay empty, so the shield can breathe." }] },
         { r: "the key", h: "Ten characters to find a shield", paras: [{ p: "Every shield has its key, in base 36. Type it and the shield is rebuilt identically; change a single character and it is another shield. Unlike an AI image, everything rests on rules written one by one, readable, printed in the book." }] },
-        { r: "the book", h: "336 pages nobody chose", paras: [{ p: "The text is laid out in InDesign, the shield pages by a Python script: keys drawn at random, compiled without sorting, then an index that gives every shield its name back. The full code is printed as an appendix. The book is now looking for a publisher." }] },
+        { r: "the book", h: "Nearly 400 pages nobody chose", paras: [{ p: "The text is laid out in InDesign, the shield pages by a Python script: keys drawn at random, compiled without sorting, then an index that gives every shield its name back. The full code is printed as an appendix. The book is now looking for a publisher." }] },
         { r: "mistakes", h: "Fix the rule, never the image", paras: [{ p: "For a long time the engine could only produce some sixty million shields, and 93% kept a stray hairline between two edges. No image was retouched: every flaw was fixed with a rule." }] },
       ],
     },
@@ -77,6 +77,7 @@ const all: Project[] = [
   // case/ChateauStudio.astro (emplacements gris jusqu'aux médias).
   {
     slug: 'chateau-studio',
+    hidden: true,
     wip: true,
     years: [2026],
     tags: ['I'],
@@ -219,26 +220,18 @@ const all: Project[] = [
       title: 'kern.outdoor',
       short: "Direction artistique d'un média outdoor",
       meta: { year: '2023 —', context: 'Projet personnel, autoproduit, indépendant', role: 'Direction artistique, ligne éditoriale, tournage, montage', tools: 'Figma, Photoshop, CapCut' },
-      lead: "Direction artistique et ligne éditoriale d'un média outdoor indépendant.",
-      note: "Sur TikTok et Instagram, il transmet la randonnée et le bivouac, des premiers pas aux sorties engagées.",
+      lead: "Un média outdoor, de la palette au montage.",
       sections: [
-        { r: "l'identité", h: "Des couleurs franches, loin du vert sapin", paras: [{ p: "Noir, olive, crème, citron : un contraste pensé pour lire un carrousel sur téléphone, et une palette qui tranche avec les tons forestiers des comptes outdoor. De petits signes graphiques habillent vidéos et slides : le compte se reconnaît avant qu'on lise son nom." }] },
-        { r: "le système", h: "Cinq formats de carrousel, chacun avec sa direction artistique", paras: [{ p: "Guides complets, matériel par thème, films et documentaires, applications, conseils de débutant : chaque format a sa couverture et ses règles. Un gabarit par format permet de publier deux à trois fois par semaine en saison, sans perdre la cohérence." }] },
-        { r: "la vidéo", h: "Des vidéos tournées et montées seul", paras: [{ p: "Plans contemplatifs, face caméra, tendances : un montage rythmé, où l'humour et les références glissées servent le conseil sans le remplacer. Le même habillage relie des formats très différents." }] },
-        { r: "la ligne éditoriale", h: "Aucun partenariat rémunéré", paras: [{ p: "Le matériel recommandé est choisi, jamais payé. Les demandes d'équipementiers et de grandes enseignes du sport, plus nombreuses à mesure que le compte grandit, sont toutes déclinées. Un format qui révélait des spots précis a été arrêté, pour ne pas contribuer à leur surfréquentation." }] },
+        { r: "le système", h: "Un système, cinq formats", paras: [] },
       ],
     },
     en: {
       title: 'kern.outdoor',
       short: 'Art direction for an outdoor media brand',
       meta: { year: '2023 —', context: 'Personal project, self-produced, independent', role: 'Art direction, editorial line, filming, editing', tools: 'Figma, Photoshop, CapCut' },
-      lead: "Art direction and editorial line for an independent outdoor media brand.",
-      note: "On TikTok and Instagram, it teaches hiking and bivouacking, from first steps to committed trips.",
+      lead: "An outdoor media brand, from palette to edit.",
       sections: [
-        { r: "identity", h: "Bold colours, far from forest green", paras: [{ p: "Black, olive, cream, lime: contrast built for reading a carousel on a phone, and a palette that stands out from the forest tones of outdoor accounts. Small graphic signs dress the videos and slides: the account is recognised before its name is read." }] },
-        { r: "system", h: "Five carousel formats, each with its own art direction", paras: [{ p: "Complete guides, gear by theme, films and documentaries, apps, beginner tips: each format has its own cover and rules. One template per format makes two to three posts a week possible in season, without losing consistency." }] },
-        { r: "video", h: "Videos shot and edited alone", paras: [{ p: "Contemplative shots, face-camera, trends: a fast-paced edit where humour and subtle references serve the advice without replacing it. The same graphic dressing ties very different formats together." }] },
-        { r: "editorial line", h: "No paid partnerships", paras: [{ p: "Recommended gear is chosen, never paid for. Requests from gear makers and major sports retailers grew with the account; every one was declined. A format revealing precise locations was dropped, to avoid adding to the overcrowding of natural sites." }] },
+        { r: "system", h: "One system, five formats", paras: [] },
       ],
     },
   },
@@ -292,6 +285,7 @@ const all: Project[] = [
   // pages catégorie et produit, téléphone : à livrer). Ne pas mentionner la fermeture du magasin. Mise en page : case/SportsAventure.astro.
   {
     slug: 'sports-aventure',
+    hidden: true, // sorti le 23/11 : pas assez de matière (une landing page)
     wip: true,
     years: [2024],
     tags: ['I', 'W'],

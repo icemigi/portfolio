@@ -51,7 +51,7 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   navigator.clipboard.writeText(a.href.slice(7)).then(() => {
     a.dataset.copied = root.lang === 'fr' ? '(copié)' : '(copied)';
-    dispatchEvent(new CustomEvent('kk:sound', { detail: 'pick' }));
+    dispatchEvent(new CustomEvent('kk:sound', { detail: 'copy' }));
     clearTimeout(Number(a.dataset.ct)); a.dataset.ct = String(setTimeout(() => { delete a.dataset.copied; }, 1500));
   }, () => { location.href = a.href; });
 });

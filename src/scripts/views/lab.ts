@@ -74,10 +74,11 @@ onPage('[data-lablist]', (ctx) => {
   // ouverture : l'aperçu s'étend jusqu'au plein écran, puis la pièce s'ouvre (même mise en page, rien ne saute)
   list.addEventListener('click', (e) => {
     const row = (e.target as Element).closest<HTMLAnchorElement>('.row');
-    if (!row || e.metaKey || e.ctrlKey || e.shiftKey || e.button || reduced() || !pv.classList.contains('on')) return;
+    if (!row) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button || reduced() || !pv.classList.contains('on')) { dispatchEvent(new CustomEvent('kk:sound', { detail: 'nav' })); return; } // simple lien : le son d'un lien
     e.preventDefault();
     opening = true; cancelAnimationFrame(raf); raf = 0;
-    dispatchEvent(new CustomEvent('kk:sound', { detail: 'pick' }));
+    dispatchEvent(new CustomEvent('kk:sound', { detail: 'zoom' }));
     pv.animate([{ transform: pv.style.transform }, { transform: 'translate(0, 0) rotate(0deg) scale(1)' }], { duration: 650, easing: EASE_SLIDE, fill: 'forwards' })
       .finished.then(() => { location.href = row.href; });
   });

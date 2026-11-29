@@ -1,13 +1,11 @@
 ---
-// kern.outdoor : le milieu de l'étude de cas (après la page de garde et l'accroche communes), cadré pour la personne qui
-// regarde : une identité qui se reconnaît, un système, la vidéo, une ligne éditoriale, et des résultats.
-//   chiffres            : en ouverture, ce que le compte a fait.
-//   l'identité          : puis la charte (les quatre couleurs montent l'une après l'autre, puis les deux typos).
-//   le système          : puis les carrousels, qui défilent seuls, décalés (jamais deux à la fois) ; un clic fait avancer.
-//   la vidéo, la ligne éditoriale : écrans de texte.
-//   chiffres            : en fin d'étude, le détail (datés).
-// Textes : projects.ts (r : libellé, h : gros texte, p : note) ; chiffres, carrousels : kern/data.ts ; charte : data/palettes.ts (Palette.astro).
-// Les écrans des pièces portent data-k : views/kern.ts n'anime une pièce que tant que son écran est à l'écran.
+// kern.outdoor : le milieu de l'étude de cas (après la page de garde et le carton d'ouverture communs, « en bref »).
+// Showreel (23/11) : on montre d'abord, on prouve à la fin ; peu de texte (~80 mots), un seul carton au milieu.
+//   le fil, avant et après · la palette et les typos · carton « un système, cinq formats » · les cinq formats ·
+//   trois carrousels en entier · l'anatomie d'un carrousel (cinq slides) · vidéo (à fournir) · résultats.
+// Textes : projects.ts (lead : carton d'ouverture ; sections[0] : carton du système) ; formats, anatomie, chiffres : kern/data.ts ;
+// charte : data/palettes.ts (Palette.astro). Les écrans des pièces portent data-k : views/kern.ts n'anime une pièce que tant
+// que son écran est à l'écran.
 import type { Img } from '../../data/media';
 import { kernData } from './kern/data';
 import TextScreen from './TextScreen.astro';
@@ -19,11 +17,8 @@ import { av, avSet } from '../../data/avif';
 interface Props { lang: 'fr' | 'en'; c: any; M: { cover: Img; gal?: Img[][] }; pic: (im: Img, sizes: string) => any; rich: (t: string, cls?: string) => string }
 const { lang, c, rich } = Astro.props;
 const fr = lang === 'fr';
-const S = c.sections as { r: string; h: string; paras: { p: string }[] }[];
-const { CAR, FIG, SLOT, todo } = kernData(fr);
-// médias à fournir, par écran (emplacements gris) : après les chiffres, puis après la pièce de chaque écran de texte
-// (la grille du profil qui défile : c'est l'écran du fil avant / après, FeedPair ; plus d'emplacement à part)
-const TODO = { top: [] as string[], after: [[], ['formats', 'anatomy'], ['reel', 'overlay'], []] };
+const [sys] = c.sections as { r: string; h: string }[];
+const { CAR, FMT, ANAT, ANAT_KEY, FIG, SLOT, todo } = kernData(fr);
 // le fil avant / après la DA de février 2026 : deux écrans, en-tête fixe, grilles qui défilent ensemble (exports Figma pour un
 // écran de 392 px, déclinés en plusieurs largeurs : fil-<nom>-<largeur>.webp ; l'avant reste en 392 en attendant son export complet)
 const feed = (n: string, ws: number[], h: number, alt: string) => {
@@ -36,56 +31,66 @@ const FEED = {
   after: feed('apres', [784, 1176], 1391, fr ? 'la grille du profil après la direction artistique' : 'the profile grid after the art direction'),
   head: feed('entete', [784, 1176], 402, fr ? "l'en-tête du profil TikTok" : 'the TikTok profile header'),
 };
-const slots = (keys: string[]) => keys.map((key) => SLOT[key]);
-const T = S.map((s) => ({ k: s.r, big: rich(`${s.h}.`), note: rich(s.paras[0].p, 'note') }));
+// médias à fournir (emplacements gris) : la vidéo
+const VIDEO = ['reel', 'overlay'].map((key) => SLOT[key]);
+// l'anatomie : cinq slides, chacune sur deux colonnes (comme les cinq formats), colonnes 2 à 11
+const ANAT5 = ANAT_KEY.map((k) => ({ a: ANAT[k], k }));
 ---
-<section class="scr txs" data-k="chiffres">
-  <div class="in g cen">
-    <div class="pin">
-      <h2 class="lab mono mu par">{fr ? 'en chiffres' : 'in figures'}</h2>
-      <ul class="fig">{FIG.top.map(([v, k]) => <li><b class="phr t56">{v}</b><span class="mono mu note">{k}</span></li>)}</ul>
-      <p class="mono mu note src">{FIG.src}</p>
-    </div>
+<FeedPair label={fr ? 'le fil, avant et après' : 'the feed, before and after'} frame={{ w: 392, h: 844 }} head={FEED.head}
+  items={[{ img: FEED.before, tag: fr ? 'avant février 2026' : 'before Feb. 2026' }, { img: FEED.after, tag: fr ? 'après' : 'after' }]} />
+
+<Palette label={fr ? 'la palette et les typos' : 'palette and typefaces'} palette={palettes['kern-outdoor']} lang={lang} />
+
+<TextScreen k={sys.r} big={rich(`${sys.h}.`)} />
+
+<section class="scr mds" data-media data-k="formats">
+  <div class="in g med sqg">
+    <p class="lab mono mu par">{fr ? 'les cinq formats — à valider' : 'the five formats — draft'}</p>
+    {FMT.map((f, k) => (
+      <figure class="mi kp car" data-car style={`--s: ${2 + 2 * k} / ${4 + 2 * k}; --r: 1`}>
+        <button type="button" class="vp mf" data-card aria-label={fr ? `Format ${k + 1}, ${f.t} : slide suivante` : `Format ${k + 1}, ${f.t}: next slide`}>
+          <span class="track">{[1, 2, 3].map((j) => <img src={av(`/work/kern-outdoor/fmt/f${k + 1}-${j}.webp`)} width="720" height="960" alt={`kern.outdoor — ${f.t}, ${j}/3`} loading="lazy" decoding="async" />)}</span>
+        </button>
+        <figcaption class="mono mu"><b>{f.t}</b></figcaption>
+      </figure>
+    ))}
   </div>
 </section>
 
-{TODO.top.length > 0 && <SlotScreen label={todo} slots={slots(TODO.top)} />}
+<section class="scr mds" data-media data-k="serie">
+  <div class="in g med sqg c3">
+    <p class="lab mono mu par">{fr ? 'trois carrousels, en entier' : 'three carousels, in full'}</p>
+    {CAR.map((car, k) => (
+      <figure class:list={['mi kp car', `m${k}`]} data-car>
+        <button type="button" class="vp mf" data-card aria-label={fr ? `Carrousel ${k + 1} : slide suivante` : `Carousel ${k + 1}: next slide`}>
+          <span class="track">{Array.from({ length: car.n }, (_, j) => <img src={av(`/work/kern-outdoor/car/p${k + 1}-${j + 1}.webp`)} width="720" height="960" alt={`kern.outdoor — ${car.t}, ${j + 1}/${car.n}`} loading={j ? 'lazy' : 'eager'} decoding="async" />)}</span>
+        </button>
+        <figcaption class="mono mu">{car.t}</figcaption>
+      </figure>
+    ))}
+  </div>
+</section>
 
-{T.map((t, i) => (
-  <>
-    <TextScreen {...t} />
+<section class="scr mds" data-media data-k="anatomie">
+  <div class="in g med sqg">
+    <p class="lab mono mu par">{fr ? "l'anatomie d'un carrousel" : 'anatomy of a carousel'}</p>
+    {ANAT5.map(({ a, k }, j) => (
+      <figure class="mi kp" style={`--s: ${2 + 2 * j} / ${4 + 2 * j}; --r: 1`}>
+        <span class="mf"><img src={av(`/work/kern-outdoor/anat/a${k + 1}.webp`)} width="720" height="960" alt={`kern.outdoor — ${fr ? 'prépare ton premier bivouac' : 'your first bivouac'}, ${k + 1}/${ANAT.length}`} loading="lazy" decoding="async" /></span>
+        <figcaption class="mono mu"><b>{a.t}</b></figcaption>
+      </figure>
+    ))}
+  </div>
+</section>
 
-    {i === 0 && <Palette label={fr ? 'la palette et les typos' : 'palette and typefaces'} palette={palettes['kern-outdoor']} lang={lang} />}
-
-    {i === 1 && (
-      <section class="scr mds" data-media data-k="serie">
-        <div class="in g med sqg c3">
-          <p class="lab mono mu par">{fr ? 'les formats — trois des cinq' : 'the formats — three of five'}</p>
-          {CAR.map((car, k) => (
-            <figure class:list={['mi kp car', `m${k}`]} data-car>
-              <button type="button" class="vp mf" data-card aria-label={fr ? `Carrousel ${k + 1} : slide suivante` : `Carousel ${k + 1}: next slide`}>
-                <span class="track">{Array.from({ length: car.n }, (_, j) => <img src={av(`/work/kern-outdoor/car/p${k + 1}-${j + 1}.webp`)} width="720" height="960" alt={`kern.outdoor — ${car.t}, ${j + 1}/${car.n}`} loading={j ? 'lazy' : 'eager'} decoding="async" />)}</span>
-              </button>
-              <figcaption class="mono mu">{car.t}</figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
-    )}
-
-    {i === 0 && <FeedPair label={fr ? 'le fil, avant et après' : 'the feed, before and after'} frame={{ w: 392, h: 844 }} head={FEED.head}
-      items={[{ img: FEED.before, tag: fr ? 'avant février 2026' : 'before Feb. 2026' }, { img: FEED.after, tag: fr ? 'après' : 'after' }]} />}
-
-    {TODO.after[i].length > 0 && <SlotScreen label={todo} slots={slots(TODO.after[i])} />}
-  </>
-))}
+<SlotScreen label={todo} slots={VIDEO} />
 
 <section class="scr txs" data-k="fin">
   <div class="in g cen">
     <div class="pin">
       <h2 class="lab mono mu par">{fr ? 'les résultats' : 'results'}</h2>
-      <ul class="fig">{FIG.end.map(([v, k]) => <li><b class="phr t56">{v}</b><span class="mono mu note">{k}</span></li>)}</ul>
-      <p class="mono mu note src">{FIG.src}</p>
+      <ul class="fig">{FIG.res.map(([v, k]) => <li><b class="phr t56">{v}</b><span class="mono mu note">{k}</span></li>)}</ul>
+      <p class="mono mu note src">{FIG.line} · {FIG.src}</p>
     </div>
   </div>
 </section>
@@ -104,10 +109,13 @@ const T = S.map((s) => ({ k: s.r, big: rich(`${s.h}.`), note: rich(s.paras[0].p,
   .car .vp { aspect-ratio: 3 / 4; overflow: hidden; padding: 0; border: 0; background: color-mix(in srgb, var(--fg) 6%, var(--bg)); cursor: e-resize; }
   .track { display: flex; height: 100%; will-change: transform; transition: none; }
   .track img { flex: none; width: 100%; height: 100%; object-fit: contain; display: block; }
-  .car figcaption { margin-top: 12px; font-size: 11px; text-transform: none; }
+  /* légendes des visuels : nom en noir, description en gris, sous le visuel */
+  .mi figcaption { margin-top: 12px; font-size: 11px; line-height: 1.4; text-transform: none; }
+  .mi figcaption b { font-weight: 400; color: var(--fg); }
+
 
   @media (max-width: 760px) {
     .fig { grid-template-columns: 1fr; row-gap: 14px; }
-    .car figcaption { display: none; }
+    .mi figcaption { display: none; }
   }
 </style>
