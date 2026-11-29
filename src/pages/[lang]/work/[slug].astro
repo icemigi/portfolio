@@ -71,7 +71,7 @@ const workLd = {
       </div>
     </section>
 
-    <TextScreen k={fr ? 'en bref' : 'in short'} big={rich(c.lead)} note={c.note ? rich(c.note, 'note') : undefined} />
+    <TextScreen k={fr ? 'en bref' : 'in short'} big={rich(c.lead)} note={c.note ? rich(c.note, '') : undefined} />
 
     {Own && <Own lang={lang} c={c} M={M} pic={pic} rich={rich} />}
 

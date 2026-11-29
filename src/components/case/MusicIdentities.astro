@@ -11,7 +11,7 @@ interface Props { lang: 'fr' | 'en'; c: any; M: { cover: Img; gal?: Img[][] }; p
 const { lang, c, M, pic, rich } = Astro.props;
 const fr = lang === 'fr';
 const S = c.sections as { r: string; h: string; paras: { p: string }[] }[];
-const T = S.map((s) => ({ k: s.r, big: rich(`${s.h}.`), note: rich(s.paras[0].p, 'note') }));
+const T = S.map((s) => ({ k: s.r, big: rich(`${s.h}.`), note: rich(s.paras[0].p, '') }));
 const all = [M.cover, ...(M.gal ?? []).flat()];
 // visuels d'un écran : numéro de fichier, ce qu'il montre (texte alternatif)
 const imgs = (list: [string, string][], sizes = '(max-width: 760px) 100vw, 30vw') =>

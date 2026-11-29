@@ -10,7 +10,7 @@ interface Props { lang: 'fr' | 'en'; c: any; M: any; pic: (im: { src: string; w:
 const { lang, c, pic, rich } = Astro.props;
 const fr = lang === 'fr';
 const S = c.sections as { r: string; h: string; paras: { p: string }[] }[];
-const T = S.map((s) => ({ k: s.r, big: rich(`${s.h}.`), note: rich(s.paras[0].p, 'note') }));
+const T = S.map((s) => ({ k: s.r, big: rich(`${s.h}.`), note: rich(s.paras[0].p, '') }));
 // visuel : nom de fichier, dimensions, ce qu'il montre (texte alternatif)
 const I = (n: string, w: number, h: number, alt: string, sizes = '(max-width: 760px) 50vw, 30vw') =>
   ({ ...pic({ src: `/work/algorithmic-heraldry/${n}.webp`, w, h }, sizes), alt: `${c.title} — ${alt}` });

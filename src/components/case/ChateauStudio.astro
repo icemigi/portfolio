@@ -8,7 +8,7 @@ interface Props { lang: 'fr' | 'en'; c: any; M?: any; pic?: any; rich: (t: strin
 const { lang, c, rich } = Astro.props;
 const fr = lang === 'fr';
 const S = c.sections as { r: string; h: string; paras: { p: string }[] }[];
-const T = S.map((s) => ({ k: s.r, big: rich(`${s.h}.`), note: rich(s.paras[0].p, 'note') }));
+const T = S.map((s) => ({ k: s.r, big: rich(`${s.h}.`), note: rich(s.paras[0].p, '') }));
 const todo = fr ? 'à fournir' : 'to come';
 ---
 <TextScreen {...T[0]} />

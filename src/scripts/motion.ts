@@ -139,7 +139,7 @@ export function letters(root: Element, delay = 300, extraSkip?: string): number 
   if (reduced()) return 0;
   settle(root);
   const nodes = textNodes(root, extraSkip);
-  const isNote = (t: Text) => !!t.parentElement?.closest('.note');
+  const isNote = (t: Text) => !!t.parentElement?.closest('.note, .ap');
   if (!nodes.length) return 0;
   const total = Math.max(1, nodes.reduce((n, t) => n + (isNote(t) ? 0 : t.nodeValue!.replace(/\s/g, '').length), 0)); // apartés hors budget : ils viennent après
   // « à propos » (data-letters-slow) : un tiers plus lent, le texte d'affiche y est long (11/11) ; ailleurs, rythme d'origine
@@ -261,7 +261,7 @@ export function vignettes(frame: Element, delay = 300): number {
 // précède, sa parenthèse ouvrante), d'un petit rebond ; les icônes de la stack, de même.
 function cascadeVignettes(frame: Element, start: number) {
   if (reduced()) return;
-  const chars = [...frame.querySelectorAll<HTMLElement>('.ch[data-d]')].filter((c) => !c.closest('.note')); // apartés écrits plus tard
+  const chars = [...frame.querySelectorAll<HTMLElement>('.ch[data-d]')].filter((c) => !c.closest('.note, .ap')); // apartés écrits plus tard
   frame.querySelectorAll<HTMLElement>('.vi, .door').forEach((v) => {
     const before = chars.filter((c) => c.compareDocumentPosition(v) & Node.DOCUMENT_POSITION_FOLLOWING).pop();
     v.animate([{ opacity: 0, transform: 'scale(.55)' }, { opacity: 1, transform: 'scale(1)' }],
@@ -293,7 +293,7 @@ function letterCues(root: Element): Cue[] {
     if (prev) { r.setStartAfter(prev); r.setEndBefore(c); w = /\s/.test(r.toString()); }
     prev = c;
     if (c.dataset.n) { out.push([+c.dataset.n, 'name']); return; }
-    out.push([+c.dataset.d!, c.closest('.note') ? 'note' : w ? 'word' : 'type']);
+    out.push([+c.dataset.d!, c.closest('.note, .ap') ? 'note' : w ? 'word' : 'type']);
   });
   return out.sort((a, b) => a[0] - b[0]);
 }

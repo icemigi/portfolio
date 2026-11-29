@@ -61,6 +61,19 @@ html[data-theme='nuit'] .thm .mn { rotate: 0deg; scale: 1; }
   mix-blend-mode: screen; }
 html[data-theme='nuit'] .thm { color: var(--fg); }
 
+/* aparté {m:…} : une glose en exposant, accrochée au mot qu'elle commente (Affiche.astro et rich() de text.ts écrivent
+   le même balisage). Règles :
+   1. la ponctuation reste collée au mot (.ap-w) : jamais d'espace creusé par l'aparté, jamais de virgule ni de point en début
+      de ligne ; elle n'a pas de chasse (.ap-p) et se loge sous le début de l'aparté, qui suit directement le mot ;
+   2. ordinateur : mot, ponctuation et aparté forment un bloc insécable (.ap-g), qui passe à la ligne d'un seul tenant ;
+   3. téléphone (colonne trop étroite pour le bloc) : l'aparté continue sur la ligne suivante comme une incise, coupé entre
+      ses mots seulement (chaque mot est un .ap-w : jamais au trait d'union de « vas-y ») ; le texte reprend juste après lui,
+      sur la même ligne, sans creuser de ligne blanche. */
+.ap-g, .ap-w { white-space: nowrap; }
+.ap-p { display: inline-block; width: 0; }
+.ap { display: inline-block; font-size: 12px; line-height: 0; letter-spacing: 0; vertical-align: super; margin-left: 2px; }
+@media (max-width: 760px) { .ap-g { white-space: normal; } .ap { display: inline; } }
+
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; padding: 0; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--bg); } /* le fond de la page elle-même : jamais de blanc entre deux pages */
