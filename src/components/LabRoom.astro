@@ -5,6 +5,8 @@
 import Base from '../layouts/Base.astro';
 import { ui, type Lang } from '../data/ui';
 import { rooms } from '../data/lab';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 interface Props { lang: Lang; index: number }
 const { lang, index } = Astro.props;
 const t = ui[lang];
@@ -21,7 +23,9 @@ const intro = f ? (fr ? `Tape ton texte : il s'écrit en ${r.title}.` : `Type yo
 // au doigt : on touche le texte pour l'écrire (back.js lit data-intro-touch)
 const introTouch = f ? (fr ? `Touche le texte et écris : il s'écrit en ${r.title}.` : `Tap the text and type: it sets in ${r.title}.`) + tip + tail : '';
 // @font-face de la fonte (et de son second style), écrits d'après les données de la salle
-const faces = f ? [f, f.alt].filter(Boolean).map((x) => `@font-face { font-family: '${x!.family}'; src: url('${x!.src}') format('woff2'); font-display: block; }`).join('\n') : '';
+// empreinte du contenu dans l'adresse : une fonte mise à jour change d'adresse, le cache du navigateur ne sert plus l'ancienne
+const ver = (src: string) => `${src}?v=${createHash('sha1').update(readFileSync(`public${src}`)).digest('hex').slice(0, 8)}`;
+const faces = f ? [f, f.alt].filter(Boolean).map((x) => `@font-face { font-family: '${x!.family}'; src: url('${ver(x!.src)}') format('woff2'); font-display: block; }`).join('\n') : '';
 ---
 <Base lang={lang} title={`${r.title} — Lab`} description={r.note} path={`lab/${room.id}/`} active="lab">
   {room.kind === 'embed' && <script is:inline define:vars={{ to: `${room.src}?lang=${lang}` }}>location.replace(to);</script>}
@@ -39,7 +43,7 @@ const faces = f ? [f, f.alt].filter(Boolean).map((x) => `@font-face { font-famil
     <p class="hint">{room.kind === 'font' ? t.typeHere : ''}</p>
     <p class="act">
       {f?.alt && <button type="button" data-fstyle aria-pressed="false">{f.alt.label[lang]}</button>}
-      {room.kind === 'font' && (room.file ? <a href={room.file} download>{t.download.toLowerCase()}</a> : <span>{t.fileSoon.toLowerCase()}</span>)}
+      {room.kind === 'font' && (room.file ? <a href={ver(room.file)} download>{t.download.toLowerCase()}</a> : <span>{t.fileSoon.toLowerCase()}</span>)}
     </p>
   </div>
   <script is:inline define:vars={{ intro, introTouch }}>document.documentElement.dataset.intro = intro; if (introTouch) document.documentElement.dataset.introTouch = introTouch;</script>
