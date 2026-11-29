@@ -13,7 +13,7 @@ import sharp from 'sharp';
 
 const ROOT = fileURLToPath(new URL('../public/', import.meta.url));
 const OUT = fileURLToPath(new URL('../src/data/avif.json', import.meta.url));
-const SKIP = /^(og|stack|fanions|vendor|fonts)\/|^portrait3d\/(geo|nrm)|^(cur2-|icon-|apple-touch|coin-cursor|favicon)/;
+const SKIP = /^(og|mail|stack|fanions|vendor|fonts)\/|^portrait3d\/(geo|nrm)|^(cur2-|icon-|apple-touch|coin-cursor|favicon)/;
 const Q = 62;      // qualité AVIF (le texte des captures reste net)
 const GAIN = 0.85; // gardé seulement s'il pèse au plus 85 % de l'image publiée
 // originaux en meilleure définition que l'image publiée (chemin publié → fichier source)
