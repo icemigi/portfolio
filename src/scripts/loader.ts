@@ -28,7 +28,10 @@ window.kkReady = new Promise<void>((resolve) => {
   jobs.forEach((j) => j.then(() => done++));
   const t0 = performance.now(), MIN = reduced() ? 0 : 900, MAX = 12000;
   const tick = (now: number) => {
-    const target = Math.min(done / jobs.length, (now - t0) / MIN || 1);
+    // part du temps minimal écoulée : bornée à 0 (le temps d'une image peut précéder t0) ; sans temps minimal
+    // (« Réduire les animations »), le temps ne retient rien et seul le chargement compte
+    const time = MIN ? Math.max(0, now - t0) / MIN : 1;
+    const target = Math.min(done / jobs.length, time);
     shown += (target - shown) * 0.12;
     if (target >= 1 && shown > 0.995) shown = 1;
     fill.style.clipPath = `inset(${(1 - shown) * 100}% 0 0 0)`;
