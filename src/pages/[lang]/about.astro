@@ -5,6 +5,7 @@ import Affiche from '../../components/Affiche.astro';
 import { ui, languages, getLangFromParam } from '../../data/ui';
 import { aboutIntro, services, stack, stackBanners, path, pathVigs, aboutLabels } from '../../data/about';
 import Coin from '../../components/Coin.astro';
+import Giant from '../../components/Giant.astro';
 import Banners from '../../components/Banners.astro';
 import { projects } from '../../data/projects';
 
@@ -19,6 +20,7 @@ const P = (slug: string) => projects.find((x) => x.slug === slug);
 <Base lang={lang} title={t.nav.about} description={aboutIntro[lang].replace(/\{[^}]*\}\s?/g, '')} path="about/" active="about">
   <div class="screens-host" data-screens>
     <section class="scr" aria-labelledby="ab-1">
+      <Giant text={L.about} />
       <div class="in g">
         <h1 class="lab mono mu par" id="ab-1">{L.about}</h1>
         <div class="bd intro"><Affiche text={aboutIntro[lang]} vigs={[]} lang={lang} /></div>
@@ -26,6 +28,7 @@ const P = (slug: string) => projects.find((x) => x.slug === slug);
     </section>
 
     <section class="scr" aria-labelledby="ab-2">
+      <Giant text={L.services} />
       <div class="in g">
         <h2 class="lab mono mu par" id="ab-2">{L.services}</h2>
         <ul class="bd svc" data-hola>
@@ -42,6 +45,7 @@ const P = (slug: string) => projects.find((x) => x.slug === slug);
     </section>
 
     <section class="scr" aria-labelledby="ab-st">
+      <Giant text={L.stack} />
       <div class="in g">
         <h2 class="lab mono mu par" id="ab-st">{L.stack}</h2>
         <div class="bd"><Affiche text={stack[lang]} vigs={[]} lang={lang} /><Banners items={stackBanners} lang={lang} hint={L.hover} /></div>
@@ -49,6 +53,7 @@ const P = (slug: string) => projects.find((x) => x.slug === slug);
     </section>
 
     <section class="scr" aria-labelledby="ab-3">
+      <Giant text={L.path} />
       <div class="in g">
         <h2 class="lab mono mu par" id="ab-3">{L.path}</h2>
         <div class="bd"><Affiche text={path[lang]} vigs={pathVigs} lang={lang} /><p class="cvl mono"><a class="lk" href={`/${lang}/cv/`} data-astro-reload>{lang === 'fr' ? 'cv complet' : 'full cv'} &gt;_</a></p></div>
