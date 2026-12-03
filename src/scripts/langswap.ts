@@ -11,7 +11,7 @@ import { screens } from './screens';
 
 const BLOCK = 'h1, h2, h3, h4, p, dt, dd, li, figcaption, label';   // blocs de texte
 const INLINE = 'a, button';                                           // liens et boutons hors de tout bloc
-const SKIP = '.vi, .door, svg, canvas, .sr, script, style, .p3d, img, video, iframe, .more-arrow, [data-clock]';
+const SKIP = '.vi, .door, svg, canvas, .sr, script, style, .p3d, img, video, iframe, .more-arrow, [data-clock], .giant'; // .giant : décor, réécrit par la page suivante
 const POOL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789&?!@#%*+=/§¶<>';
 const D = 620, W = 10, STAGGER = 35; // durée d'un bloc, largeur de la vague (caractères), décalage entre blocs
 
