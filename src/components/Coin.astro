@@ -1,13 +1,13 @@
 ---
-// La pièce (page à choisir), en vraie 3D (WebGL2) : le logo en argent, qu’on attrape et qu’on lance ; elle tourne, rebondit, tinte, roule
-// sur sa tranche et se couche sur face (le cavalier) ou pile (kk frappé). Un clic sans geste la lance en l'air. Dessin et physique : views/coin.ts.
+// La pièce (À propos, écran Parcours) : le logo tel quel, en fausse 3D, qu’on attrape et qu’on lance ; elle tourne, rebondit, tinte,
+// roule sur sa tranche et se couche sur face ou pile. Un clic sans geste la lance en l'air. Dessin et physique : views/coin.ts.
 // Avec « Réduire les animations » : rien n'est affiché.
 import { av } from '../data/avif';
 interface Props { lang: 'fr' | 'en' }
 const { lang } = Astro.props;
 const say = lang === 'fr'
-  ? { face: '(face : tu gagnes)', pile: '(pile : tu rejoues)', hint: '(lance la pièce)' }
-  : { face: '(heads: you win)', pile: '(tails: play again)', hint: '(toss the coin)' };
+  ? { face: '(face : tu m’écris)', pile: '(pile : tu m’écris quand même)', hint: '(lance la pièce)' }
+  : { face: '(heads: write to me)', pile: '(tails: write to me anyway)', hint: '(toss the coin)' };
 ---
 <canvas class="coin" data-coin data-src={av('/logo-coin.webp')} data-say={JSON.stringify(say)} aria-hidden="true"></canvas>
 <p class="coin-say mono mu" data-coin-say aria-live="polite"></p>

@@ -1,8 +1,8 @@
-// La pièce (Coin.astro, page à choisir), en vraie 3D (WebGL2, comme le portrait). Un cylindre d'argent : face = le logo, en relief
-// (carte de normales tirée de l'image), pile = « kk » frappé, tranche striée. Posée sur la page comme sur une table, caméra en
-// perspective au-dessus : lancée, elle monte vers l'œil, tourne sur trois axes, retombe sur sa tranche, rebondit en tintant
-// et se couche en tournoyant sur face ou pile. Un clic sans geste la lance en l'air sur place.
-// Repère : x à droite, y vers le bas (comme l'écran), z vers l'œil ; unités = px d'écran. Sans WebGL2 : pas de pièce.
+// La pièce (Coin.astro, À propos, écran Parcours) : le logo, tel quel, en fausse 3D. L'image du logo est projetée sur un disque
+// qui tourne (transformation affine = projection exacte d'un disque plat), avec sa tranche, une ombre de lumière selon
+// l'inclinaison et son ombre portée. La physique est en 3D : lancée, elle monte vers l'œil, tourne, retombe sur sa tranche,
+// rebondit en tintant et se couche en tournoyant sur face ou pile (le même logo, vu de dos). Un clic sans geste la lance sur place.
+// Repère : x à droite, y vers le bas (comme l'écran), z vers l'œil ; unités = px d'écran.
 import { onPage } from '../page';
 import { reduced } from '../motion';
 
@@ -20,135 +20,23 @@ const qmat = ([w, x, y, z]: Q) => [1 - 2 * (y * y + z * z), 2 * (x * y + w * z),
 const normal = (q: Q): V3 => { const m = qmat(q); return [m[6], m[7], m[8]]; }; // l'axe de la pièce dans le monde (3e colonne)
 const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
-const VS = `#version 300 es
-in vec3 aPos; in vec3 aNrm; in vec2 aUv; in float aPart;
-uniform mat3 uM; uniform vec3 uP; uniform vec3 uView; // uView : largeur, hauteur, distance caméra
-out vec3 vW; out vec3 vN; out vec3 vT; out vec3 vB; out vec2 vUv; out float vPart; out float vAng;
-void main() {
-  vec3 w = uM * aPos + uP;
-  vW = w; vN = uM * aNrm; vT = uM * vec3(aPart > .5 && aPart < 1.5 ? -1. : 1., 0., 0.); vB = uM * vec3(0., 1., 0.); // pile : u en miroir
-  vUv = aUv; vPart = aPart; vAng = atan(aPos.y, aPos.x);
-  float k = (uView.z - w.z) / uView.z;
-  gl_Position = vec4((w.x - uView.x * .5) / (uView.x * .5), -(w.y - uView.y * .5) / (uView.y * .5), -w.z / 4000. * k, k);
-}`;
-const FS = `#version 300 es
-precision highp float;
-in vec3 vW; in vec3 vN; in vec3 vT; in vec3 vB; in vec2 vUv; in float vPart; in float vAng;
-uniform sampler2D uCol0; uniform sampler2D uNrm0; uniform sampler2D uCol1; uniform sampler2D uNrm1; uniform vec3 uView;
-out vec4 o;
-void main() {
-  vec3 n = normalize(vN), col;
-  if (vPart < 1.5) { // faces : couleur et relief de la face (0 = face, 1 = pile)
-    vec4 c = vPart < .5 ? texture(uCol0, vUv) : texture(uCol1, vUv);
-    vec3 t = (vPart < .5 ? texture(uNrm0, vUv) : texture(uNrm1, vUv)).xyz * 2. - 1.;
-    n = normalize(normalize(vT) * t.x + normalize(vB) * t.y + n * t.z);
-    col = mix(vec3(.62), c.rgb, c.a);
-  } else {           // tranche : stries
-    vec3 t = normalize(cross(n, normalize(vT)));
-    n = normalize(n + t * sin(vAng * 150.) * .35);
-    col = vec3(.66);
-  }
-  // argent poli : presque pas de diffus, tout vient du reflet d'un studio (deux boîtes à lumière, un ciel, un sol sombre),
-  // renforcé aux bords (Fresnel) ; la photo du logo sert d'occlusion pour garder le creux de la gravure lisible
-  vec3 V = normalize(vec3(uView.x * .5, uView.y * .5, uView.z) - vW);
-  vec3 R = reflect(-V, n);
-  float up = -R.y, side = R.x;
-  // studio : une grande boîte à lumière derrière l'œil (la pièce de face est claire), une bande au-dessus, une à droite, un sol sombre
-  vec3 env = vec3(.07)
-    + vec3(.85) * smoothstep(.5, .95, R.z) * (.7 + .3 * smoothstep(-.4, .4, up))
-    + vec3(1.) * smoothstep(.45, .53, up) * (1. - smoothstep(.84, .92, up)) * (1. - smoothstep(.45, .8, abs(side)))
-    + vec3(.75) * smoothstep(.4, .48, side) * (1. - smoothstep(.72, .8, side)) * smoothstep(-.4, .1, up)
-    + vec3(.22) * smoothstep(-.3, .6, up) - vec3(.05) * smoothstep(.1, -.7, up);
-  float fres = .88 + .12 * pow(1. - max(dot(n, V), 0.), 4.);
-  float lum = dot(col, vec3(.3, .59, .11));
-  float cav = vPart < 1.5 ? smoothstep(.05, .75, lum) * .55 + .45 : .9;
-  vec3 L = normalize(vec3(-.45, -.7, .75));
-  float spe = pow(max(dot(n, normalize(L + V)), 0.), 140.) * 1.6;
-  vec3 c = vec3(.93, .94, .96) * env * fres * cav + vec3(spe) * cav;
-  o = vec4(c / (1. + c * .35), 1.); // compression douce des hautes lumières
-}`;
-const SVS = `#version 300 es
-in vec2 aQ; uniform vec4 uS; uniform vec3 uView; out vec2 vQ;
-void main() { vQ = aQ; vec2 p = uS.xy + aQ * uS.z * vec2(1., .9); gl_Position = vec4((p.x - uView.x * .5) / (uView.x * .5), -(p.y - uView.y * .5) / (uView.y * .5), .99, 1.); }`;
-const SFS = `#version 300 es
-precision highp float; in vec2 vQ; uniform vec4 uS; out vec4 o;
-void main() { float d = length(vQ); o = vec4(0., 0., 0., (1. - smoothstep(.25, 1., d)) * uS.w); }`;
-
 onPage('[data-coin]', (ctx) => {
   const cv = document.querySelector<HTMLCanvasElement>('[data-coin]');
   const tip = document.querySelector<HTMLElement>('[data-coin-say]');
   const scr = cv?.closest<HTMLElement>('.scr');
   if (!cv || !tip || !scr || reduced()) return;
-  const gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true, depth: true });
-  if (!gl) return;
+  const g = cv.getContext('2d')!;
   const say = JSON.parse(cv.dataset.say || '{}') as { face: string; pile: string; hint: string };
   const sound = (name: string) => dispatchEvent(new CustomEvent('kk:sound', { detail: name }));
 
-  const prog = (vs: string, fs: string) => {
-    const p = gl.createProgram()!;
-    for (const [t, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]] as const) {
-      const s = gl.createShader(t)!; gl.shaderSource(s, src); gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || 'shader');
-      gl.attachShader(p, s);
-    }
-    gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'link');
-    return p;
-  };
-  let P: WebGLProgram, SP: WebGLProgram;
-  try { P = prog(VS, FS); SP = prog(SVS, SFS); } catch { return; }
-
-  // maillage : deux disques (face +z, pile −z, uv en miroir pour se lire de dos) et la tranche ; rayon 1, mis à l'échelle par uM
-  const N = 128, data: number[] = [];
-  const vtx = (x: number, y: number, z: number, nx: number, ny: number, nz: number, u: number, v: number, part: number) => data.push(x, y, z, nx, ny, nz, u, v, part);
-  for (let i = 0; i < N; i++) {
-    const a0 = (i / N) * Math.PI * 2, a1 = ((i + 1) / N) * Math.PI * 2, c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1), h = THICK / 2;
-    vtx(0, 0, h, 0, 0, 1, .5, .5, 0); vtx(c0, s0, h, 0, 0, 1, .5 + c0 / 2, .5 + s0 / 2, 0); vtx(c1, s1, h, 0, 0, 1, .5 + c1 / 2, .5 + s1 / 2, 0);
-    vtx(0, 0, -h, 0, 0, -1, .5, .5, 1); vtx(c1, s1, -h, 0, 0, -1, .5 - c1 / 2, .5 + s1 / 2, 1); vtx(c0, s0, -h, 0, 0, -1, .5 - c0 / 2, .5 + s0 / 2, 1);
-    vtx(c0, s0, h, c0, s0, 0, 0, 0, 2); vtx(c0, s0, -h, c0, s0, 0, 0, 0, 2); vtx(c1, s1, h, c1, s1, 0, 0, 0, 2);
-    vtx(c1, s1, h, c1, s1, 0, 0, 0, 2); vtx(c0, s0, -h, c0, s0, 0, 0, 0, 2); vtx(c1, s1, -h, c1, s1, 0, 0, 0, 2);
-  }
-  const vao = gl.createVertexArray()!; gl.bindVertexArray(vao);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
-  ([['aPos', 3, 0], ['aNrm', 3, 12], ['aUv', 2, 24], ['aPart', 1, 32]] as const).forEach(([n, size, off]) => {
-    const l = gl.getAttribLocation(P, n); if (l < 0) return; gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 36, off);
-  });
-  const count = data.length / 9;
-  const svao = gl.createVertexArray()!; gl.bindVertexArray(svao);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-  const ql = gl.getAttribLocation(SP, 'aQ'); gl.enableVertexAttribArray(ql); gl.vertexAttribPointer(ql, 2, gl.FLOAT, false, 0, 0);
-  gl.bindVertexArray(null);
-
-  // textures : couleur et relief de chaque face. Relief = carte de normales calculée sur la luminance (face) ou sur un dessin (pile)
+  // les deux faces : le logo tel quel ; pile = le même, un ton plus sombre (vu de dos, il se lit en miroir)
   const S = 512;
-  const canvas2d = () => { const c = document.createElement('canvas'); c.width = c.height = S; return c; };
-  const normals = (height: HTMLCanvasElement, k: number) => {
-    const h = height.getContext('2d')!.getImageData(0, 0, S, S).data, out = canvas2d(), o = out.getContext('2d')!, id = o.createImageData(S, S);
-    const L = (x: number, y: number) => { const i = (Math.min(S - 1, Math.max(0, y)) * S + Math.min(S - 1, Math.max(0, x))) * 4; return (h[i] * .3 + h[i + 1] * .59 + h[i + 2] * .11) * h[i + 3] / 65025; };
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-      const dx = (L(x + 1, y) - L(x - 1, y)) * k, dy = (L(x, y + 1) - L(x, y - 1)) * k, l = Math.hypot(dx, dy, 1), i = (y * S + x) * 4;
-      id.data[i] = (-dx / l * .5 + .5) * 255; id.data[i + 1] = (-dy / l * .5 + .5) * 255; id.data[i + 2] = (1 / l * .5 + .5) * 255; id.data[i + 3] = 255;
-    }
-    o.putImageData(id, 0, 0); return out;
-  };
-  const tex = (unit: number, src: TexImageSource) => {
-    const t = gl.createTexture()!; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  };
+  let face: HTMLCanvasElement | null = null, pile: HTMLCanvasElement | null = null;
   const build = (img: HTMLImageElement) => {
-    const col0 = canvas2d(); const c0 = col0.getContext('2d')!; c0.drawImage(img, 0, 0, S, S);
-    const hgt0 = canvas2d(); const h0 = hgt0.getContext('2d')!; h0.filter = 'blur(2.4px)'; h0.drawImage(img, 0, 0, S, S);
-    // pile : le même métal sans le cavalier (flou), un listel en relief et « kk » frappé
-    const col1 = canvas2d(); const c1 = col1.getContext('2d')!;
-    c1.drawImage(img, 0, 0, S, S); c1.save(); c1.beginPath(); c1.arc(S / 2, S / 2, S * .41, 0, Math.PI * 2); c1.clip();
-    c1.filter = 'blur(22px) grayscale(1)'; c1.drawImage(img, -S * .2, -S * .2, S * 1.4, S * 1.4); c1.restore();
-    const hgt1 = canvas2d(); const h1 = hgt1.getContext('2d')!;
-    h1.fillStyle = '#000'; h1.fillRect(0, 0, S, S);
-    h1.filter = 'blur(2px)'; h1.strokeStyle = '#bbb'; h1.lineWidth = S * .03; h1.beginPath(); h1.arc(S / 2, S / 2, S * .43, 0, Math.PI * 2); h1.stroke();
-    h1.fillStyle = '#fff'; h1.font = `600 ${S * .36}px Geist, system-ui, sans-serif`; h1.textAlign = 'center'; h1.textBaseline = 'middle'; h1.fillText('kk', S / 2, S / 2 + S * .01);
-    tex(0, col0); tex(1, normals(hgt0, 3.2)); tex(2, col1); tex(3, normals(hgt1, 6));
+    const mk = () => { const c = document.createElement('canvas'); c.width = c.height = S; return c; };
+    face = mk(); face.getContext('2d')!.drawImage(img, 0, 0, S, S);
+    pile = mk(); const pc = pile.getContext('2d')!;
+    pc.drawImage(img, 0, 0, S, S); pc.globalCompositeOperation = 'source-atop'; pc.fillStyle = 'rgba(0,0,0,.14)'; pc.fillRect(0, 0, S, S);
   };
 
   // état : position (z = hauteur au-dessus de la page), vitesse, orientation, vitesse angulaire (monde)
@@ -165,25 +53,33 @@ onPage('[data-coin]', (ctx) => {
   const scale = (z: number) => D / (D - z); // grossissement en perspective (au centre de l'écran)
   const screenOf = (): [number, number] => { const k = scale(p[2]); return [W / 2 + (p[0] - W / 2) * k, H / 2 + (p[1] - H / 2) * k]; };
 
-  const uni = (pr: WebGLProgram, n: string) => gl.getUniformLocation(pr, n);
-  const U = { M: uni(P, 'uM'), P: uni(P, 'uP'), V: uni(P, 'uView'), c0: uni(P, 'uCol0'), n0: uni(P, 'uNrm0'), c1: uni(P, 'uCol1'), n1: uni(P, 'uNrm1') };
-  const SU = { S: uni(SP, 'uS'), V: uni(SP, 'uView') };
+  const L: V3 = (() => { const l = Math.hypot(-.45, -.7, .75); return [-.45 / l, -.7 / l, .75 / l] as V3; })();
   const draw = () => {
-    gl.viewport(0, 0, cv.width, cv.height);
-    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    // ombre douce sur la page : plus large, plus pâle et décalée quand la pièce monte
-    gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.useProgram(SP); gl.bindVertexArray(svao);
-    gl.uniform3f(SU.V, W, H, D);
-    gl.uniform4f(SU.S, p[0] + p[2] * .25, p[1] + R * .12 + p[2] * .2, R * (1.08 + p[2] / 500), Math.max(.06, .26 - p[2] / 900));
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    // la pièce
-    gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
-    gl.useProgram(P); gl.bindVertexArray(vao);
-    const m = qmat(q).map((x) => x * R);
-    gl.uniformMatrix3fv(U.M, false, m); gl.uniform3f(U.P, p[0], p[1], p[2]); gl.uniform3f(U.V, W, H, D);
-    gl.uniform1i(U.c0, 0); gl.uniform1i(U.n0, 1); gl.uniform1i(U.c1, 2); gl.uniform1i(U.n1, 3);
-    gl.drawArrays(gl.TRIANGLES, 0, count);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    if (!face || !pile) return;
+    // ombre portée : plus large, plus pâle et décalée quand la pièce monte
+    const sxw = p[0] + p[2] * .25, syw = p[1] + R * .14 + p[2] * .2, sr = R * (1.05 + p[2] / 500);
+    const sg = g.createRadialGradient(sxw, syw, 0, sxw, syw, sr);
+    sg.addColorStop(0, `rgba(0,0,0,${Math.max(.05, .24 - p[2] / 900)})`); sg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.save(); g.translate(sxw, syw); g.scale(1, .9); g.translate(-sxw, -syw); g.fillStyle = sg; g.beginPath(); g.arc(sxw, syw, sr, 0, Math.PI * 2); g.fill(); g.restore();
+    // la pièce : axes du disque projetés à l'écran (colonnes 1 et 2 de sa rotation), tranche le long de son axe (colonne 3)
+    const k = scale(p[2]), [sx, sy] = screenOf(), m = qmat(q), r = R * k, nz = m[8], vis = nz >= 0 ? 1 : -1;
+    const tx = m[6] * R * THICK * k, ty = m[7] * R * THICK * k;
+    const disc = (ox: number, oy: number) => { g.setTransform(dpr * m[0] * r, dpr * m[1] * r, dpr * m[3] * r, dpr * m[4] * r, dpr * (sx + ox), dpr * (sy + oy)); g.beginPath(); g.arc(0, 0, 1, 0, Math.PI * 2); };
+    for (let i = 0; i <= 8; i++) { // tranche : de la face cachée à la face visible
+      const f = (i / 8 - .5) * vis; disc(tx * f, ty * f);
+      g.fillStyle = i % 2 ? '#7d7d7d' : '#9a9a9a'; g.fill();
+    }
+    disc(tx * .5 * vis, ty * .5 * vis);
+    g.save(); g.clip();
+    g.drawImage(vis > 0 ? face : pile, -1, -1, 2, 2);
+    // lumière selon l'inclinaison : plus sombre quand la face se détourne de la lumière, un reflet quand elle s'y tourne
+    const n: V3 = [m[6] * vis, m[7] * vis, m[8] * vis], lit = n[0] * L[0] + n[1] * L[1] + n[2] * L[2], rest0 = L[2];
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    if (lit < rest0) { g.fillStyle = `rgba(0,0,0,${Math.min(.55, (rest0 - lit) * .7).toFixed(3)})`; g.fillRect(0, 0, cv.width, cv.height); }
+    else { g.fillStyle = `rgba(255,255,255,${Math.min(.35, (lit - rest0) * 1.4).toFixed(3)})`; g.fillRect(0, 0, cv.width, cv.height); }
+    g.restore();
   };
 
   let tellT = 0;
@@ -312,9 +208,8 @@ onPage('[data-coin]', (ctx) => {
   Promise.all([img.decode(), document.fonts.ready]).then(() => {
     if (ctx.signal.aborted) return;
     build(img); fit();
-    p = [W * .86, H - R * 1.4, R * THICK / 2]; // à plat sur la page, en bas à droite, sous la liste (pas d'aperçu au survol)
+    p = [W * .16, H * .7, R * THICK / 2]; // à plat sur la page, à gauche, sous l'étiquette, à l'écart du texte
     draw();
     ctx.timeout(() => { if (!told) tell(say.hint, 4000); }, 1600);
   }).catch(() => { /* image absente : pas de pièce */ });
-  ctx.cleanup(() => gl.getExtension('WEBGL_lose_context')?.loseContext());
 });
