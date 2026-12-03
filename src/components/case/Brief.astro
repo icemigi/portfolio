@@ -1,0 +1,30 @@
+---
+// L'unique écran de texte d'une étude (03/12) : l'accroche en une phrase, puis trois ou quatre mini-paragraphes rangés en colonnes
+// sur la grille, chacun sous son petit titre. Après lui, l'étude n'est plus que visuels.
+interface Props { k: string; lead: string; cols: { k: string; p: string }[] }
+const { k, lead, cols } = Astro.props;
+---
+<section class="scr txs brief">
+  <div class="in g cen">
+    <div class="pin">
+      <h2 class="lab mono mu par">{k}</h2>
+      <p class="phr t56" data-hola data-fit set:html={lead} />
+    </div>
+    <div class="bcols">
+      {cols.map((c) => <div class="bc"><h3 class="mono mu par">{c.k}</h3><p set:html={c.p} /></div>)}
+    </div>
+  </div>
+</section>
+
+<style>
+  /* les colonnes sous l'accroche, alignées sur elle : deux colonnes de la grille chacune */
+  .bcols { grid-column: 4 / 12; display: grid; grid-template-columns: subgrid; margin-top: clamp(32px, 7dvh, 72px); row-gap: 28px; }
+  .bc { grid-column: span 2; }
+  .bc h3 { font-size: 12px; font-weight: 400; margin: 0 0 10px; }
+  .bc p { font-size: 15px; line-height: 1.45; margin: 0; max-width: 32ch; }
+  @media (max-width: 760px) {
+    .bcols { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; column-gap: var(--gut); margin-top: 28px; row-gap: 20px; }
+    .bc { grid-column: auto; }
+    .bc p { font-size: 13px; }
+  }
+</style>
