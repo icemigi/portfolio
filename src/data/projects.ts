@@ -46,10 +46,10 @@ const all: Project[] = [
       lead: "Un générateur de blasons et un projet de livre d'environ 400 pages, écrits à partir des règles de l'héraldique.",
       note: "Recherche personnelle, 2025 : d'un livre de Michel Pastoureau à un système capable de plus de vingt mille milliards d'écus, tous dans les règles.",
       brief: [
-        { k: 'le système', p: "Six formes d'écu, neuf partitions, onze meubles redessinés : un vocabulaire fermé, assez pour plus de vingt mille milliards d'écus." },
-        { k: 'la règle', p: "Dès qu'une forme en recouvre une autre, la zone s'inverse : la règle des émaux poussée jusqu'au bout, en noir et blanc." },
-        { k: 'la clé', p: "Chaque écu a sa clé de dix caractères, en base 36. On la tape, l'écu se reconstruit à l'identique." },
-        { k: 'le livre', p: "Près de 400 pages composées par un script, sans tri, le code complet en annexe. Le livre cherche son éditeur." },
+        { k: "l'idée", p: "Le blason est l'ancêtre de l'identité de marque : un signe construit avec des règles strictes. Ces règles pouvaient-elles en dessiner des milliers ?" },
+        { k: 'le projet', p: "Un système génératif qui compose des écus inédits, tous conformes à l'héraldique, et un livre qui en réunit près de 400 pages." },
+        { k: 'mon rôle', p: "Conception, dessin des formes et des meubles, code du générateur, mise en page et édition du livre." },
+        { k: "aujourd'hui", p: "Le générateur se joue en ligne ; le livre est maquetté et cherche son éditeur." },
       ],
       sections: [
         { r: "le point de départ", h: "Trop d'écus pour les dessiner à la main", paras: [{ p: "Chaque blason est une identité construite avec des règles strictes, l'équivalent médiéval d'une identité de marque. Les itérer à la main prenait trop de temps : un script s'en est chargé, à partir de formes et de figures dessinées à l'avance." }] },
@@ -68,10 +68,10 @@ const all: Project[] = [
       lead: "A coat-of-arms generator and a book project of about 400 pages, written from the rules of heraldry.",
       note: "Personal research, 2025: from a book by Michel Pastoureau to a system capable of more than twenty trillion shields, all within the rules.",
       brief: [
-        { k: 'the system', p: 'Six shield shapes, nine partitions, eleven redrawn charges: a closed vocabulary, enough for more than twenty trillion shields.' },
-        { k: 'the rule', p: 'Whenever one shape covers another, the area inverts: the rule of tinctures taken all the way, in black and white.' },
-        { k: 'the key', p: 'Every shield has its ten-character key, in base 36. Type it and the shield is rebuilt identically.' },
-        { k: 'the book', p: 'Nearly 400 pages laid out by a script, unsorted, with the full code as an appendix. The book is looking for a publisher.' },
+        { k: 'the idea', p: 'The coat of arms is the ancestor of brand identity: a sign built with strict rules. Could those rules draw thousands of them?' },
+        { k: 'the project', p: 'A generative system that composes new shields, all true to heraldry, and a book that gathers nearly 400 pages of them.' },
+        { k: 'my role', p: 'Concept, drawing of the shapes and charges, generator code, layout and publishing of the book.' },
+        { k: 'today', p: 'The generator can be played online; the book is laid out and looking for a publisher.' },
       ],
       sections: [
         { r: "the starting point", h: "Too many shields to draw by hand", paras: [{ p: "Every coat of arms is an identity built with strict rules, the medieval equivalent of a brand identity. Iterating them by hand took too long, so a script took over, from shapes and figures drawn beforehand." }] },
