@@ -18,3 +18,4 @@ onDemand('[data-likes]', () => import('./likes'));
 onDemand('[data-term]', () => import('./cv'));
 onDemand('.screens-host.case', () => import('./case'));
 onDemand('[data-car]', () => import('./kern'));
+onDemand('[data-coin]', () => import('./coin'));

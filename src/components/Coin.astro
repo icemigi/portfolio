@@ -1,0 +1,22 @@
+---
+// La pièce (page à choisir), en vraie 3D (WebGL2) : le logo en argent, qu’on attrape et qu’on lance ; elle tourne, rebondit, tinte, roule
+// sur sa tranche et se couche sur face (le cavalier) ou pile (kk frappé). Un clic sans geste la lance en l'air. Dessin et physique : views/coin.ts.
+// Avec « Réduire les animations » : rien n'est affiché.
+import { av } from '../data/avif';
+interface Props { lang: 'fr' | 'en' }
+const { lang } = Astro.props;
+const say = lang === 'fr'
+  ? { face: '(face : tu gagnes)', pile: '(pile : tu rejoues)', hint: '(lance la pièce)' }
+  : { face: '(heads: you win)', pile: '(tails: play again)', hint: '(toss the coin)' };
+---
+<canvas class="coin" data-coin data-src={av('/logo-coin.webp')} data-say={JSON.stringify(say)} aria-hidden="true"></canvas>
+<p class="coin-say mono mu" data-coin-say aria-live="polite"></p>
+
+<style>
+  .coin { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+  .coin-say { position: absolute; z-index: 3; left: 0; top: 0; font-size: 12px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .4s var(--out); }
+  .coin-say.on { opacity: 1; }
+  /* au survol de la pièce : la main du site (même curseur que la scène des projets) */
+  :global(.coin-hot), :global(.coin-hot *) { cursor: url(/cur2-grab.png) 2 3, grab !important; }
+  @media (prefers-reduced-motion: reduce) { .coin, .coin-say { display: none; } }
+</style>
