@@ -132,6 +132,8 @@ input, textarea, [contenteditable] { cursor: text; }
 /* ---------- menu ---------- */
 .site-header { position: fixed; top: 0; left: 0; right: 0; z-index: 50; height: var(--head); align-items: center; transition: background-color .2s; }
 .site-header.solid { background: var(--bg); }
+/* sur un écran de visuels plein cadre (Bleed.astro, écran courant .on) : la barre prend son fond, lisible sur toute image */
+html:has(.scr.bleed.on) .site-header { background: var(--bg); }
 /* le cavalier seul : c'est la signature */
 .site-header .home { grid-column: 1 / 4; justify-self: start; display: inline-flex; align-items: center; height: 44px; }
 .site-header .home img { width: 34px; height: auto; flex: none; transition: rotate .5s var(--out); }

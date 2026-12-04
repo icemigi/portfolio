@@ -141,6 +141,12 @@ const all: Project[] = [
       meta: { year: 'Depuis 2020', context: "Collectif d'artistes, puis artistes indépendants", role: 'Direction artistique, identité, lettrage, print, merch', tools: 'Illustrator, Photoshop, Procreate, TouchDesigner' },
       lead: "Identités visuelles de sorties hip-hop et électro underground, de la pochette au merch.",
       note: "Paris, depuis 2020 : direction artistique visuelle d'un collectif d'une vingtaine d'artistes, puis de dizaines d'artistes indépendants venus à sa suite.",
+      brief: [
+        { k: "l'idée", p: "Une sortie pensée comme une identité entière : pochette, logo, titres dessinés, images, réseaux sociaux et merch." },
+        { k: 'le projet', p: "Depuis 2020, la direction artistique d'un collectif d'une vingtaine d'artistes, puis de dizaines d'artistes indépendants venus à sa suite." },
+        { k: 'mon rôle', p: "Direction artistique, identité, lettrage dessiné à la main, print et merch ; la 3D avec un artiste quand le projet le demande." },
+        { k: 'les résultats', p: "Des artistes qui reviennent projet après projet, des pressages vendus, des sorties relayées jusqu'à Booska-P, un 12e rang au Top Albums France." },
+      ],
       sections: [
         { r: "le rôle", h: "Une sortie, conçue de A à Z", paras: [{ p: "Pochettes, logos, typographies, images, réseaux sociaux, merch : chaque projet est pensé en entier. Le projet écouté en boucle et deux ou trois mots de l'artiste suffisent à fixer une direction, explorée en plusieurs pistes avant la bonne." }] },
         { r: "le lettrage", h: "Des titres dessinés, jamais composés en fonte", paras: [{ p: "Chaque titre est dessiné sur iPad ou sur Illustrator, pour porter la tonalité du projet au même titre que l'image." }] },
@@ -159,6 +165,12 @@ const all: Project[] = [
       meta: { year: 'Since 2020', context: 'Artist collective, then independent artists', role: 'Art direction, identity, lettering, print, merch', tools: 'Illustrator, Photoshop, Procreate, TouchDesigner' },
       lead: "Visual identities for underground hip-hop and electronic releases, from cover to merch.",
       note: "Paris, since 2020: visual art direction for a collective of around twenty artists, then for dozens of independent artists who followed.",
+      brief: [
+        { k: 'the idea', p: 'A release designed as a whole identity: cover, logo, drawn titles, images, social media and merch.' },
+        { k: 'the project', p: 'Since 2020, art direction for a collective of around twenty artists, then for dozens of independent artists who followed.' },
+        { k: 'my role', p: 'Art direction, identity, hand-drawn lettering, print and merch; 3D with an artist when the project calls for it.' },
+        { k: 'results', p: 'Artists who come back release after release, sold-out pressings, coverage up to Booska-P, a number 12 in the French Top Albums.' },
+      ],
       sections: [
         { r: "the role", h: "A release, designed from A to Z", paras: [{ p: "Covers, logos, typography, images, social media, merch: every project is designed as a whole. The record on repeat and two or three words from the artist are enough to set a direction, explored through several routes before the right one." }] },
         { r: "lettering", h: "Titles drawn, never set in a font", paras: [{ p: "Each title is drawn on iPad or in Illustrator, so it carries the tone of the record as much as the image does." }] },
@@ -189,6 +201,12 @@ const all: Project[] = [
       meta: { year: '2026 —', context: 'Recherche personnelle', role: "Système d'écriture, langue, dessin de caractères", tools: 'Glyphs 4' },
       lead: "Une écriture et sa langue, conçues ensemble comme un système, sans ligne à suivre.",
       note: "Recherche personnelle en cours, depuis 2026 : le support, les sons, la grammaire et les signes, chacun décidé en fonction des autres.",
+      brief: [
+        { k: "l'idée", p: "Toutes nos écritures avancent sur une ligne. ASAPHR part du centre d'un disque et rayonne : changer de support change les signes, et la langue." },
+        { k: 'le projet', p: "Une écriture et sa langue conçues ensemble : soixante syllabes, une grammaire de position, des signes tracés sur une seule grille." },
+        { k: 'mon rôle', p: "Le système, la langue et la syntaxe, puis le dessin de chaque glyphe dans Glyphs, du carnet de croquis au signe." },
+        { k: "aujourd'hui", p: "Le système est complet ; huit signes sur soixante sont dessinés, les sceaux et le disque restent à faire." },
+      ],
       sections: [
         { r: "le pari", h: "Sortir de la ligne", paras: [{ p: "Toutes nos écritures avancent sur une ligne, de gauche à droite ou de haut en bas. ASAPHR part du centre d'un disque et rayonne. Changer de support change la façon de lire, donc la forme des signes, donc la langue elle-même : chaque décision en entraîne une autre." }] },
         { r: "le support", h: "Un disque plutôt qu'une page", paras: [{ p: "On lit toujours dans le même axe, à midi, du centre vers le bord ; c'est le disque qui tourne, pas l'œil qui se déplace. Seize branches au plus, pour que les signes restent lisibles près du centre. À l'écran, le défilement remplace la main." }] },
@@ -206,6 +224,12 @@ const all: Project[] = [
       meta: { year: '2026 —', context: 'Personal research', role: 'Writing system, language, type design', tools: 'Glyphs 4' },
       lead: "A script and its language, designed together as one system, with no line to follow.",
       note: "Ongoing personal research, since 2026: the medium, the sounds, the grammar and the signs, each decided in light of the others.",
+      brief: [
+        { k: 'the idea', p: 'Every script we know moves along a line. ASAPHR starts at the centre of a disc and radiates out: a new medium changes the signs, and the language.' },
+        { k: 'the project', p: 'A script and its language designed together: sixty syllables, a grammar of position, signs drawn on a single grid.' },
+        { k: 'my role', p: 'The system, the language and the syntax, then the drawing of every glyph in Glyphs, from sketchbook to sign.' },
+        { k: 'today', p: 'The system is complete; eight signs out of sixty are drawn, the seals and the disc are still to come.' },
+      ],
       sections: [
         { r: "the bet", h: "Leaving the line", paras: [{ p: "Every script we know moves along a line, left to right or top to bottom. ASAPHR starts at the centre of a disc and radiates out. Changing the medium changes how you read, and so the shape of the signs, and so the language itself: each decision leads to the next." }] },
         { r: "the medium", h: "A disc rather than a page", paras: [{ p: "You always read along the same axis, at twelve o'clock, from the centre out; the disc turns, the eye stays put. Sixteen branches at most, so the signs stay legible near the centre. On screen, scrolling takes the place of the hand." }] },
@@ -234,6 +258,12 @@ const all: Project[] = [
       short: "Direction artistique d'un média outdoor",
       meta: { year: '2023 —', context: 'Projet personnel, autoproduit, indépendant', role: 'Direction artistique, ligne éditoriale, tournage, montage', tools: 'Figma, Photoshop, CapCut' },
       lead: "Un média outdoor, de la palette au montage.",
+      brief: [
+        { k: "l'idée", p: "Un média outdoor autoproduit, qui donne les bases pour se lancer en randonnée et en bivouac." },
+        { k: 'le projet', p: "Une direction artistique refondue en février 2026 : une palette, des typos et cinq formats de carrousels pour tout le fil." },
+        { k: 'mon rôle', p: "Direction artistique, ligne éditoriale, tournage et montage : de la palette à la vidéo." },
+        { k: 'les résultats', p: "19 000 abonnés, 2,9 millions de vues sur une vidéo, 60 % des vues venues de la recherche, sans partenariat rémunéré (TikTok, novembre 2026)." },
+      ],
       sections: [
         { r: "le système", h: "Un système, cinq formats", paras: [] },
       ],
@@ -243,6 +273,12 @@ const all: Project[] = [
       short: 'Art direction for an outdoor media brand',
       meta: { year: '2023 —', context: 'Personal project, self-produced, independent', role: 'Art direction, editorial line, filming, editing', tools: 'Figma, Photoshop, CapCut' },
       lead: "An outdoor media brand, from palette to edit.",
+      brief: [
+        { k: 'the idea', p: 'A self-produced outdoor media brand that gives the basics to get started with hiking and bivouacking.' },
+        { k: 'the project', p: 'An art direction rebuilt in February 2026: a palette, typefaces and five carousel formats for the whole feed.' },
+        { k: 'my role', p: 'Art direction, editorial line, filming and editing: from palette to video.' },
+        { k: 'results', p: '19,000 followers, 2.9 million views on one video, 60% of views from search, no paid partnerships (TikTok, November 2026).' },
+      ],
       sections: [
         { r: "system", h: "One system, five formats", paras: [] },
       ],
@@ -266,6 +302,12 @@ const all: Project[] = [
       meta: { year: '2023', context: 'Commande client', role: 'Direction artistique, UX/UI, web design, rédaction', tools: 'Figma' },
       lead: "Le site et la boutique d'un club e-sport de jeux de combat, repensés pour lui donner la stature d'une grande structure.",
       note: "Paris, 2023 : une commande du club, des maquettes livrées et validées, du design à la rédaction.",
+      brief: [
+        { k: "l'idée", p: "Un club e-sport de jeux de combat au niveau mondial, avec une image artisanale : le site devait le mettre à la hauteur de ses résultats." },
+        { k: 'le projet', p: "Le site et la boutique, dans le registre d'une marque de sport : rouge et noir, titres géants, fiches joueurs façon jeu de combat." },
+        { k: 'mon rôle', p: "Direction artistique, UX/UI, web design et rédaction, de la première maquette au ton des textes." },
+        { k: 'le résultat', p: "Des maquettes validées presque sans retouche ; le développement, assuré par le club, n'a pas abouti." },
+      ],
       sections: [
         { r: "l'ambition", h: "Un vrai niveau, une image artisanale", paras: [{ p: "Un joueur classé 10e mondial sur Dragon Ball FighterZ, le numéro un britannique de Super Smash Bros. Ultimate recruté fin 2022, près de 29 000 $ de gains en tournois : le niveau était là, l'image du club ne suivait pas. Le site devait la mettre à la hauteur des résultats." }] },
         { r: "l'identité", h: "Le registre d'une marque de sport", paras: [{ p: "Rouge et noir, titres condensés sur toute la hauteur de l'écran, joueurs photographiés en grand : le site emprunte aux marques de sport plutôt qu'aux néons du gaming. Le blason existant passe en relief, et tout tient en mode clair comme en sombre." }] },
@@ -282,6 +324,12 @@ const all: Project[] = [
       meta: { year: '2023', context: 'Client commission', role: 'Art direction, UX/UI, web design, copywriting', tools: 'Figma' },
       lead: "The website and store of a fighting-game esports club, redesigned to give it the stature of a major organisation.",
       note: "Paris, 2023: commissioned by the club, mock-ups delivered and approved, from design to copy.",
+      brief: [
+        { k: 'the idea', p: 'A world-class fighting-game esports club with a homemade image: the website had to match its results.' },
+        { k: 'the project', p: 'The website and store, in the language of a sports brand: red and black, giant titles, player profiles styled like a fighting game.' },
+        { k: 'my role', p: 'Art direction, UX/UI, web design and copywriting, from the first mock-up to the tone of the texts.' },
+        { k: 'the result', p: 'Mock-ups approved with very few changes; the development, handled by the club, never went live.' },
+      ],
       sections: [
         { r: "the ambition", h: "Real results, a homemade image", paras: [{ p: "A player ranked 10th in the world at Dragon Ball FighterZ, the UK's number one Super Smash Bros. Ultimate player signed in late 2022, nearly $29,000 in tournament winnings: the level was there, the club's image wasn't. The website had to match its results." }] },
         { r: "identity", h: "The language of a sports brand", paras: [{ p: "Red and black, condensed titles the full height of the screen, players photographed large: the site borrows from sports brands rather than gaming neon. The existing crest is rendered in relief, and everything works in light and dark mode." }] },
