@@ -167,11 +167,12 @@ html:not([data-logo]) .logo3d[data-v='a'], html[data-logo='a'] .logo3d[data-v='a
 .site-header nav ul { display: flex; gap: 24px; white-space: nowrap; }
 .site-header .r { grid-column: 13 / 17; justify-self: end; display: flex; align-items: center; white-space: nowrap; }
 .site-header .r { gap: 24px; }
-/* ordinateur (essai huyml, 04/12, épuré) : le cavalier à gauche, les cinq rubriques serrées contre le bord droit, rien
-   d'autre (son, nuit, langue : pied de page) ; noms en Geist, minuscules */
+/* ordinateur (essai huyml, 04/12, épuré) : le cavalier à gauche ; à droite, les cinq rubriques puis le son et le mode nuit
+   (la langue : pied de page) ; noms en Geist, minuscules */
 @media (min-width: 761px) {
-  .site-header { display: flex; justify-content: space-between; }
-  .site-header .r { display: none; }
+  .site-header { display: flex; justify-content: space-between; align-items: center; }
+  .site-header nav { margin-left: auto; }
+  .site-header .r { margin-left: 32px; }
   .site-header nav a { font-family: var(--sans); font-size: 14px; letter-spacing: -0.01em; text-transform: lowercase; }
   .site-header nav a[aria-current='page']::before, .site-header nav a[aria-current='page']::after { top: 13px; }
 }
@@ -294,7 +295,7 @@ html.js.rv-pre [data-screens] > .scr:not([data-still]) { visibility: hidden; }
 .ft .c { grid-column: 12 / 17; display: flex; gap: 24px; align-items: baseline; justify-content: space-between; align-self: end; }
 .ft p + p, .ft p + a, .ft a + a { margin-top: 4px; }
 .ft .c p + a { margin-top: 0; }
-/* réglages (son, nuit, langue), descendus de la barre du menu (essai huyml, 04/12) */
+/* langue, descendue de la barre du menu (essai huyml, 04/12) */
 .ft .set { display: inline-flex; align-items: center; gap: 20px; }
 .ft .set .hit + .hit, .ft .set .lang { margin-top: 0; }
 .ft .b a, .ft .n a { display: table; text-transform: lowercase; } /* rubriques et liens en minuscules, comme le menu */

@@ -19,6 +19,7 @@ import { initCards } from './card';
 import { initHola } from './hola';
 import { initParens } from './parens';
 import { initAscii } from './ascii';
+import { initTorch } from './torch';
 import { initTie } from './tie';
 import './views';
 
@@ -57,6 +58,9 @@ document.addEventListener('click', (e) => {
     clearTimeout(Number(a.dataset.ct)); a.dataset.ct = String(setTimeout(() => { delete a.dataset.copied; }, 1500));
   }, () => { location.href = a.href; });
 });
+
+// Mode nuit : une flamme au bout du curseur (souris)
+initTorch();
 
 // Mode nuit : le bouton lune bascule jour / nuit, le choix est mémorisé ; fondu des couleurs le temps de la bascule
 const themeSync = () => document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.setAttribute('aria-pressed', String(root.dataset.theme === 'nuit')));
