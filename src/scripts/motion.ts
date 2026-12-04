@@ -3,8 +3,9 @@ export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matc
 export const EASE_SLIDE = 'cubic-bezier(.7,0,.2,1)';
 export const EASE_OUT = 'cubic-bezier(.2,.7,.2,1)';
 
-// Texte non animé : libellés Geist Mono (sauf les apartés, écrits dans la cascade du texte), vignettes, menus, médias, champs.
-const SKIP = '.mono:not(.note), .bp, .vi, .door, .ph, header, nav, svg, canvas, iframe, input, textarea, [contenteditable], [data-still], .sr, script, style';
+// Texte non animé : vignettes, menus, médias, champs (essai huyml, 04/12 : « tout doit avoir la même anim de texte » — les
+// libellés Geist Mono et les boutons « (…) + » s'écrivent désormais lettre à lettre, comme le reste).
+const SKIP = '.vi, .door, .ph, .s1-late, header, nav, svg, canvas, iframe, input, textarea, [contenteditable], [data-still], .sr, script, style';
 
 function textNodes(root: Element, extraSkip?: string) {
   const skip = extraSkip ? `${SKIP}, ${extraSkip}` : SKIP;
@@ -212,16 +213,16 @@ export function letters(root: Element, delay = 300, extraSkip?: string): number 
   return end;
 }
 
-// Libellés Geist Mono, boutons « (…) + », heure de Paris et cachet (essai huyml, 04/12 : « tout doit apparaître ») : chacun
+// Ce que les lettres ne couvrent pas (cachet, heure de Paris réécrite par l'horloge) (essai huyml, 04/12) : chacun
 // entre dans la cascade à l'instant où s'écrit la lettre qui le précède dans la page — le libellé d'en-tête au départ, les
 // liens et le pied de page au fil du texte —, en fondu avec une légère montée. À appeler après letters() (lettres datées).
-const INLINE = '.mono:not(.note):not(.bp):not(.s1-late), .seal-w, .bp:not(.burger), [data-clock] p:not(.mono)';
+const INLINE = '.seal-w, [data-clock] p';
 function fadeInline(root: Element, start: number) {
   if (reduced()) return;
   const items = [...root.querySelectorAll<HTMLElement>(INLINE)];
   if (!items.length) return;
   const chars = [...root.querySelectorAll<HTMLElement>('.ch[data-d]')];
-  items.forEach((el, i) => {
+  items.filter((el) => !el.querySelector('.ch')).forEach((el, i) => { // déjà écrit lettre à lettre : rien à ajouter
     let d = start + Math.min(i, 3) * 60;
     for (const c of chars) {
       if (c.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) d = Math.max(d, +c.dataset.d! + 40);
