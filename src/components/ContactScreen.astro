@@ -19,7 +19,6 @@ const L = aboutLabels[lang];
       <a class="lk hit" href={contact.instagram} rel="me noopener" target="_blank">Instagram <span class="ac">↗</span></a>
       <span class="mu">{t.available}</span>
     </div>
-    <div class="seal-w"><img class="seal" src={av('/seal-wax-280.webp')} srcset={avSet('/seal-wax-168.webp 168w, /seal-wax-280.webp 280w, /seal-wax.webp 420w')} sizes="(max-width: 760px) 100px, 15vw" alt="" width="160" height="152" /></div>
   </div>
   <Footer lang={lang} top={top} />
 </section>
@@ -29,7 +28,7 @@ const L = aboutLabels[lang];
      colonne 1 et la disponibilité en colonne 5 (les départs du pied de page) ; le bloc au milieu de la hauteur. Le cachet de
      cire n'est plus affiché au repos : il n'apparaît qu'au clic sur l'adresse (views/contact.ts en fait voler une copie depuis
      sa place, au-dessus de l'adresse, jusqu'au point cliqué). */
-  .last { --seal: calc(3 * var(--col) + 2 * var(--gut)); display: flex; flex-direction: column; }
+  .last { display: flex; flex-direction: column; }
   .ct { flex: 1; align-content: center; row-gap: 0; padding-top: var(--head); padding-bottom: 48px; position: relative; }
   .lab4 { grid-column: 1 / 5; margin-bottom: 24px; }
   .mailp { grid-column: 1 / -1; } /* toute la largeur : l'adresse s'y ajuste (data-fit) */
@@ -37,10 +36,7 @@ const L = aboutLabels[lang];
   .mail::after { height: 3px; bottom: -6px; }
   .links { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; margin-top: 32px; }
   .links > :first-child { grid-column: 1 / 5; justify-self: start; } .links > :last-child { grid-column: 5 / 13; }
-  .seal-w { position: absolute; left: 50%; top: calc(var(--head) + 8px); translate: -50% 0; width: var(--seal); /* invisible : point de départ du vol */ visibility: hidden; pointer-events: none; }
-  .seal-w .seal { display: block; width: 100%; height: auto; }
   @media (max-width: 760px) {
-    .last { --seal: min(100px, 12dvh); }
     .links { row-gap: 8px; margin-top: min(32px, 3.5dvh); }
     .links > :first-child, .links > :last-child { grid-column: 1 / -1; }
     .ct { padding-bottom: min(48px, 4dvh); }

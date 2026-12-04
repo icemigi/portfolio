@@ -135,8 +135,25 @@ function scramble(chars: HTMLElement[], delay: number, R: typeof SCR = SCR): () 
   LIVE.add(stop);
   return stop;
 }
-
+// Apparition du texte (essai huyml, 04/12, « dé-slopper ») : plus de lettres brouillées — chaque bloc de texte (paragraphe,
+// titre, libellé, lien…) monte légèrement en fondu, l'un après l'autre dans l'ordre de la page. Même signature qu'avant :
+// renvoie la fin de l'apparition (ms). L'ancienne écriture lettre à lettre reste plus haut (lettersScramble), inutilisée.
+const BLOCK = 'p, h1, h2, h3, h4, h5, h6, li, dt, dd, figcaption, blockquote, .lab, .mono, .bp, a';
 export function letters(root: Element, delay = 300, extraSkip?: string): number {
+  if (reduced()) return 0;
+  const blocks: HTMLElement[] = [];
+  for (const t of textNodes(root, extraSkip)) {
+    const b = (t.parentElement?.closest(BLOCK) as HTMLElement | null) ?? t.parentElement;
+    if (b && root.contains(b) && !blocks.includes(b) && !blocks.some((x) => x.contains(b))) blocks.push(b);
+  }
+  if (!blocks.length) return delay;
+  const gap = Math.min(70, 700 / blocks.length), D = 650;
+  blocks.forEach((b, i) => b.animate([{ opacity: 0, translate: '0 .4em' }, { opacity: 1, translate: '0 0' }], { duration: D, delay: delay + i * gap, easing: EASE_OUT, fill: 'backwards' }));
+  return delay + (blocks.length - 1) * gap + D;
+}
+
+
+function lettersScramble(root: Element, delay = 300, extraSkip?: string): number {
   if (reduced()) return 0;
   settle(root);
   const nodes = textNodes(root, extraSkip);
