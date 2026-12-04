@@ -39,8 +39,8 @@ const label = lang === 'fr' ? 'Une porte. Entrer dans ce que j\'aime' : 'A door.
 </a>
 
 <style>
-  .door { display: inline-block; position: relative; width: 52px; height: 60px; margin: 0 .08em; vertical-align: -0.12em; }
-  @media (max-width: 760px) { .door { width: 26px; height: 30px; } }
+  /* en em (essai huyml, 04/12) : la porte suit la taille du texte qui la porte — mêmes proportions qu'à 56 px (52 × 60) */
+  .door { display: inline-block; position: relative; width: .93em; height: 1.07em; margin: 0 .08em; vertical-align: -0.12em; }
   .door svg { display: block; width: 100%; height: 100%; overflow: visible; }
   .lf, .rt { transform-box: fill-box; transition: transform .8s cubic-bezier(.2, .7, .2, 1); }
   .lf { transform-origin: 0 50%; }

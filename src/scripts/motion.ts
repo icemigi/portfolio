@@ -212,20 +212,27 @@ export function letters(root: Element, delay = 300, extraSkip?: string): number 
   return end;
 }
 
-// Libellés Geist Mono et cachet : ils ouvrent la cascade, en fondu, à intervalles réguliers. Renvoie le départ des lettres (ms).
-export function fadeMono(root: Element, delay = 300): number {
-  if (reduced()) return delay;
-  // .s1-late (page de garde des études) : apparition propre en CSS, une fois le titre posé — un second fondu ici la montrait
-  // trop tôt, puis la sienne la recachait jusqu'à son heure (clignotement)
-  const items = [...root.querySelectorAll<HTMLElement>('.mono:not(.note):not(.bp):not(.s1-late), .seal-w')];
-  if (!items.length) return delay;
-  const gap = Math.min(60, 480 / items.length);
-  items.forEach((el, i) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, delay: delay + i * gap, easing: EASE_OUT, fill: 'backwards' }));
-  return delay + 120;
+// Libellés Geist Mono, boutons « (…) + », heure de Paris et cachet (essai huyml, 04/12 : « tout doit apparaître ») : chacun
+// entre dans la cascade à l'instant où s'écrit la lettre qui le précède dans la page — le libellé d'en-tête au départ, les
+// liens et le pied de page au fil du texte —, en fondu avec une légère montée. À appeler après letters() (lettres datées).
+const INLINE = '.mono:not(.note):not(.bp):not(.s1-late), .seal-w, .bp:not(.burger), [data-clock] p:not(.mono)';
+function fadeInline(root: Element, start: number) {
+  if (reduced()) return;
+  const items = [...root.querySelectorAll<HTMLElement>(INLINE)];
+  if (!items.length) return;
+  const chars = [...root.querySelectorAll<HTMLElement>('.ch[data-d]')];
+  items.forEach((el, i) => {
+    let d = start + Math.min(i, 3) * 60;
+    for (const c of chars) {
+      if (c.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) d = Math.max(d, +c.dataset.d! + 40);
+      else break;
+    }
+    el.animate([{ opacity: 0, translate: '0 .35em' }, { opacity: 1, translate: '0 0' }], { duration: 420, delay: d, easing: EASE_OUT, fill: 'backwards' });
+  });
 }
 
 // Libellé seul (pages dont l'entrée n'est pas une apparition d'écran : Projets, Archive, Ce que j'aime) : le même fondu que
-// les libellés de fadeMono. paused : posé caché dès maintenant, joué plus tard (play()) — jamais visible avant son entrée.
+// les libellés de fadeInline. paused : posé caché dès maintenant, joué plus tard (play()) — jamais visible avant son entrée.
 export function fadeLabel(el: Element | null, delay = 150, paused = false): Animation | null {
   if (!el || reduced()) return null;
   const a = el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, delay, easing: EASE_OUT, fill: 'backwards' });
@@ -271,8 +278,9 @@ function cascadeVignettes(frame: Element, start: number) {
 
 // Apparition d'un écran : libellés, puis le texte en cascade, les vignettes éclosant à leur place dans la cascade.
 export function reveal(frame: Element, delay = 300, extraSkip?: string) {
-  const start = fadeMono(frame, delay);
+  const start = delay + 120;
   const end = letters(frame, start, extraSkip);
+  fadeInline(frame, delay);
   cascadeVignettes(frame, start);
   afterText(frame, end);
   return end;
