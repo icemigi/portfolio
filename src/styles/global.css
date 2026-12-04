@@ -120,7 +120,8 @@ html.screens, html.screens body { height: 100%; overflow: hidden; overscroll-beh
 /* ---------- accessibilité ---------- */
 /* curseurs : ceux du système (essai huyml, 04/12 : le gantelet et sa flamme, « too much », retirés) ; la main pour ce qui se
    prend (objets de la scène), fermée pendant qu'on le tient */
-[role='button'], label, summary, select, [data-go], .prog, img[data-cap] { cursor: pointer; }
+html { cursor: default; } /* la flèche partout, même sur le texte (pas de curseur de texte, sauf dans les champs) */
+a[href], button, [role='button'], label, summary, select, [data-go], .prog, img[data-cap] { cursor: pointer; }
 .obj a, .stage, .pile .pc.on a { cursor: grab; }
 .obj.drag a, .stage:active, html.grabbing, html.grabbing * { cursor: grabbing !important; }
 input, textarea, [contenteditable] { cursor: text; }
