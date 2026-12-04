@@ -386,6 +386,17 @@ a[href^='mailto:'], input, textarea, [contenteditable] { -webkit-user-select: te
 ::view-transition-new(root), ::view-transition-group(site-header), ::view-transition-new(site-header),
 ::view-transition-group(portrait), ::view-transition-new(portrait) { animation: none; }
 ::view-transition { background: var(--bg); }
+/* transition entre pages, d'après huyml.co, épurée (scripts/pagetransition.ts) : panneau orange, nom de la page au centre,
+   en grand (Geist), entre parenthèses, en blanc. Son propre calque de transition de vue : pendant l'échange, il reste devant le menu
+   (qui a le sien) ; seule sa nouvelle image est montrée, comme pour le menu. */
+.pt { display: none; position: fixed; inset: 0; z-index: 500; pointer-events: none; overflow: hidden; view-transition-name: page-cover; }
+.pt.on { display: block; pointer-events: auto; }
+.pt-p { position: absolute; inset: 0; background: var(--ac); transform: translateY(100%); transform-origin: 50% 100%; will-change: transform; }
+.pt-l { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 var(--m); color: #fff;
+  font-family: var(--sans); font-weight: 500; font-size: clamp(56px, 9vw, 160px); line-height: .9; letter-spacing: -0.045em; text-align: center;
+  text-transform: lowercase; will-change: opacity, clip-path; }
+::view-transition-old(page-cover) { animation: none; opacity: 0; }
+::view-transition-group(page-cover), ::view-transition-new(page-cover) { animation: none; }
 /* ---------- indication de défilement ---------- */
 .more-arrow { position: fixed; right: var(--m); bottom: 26px; z-index: 40; width: 44px; height: 44px; display: grid; place-items: center end; color: var(--fg); transition: opacity .3s; }
 /* adresse e-mail copiée au clic (site.ts) : « (copié) » s'affiche une seconde et demie à côté */
