@@ -1,7 +1,9 @@
 /* kerningkastle — système validé (étapes 3 à 6)
    Geist (texte) · Geist Mono 12 px capitales (libellés)
    Monochrome : #f3f3f3 / #111 / #666 / filets 14 %
-   Échelle : 12 · corps (12 / 13 / 15 selon la largeur, --fs) · 28 · 56 · le nom sur toute la grille — une taille = un rôle
+   Échelle : 12 · corps (12 / 13 / 15 selon la largeur, --fs) · 20 · 36 · le nom sur toute la grille — une taille = un rôle
+   (essai huyml, 04/12 : « plus premium », un cran plus petit qu'avant, 28 → 20 et 56 → 36 ; les signatures restent grandes :
+   le nom de l'accueil, l'adresse du Contact, les titres des études de cas)
    Grille : 16 col. / marges 20 / gouttières 20 · téléphone 4 col. / 16 / 12
    (essai huyml, 04/12 : avant, 12 col. / 40 / 24 et corps 16 px ; placements reportés ligne à ligne, L → arrondi((L−1)×4/3)+1) */
 
@@ -103,13 +105,13 @@ html.screens, html.screens body { height: 100%; overflow: hidden; overscroll-beh
 .mu { color: var(--mu); }
 .t56, .t28, p, dd, li { text-wrap: pretty; } /* pas de mot seul en dernière ligne */
 /* les deux tailles suivent aussi la hauteur visible : un écran court ne fait jamais défiler son texte */
-.t28 { font-size: clamp(18px, 3.7dvh, 28px); line-height: 1.286; letter-spacing: -0.01em; }
-.t56 { font-weight: 500; font-size: clamp(28px, 7.4dvh, 56px); line-height: 1.07; letter-spacing: -0.035em; }
+.t28 { font-size: clamp(15px, 2.4dvh, 20px); line-height: 1.3; letter-spacing: -0.01em; }
+.t56 { font-weight: 500; font-size: clamp(22px, 4.4dvh, 36px); line-height: 1.1; letter-spacing: -0.03em; }
 @media (max-width: 760px) {
   /* téléphone : échelle d'affiche, limitée par la largeur comme par la hauteur */
-  .t28 { font-size: min(6.4vw, 3.4dvh); line-height: 1.15; }
-  /* 8vw : le plus long bout insécable (« des choses [porte] que j'aime », 11,2 em) tient sur la largeur de tout téléphone */
-  .t56 { font-size: min(8vw, 4.6dvh); line-height: 1.04; letter-spacing: -0.04em; }
+  .t28 { font-size: min(4.6vw, 2.6dvh); line-height: 1.25; }
+  /* 6,2vw : le plus long bout insécable (« des choses [porte] que j'aime », 11,2 em) tient largement sur tout téléphone */
+  .t56 { font-size: min(6.2vw, 3.6dvh); line-height: 1.08; letter-spacing: -0.03em; }
 }
 .sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; user-select: none; }
 
@@ -174,7 +176,7 @@ html:not([data-logo]) .logo3d[data-v='a'], html[data-logo='a'] .logo3d[data-v='a
   .site-header { display: flex; justify-content: space-between; align-items: center; }
   .site-header nav { margin-left: auto; }
   .site-header .r { margin-left: 32px; }
-  .site-header nav a { font-family: var(--sans); font-size: 14px; letter-spacing: -0.01em; text-transform: lowercase; }
+  .site-header nav a { font-family: var(--sans); font-size: 12px; letter-spacing: 0; text-transform: lowercase; }
   .site-header nav a[aria-current='page']::before, .site-header nav a[aria-current='page']::after { top: 13px; }
 }
 .snd { font: inherit; text-transform: inherit; color: var(--mu); display: inline-flex; align-items: center; justify-content: center; }
