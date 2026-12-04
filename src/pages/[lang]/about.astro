@@ -60,7 +60,7 @@ const P = (slug: string) => projects.find((x) => x.slug === slug);
 <style>
   /* libellé et texte partagent la même ligne de base : aucune marge posée à l'œil */
   .lab { grid-column: 1 / 5; align-self: first baseline; }
-  .bd { grid-column: 5 / 16; align-self: first baseline; }
+  .bd { grid-column: 5 / 15; align-self: first baseline; }
   /* services : un index — numéro, grand mot, ce qu'il contient, et les projets où le voir ; chaque élément tombe sur une colonne du site */
   .svc { display: grid; grid-template-columns: subgrid; row-gap: 22px; }
   .svc > li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; row-gap: 4px; align-items: baseline; }
