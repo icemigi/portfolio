@@ -40,9 +40,9 @@ const fr = lang === 'fr';
     column-gap: var(--gut); row-gap: 28px; pointer-events: none; outline: none; }
   .kc[hidden] { display: none; }
 
-  /* une face : 85 × 55 mm, quatre colonnes de la grille */
+  /* une face : 85 × 55 mm, cinq colonnes de la grille */
   .kc-card {
-    --w: max(380px, calc(4 * var(--col) + 3 * var(--gut)));
+    --w: max(380px, calc(5 * var(--col) + 4 * var(--gut)));
     position: relative; width: var(--w); aspect-ratio: 85 / 55; padding: calc(var(--w) * .065);
     display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto;
     pointer-events: auto; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none;

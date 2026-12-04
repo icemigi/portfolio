@@ -6,7 +6,7 @@
 // au-dessus de chaque téléphone. Immobile si « Réduire les animations ».
 interface Item { src: string; srcset?: string; sizes: string; w: number; h: number; alt: string }
 interface Props { label: string; frame: { w: number; h: number }; head: Item; items: { img: Item; tag: string }[]; crop?: number; at?: [string, string]; atTall?: [string, string] }
-const { label, frame, head, items, crop = 0.28, at = ['3 / 7', '7 / 11'], atTall = ['2 / 7', '7 / 12'] } = Astro.props;
+const { label, frame, head, items, crop = 0.28, at = ['4 / 9', '9 / 14'], atTall = ['2 / 9', '9 / 16'] } = Astro.props;
 // le boîtier, à l'échelle de l'écran (frame, en px CSS) : bordure noire et rayons d'un iPhone récent
 const B = 14, R = 55;
 const W = frame.w + 2 * B, H = frame.h + 2 * B, vis = H * (1 - crop);

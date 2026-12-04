@@ -1,12 +1,12 @@
 ---
 // Mode dev caché : taper « dev » n'importe où (ou ?dev dans l'adresse). Échap ou (fermer) pour quitter.
-// Grille 12 colonnes numérotées + ligne de base 8 px, panneau d'infos en direct (poids, requêtes, chargement, images par
+// Grille 16 colonnes numérotées + ligne de base 8 px, panneau d'infos en direct (poids, requêtes, chargement, images par
 // seconde, écran, point de rupture, mouvement réduit), et un inspecteur typo : au survol d'un texte, sa fonte, sa graisse,
 // son corps, son interlignage et son approche s'affichent près du curseur.
 const buildDate = new Date().toISOString().slice(0, 10);
 ---
 <div class="dev-grid" aria-hidden="true">
-  <div class="g">{Array.from({ length: 12 }, (_, i) => <span style={`--i:${i}`}><b>{String(i + 1).padStart(2, '0')}</b></span>)}</div>
+  <div class="g">{Array.from({ length: 16 }, (_, i) => <span style={`--i:${i}`}><b>{String(i + 1).padStart(2, '0')}</b></span>)}</div>
 </div>
 <aside class="dev-panel" aria-label="Dev mode" data-build={buildDate}>
   <p class="dev-title"><span>(dev mode)</span><button type="button" class="dev-close bp bx">fermer</button></p>

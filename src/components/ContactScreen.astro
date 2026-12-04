@@ -26,14 +26,14 @@ const L = aboutLabels[lang];
 
 <style>
   /* le cachet est ancré au sommet de sa section et défile avec elle ; la première rangée lui réserve sa hauteur : il reste au-dessus de l'adresse sans jamais la toucher */
-  .last { --seal: calc(2 * var(--col) + var(--gut)); --seal-top: calc(var(--head) + 24px); display: flex; flex-direction: column; }
+  .last { --seal: calc(3 * var(--col) + 2 * var(--gut)); --seal-top: calc(var(--head) + 24px); display: flex; flex-direction: column; }
   .ct { flex: 1; grid-template-rows: minmax(calc(var(--seal) * .95 + 16px), 1fr) auto auto auto; padding-bottom: 72px; padding-top: var(--seal-top); }
   .lab4 { grid-column: 1 / -1; grid-row: 2; margin-bottom: 24px; }
   .mailp { grid-column: 1 / -1; grid-row: 3; }
   .mail { font-weight: 500; letter-spacing: -0.05em; white-space: nowrap; line-height: .85; font-size: calc((100vw - 2 * var(--m)) * .118); }
   .mail::after { height: 3px; bottom: -6px; }
   .links { grid-column: 1 / -1; grid-row: 4; display: flex; gap: 32px; margin-top: 32px; flex-wrap: wrap; }
-  .seal-w { position: absolute; top: var(--seal-top); right: var(--m); z-index: 2; width: var(--seal); } /* exactement deux colonnes de large */
+  .seal-w { position: absolute; top: var(--seal-top); right: var(--m); z-index: 2; width: var(--seal); } /* exactement trois colonnes de large */
   .seal-w .seal { display: block; width: 100%; height: auto; transition: rotate .6s var(--out); }
   @media (hover: hover) { .seal-w:hover .seal { rotate: -8deg; } }
   @media (max-width: 760px) {
