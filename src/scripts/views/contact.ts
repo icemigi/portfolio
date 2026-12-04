@@ -65,10 +65,9 @@ onPage('.last .mail', (ctx) => {
       if (t < FLY + 900) ctx.raf(frame);
     };
     ctx.raf(frame);
-    ctx.timeout(() => {                                                                  // l'empreinte s'efface, le cachet revient
+    ctx.timeout(() => {                                                                  // l'empreinte s'efface
       c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, fill: 'forwards' }).finished.then(() => c.remove());
-      seal.style.opacity = '';
-      seal.animate([{ opacity: 0, transform: 'translateY(-10px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      seal.style.opacity = ''; // le cachet d'origine reste caché au repos (ContactScreen.astro) : seule l'empreinte s'efface
     }, 1900);
   }));
 });

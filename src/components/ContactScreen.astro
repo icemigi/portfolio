@@ -25,20 +25,21 @@ const L = aboutLabels[lang];
 </section>
 
 <style>
-  /* le cachet est ancré au sommet de sa section et défile avec elle ; la première rangée lui réserve sa hauteur : il reste au-dessus de l'adresse sans jamais la toucher */
-  .last { --seal: calc(3 * var(--col) + 2 * var(--gut)); --seal-top: calc(var(--head) + 24px); display: flex; flex-direction: column; }
-  .ct { flex: 1; grid-template-rows: minmax(calc(var(--seal) * .95 + 16px), 1fr) auto auto auto; padding-bottom: 72px; padding-top: var(--seal-top); }
-  .lab4 { grid-column: 1 / -1; grid-row: 2; margin-bottom: 24px; }
-  .mailp { grid-column: 1 / -1; grid-row: 3; }
+  /* Écran centré (essai huyml, 04/12) : libellé, adresse à toute largeur et liens, au milieu de l'écran. Le cachet de cire n'est
+     plus affiché au repos : il n'apparaît qu'au clic sur l'adresse (views/contact.ts en fait voler une copie depuis sa place,
+     centrée au-dessus de l'adresse, jusqu'au point cliqué). */
+  .last { --seal: calc(3 * var(--col) + 2 * var(--gut)); display: flex; flex-direction: column; }
+  .ct { flex: 1; align-content: center; justify-items: center; text-align: center; row-gap: 0; padding-top: var(--head); padding-bottom: 48px; position: relative; }
+  .lab4 { grid-column: 1 / -1; margin-bottom: 24px; }
+  .mailp { grid-column: 1 / -1; justify-self: stretch; } /* toute la largeur : l'adresse s'y ajuste (data-fit) */
   .mail { font-weight: 500; letter-spacing: -0.05em; white-space: nowrap; line-height: .85; font-size: calc((100vw - 2 * var(--m)) * .118); }
   .mail::after { height: 3px; bottom: -6px; }
-  .links { grid-column: 1 / -1; grid-row: 4; display: flex; gap: 32px; margin-top: 32px; flex-wrap: wrap; }
-  .seal-w { position: absolute; top: var(--seal-top); right: var(--m); z-index: 2; width: var(--seal); } /* exactement trois colonnes de large */
-  .seal-w .seal { display: block; width: 100%; height: auto; transition: rotate .6s var(--out); }
-  @media (hover: hover) { .seal-w:hover .seal { rotate: -8deg; } }
+  .links { grid-column: 1 / -1; display: flex; gap: 32px; margin-top: 32px; flex-wrap: wrap; justify-content: center; }
+  .seal-w { position: absolute; left: 50%; top: calc(var(--head) + 8px); translate: -50% 0; width: var(--seal); visibility: hidden; pointer-events: none; }
+  .seal-w .seal { display: block; width: 100%; height: auto; }
   @media (max-width: 760px) {
-    .last { --seal: min(100px, 12dvh); --seal-top: calc(var(--head) + 8px); }
-    .links { flex-direction: column; gap: 8px; margin-top: min(32px, 3.5dvh); }
+    .last { --seal: min(100px, 12dvh); }
+    .links { flex-direction: column; align-items: center; gap: 8px; margin-top: min(32px, 3.5dvh); }
     .ct { padding-bottom: min(48px, 4dvh); }
     .lab4 { margin-bottom: min(24px, 2.5dvh); }
     /* l'adresse et la disponibilité sont juste au-dessus, sur le même écran : le pied de page ne les répète pas */
