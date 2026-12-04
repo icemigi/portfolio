@@ -40,8 +40,9 @@ onPage('#name', (ctx) => {
     else { ph.style.top = ''; ph.style.bottom = ''; }
     placePortrait(ctx, head, phone ? ph : null);
   };
-  // portrait : calé sur « kast » (maquette du 11/11) — il commence au premier dixième du mot, en couvre les deux tiers,
-  // et son bas tombe aux trois quarts de la hauteur du k ; jamais sous le menu (il rétrécit plutôt)
+  // portrait : calé sur la grille (essai huyml, 04/12 ; avant : sur « kast », maquette du 11/11) — sa boîte fait 6 colonnes à
+  // partir de la colonne 10 (10 à 15), son bas vise les trois quarts de la hauteur du k, sinon il se pose sous le menu et descend ; il ne perd
+  // une colonne (5, puis 4) que s'il atteindrait la phrase du bas, sans quitter la colonne 10
   const pt = document.getElementById('pt3d');
   const placePortrait = (ctx: CanvasRenderingContext2D, head: number, ph: HTMLElement | null) => {
     if (!pt) return;
@@ -62,14 +63,21 @@ onPage('#name', (ctx) => {
     const kast = n.querySelector<HTMLElement>('.l2 > span:last-child')!;
     const probe = document.createElement('i'); probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
     kast.appendChild(probe);
-    const sr = s1.getBoundingClientRect(), kr = kast.getBoundingClientRect();
+    const sr = s1.getBoundingClientRect();
     const base = probe.getBoundingClientRect().top - sr.top;
     probe.remove();
     const asc = ctx.measureText('k').actualBoundingBoxAscent;
-    let w = kr.width * 0.652, left = kr.left - sr.left + kr.width * 0.103;
+    const css = getComputedStyle(document.documentElement), px = (v: string) => parseFloat(css.getPropertyValue(v));
+    const m = px('--m'), g = px('--gut'), cols = px('--cols'), W = s1.clientWidth;
+    const col = (W - 2 * m - (cols - 1) * g) / cols, span = (k: number) => k * col + (k - 1) * g;
+    const left = m + 9 * (col + g);                                     // colonne 10
+    // bas visé : aux trois quarts du k ; s'il est trop grand pour ça, il se pose juste sous le menu et descend plus bas,
+    // sans jamais atteindre la phrase du bas de l'écran (il perd alors une colonne)
     const bottom = base - asc * 0.262, minTop = head + 8;
-    if (bottom - w / AR < minTop) { const w2 = (bottom - minTop) * AR; left += (w - w2) / 2; w = w2; }
-    pt.style.width = `${w}px`; pt.style.left = `${left}px`; pt.style.top = `${bottom - w / AR}px`;
+    const phr = s1.querySelector<HTMLElement>('.phrase'), maxBottom = phr ? phr.getBoundingClientRect().top - sr.top - 24 : s1.clientHeight - 80;
+    let k = 6; while (k > 4 && minTop + span(k) / AR > maxBottom) k--;
+    const w = span(k), top = Math.max(minTop, bottom - w / AR);
+    pt.style.width = `${w}px`; pt.style.left = `${left}px`; pt.style.top = `${top}px`;
   };
   // placé tout de suite (polices préchargées), puis recalé une fois les polices prêtes ; le nom reste caché
   // tant qu'il n'est pas à sa place (aucun saut visible au chargement)
