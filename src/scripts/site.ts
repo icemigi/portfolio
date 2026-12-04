@@ -8,6 +8,7 @@
 import './loader';
 import './sound';
 import './langswap';
+import './contactcard';
 import { soundLabel } from './sound';
 import { onPage, start } from './page';
 import { initScreens } from './screens';

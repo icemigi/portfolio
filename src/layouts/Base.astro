@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Header from '../components/Header.astro';
+import ContactCard from '../components/ContactCard.astro';
 import DevMode from '../components/DevMode.astro';
 import { ClientRouter } from 'astro:transitions';
 import { ui, type Lang } from '../data/ui';
@@ -110,6 +111,7 @@ const ld = {
     </div>}
     <a class="skip mono" href="#main">{t.skip}</a>
     {!bare && <Header lang={lang} path={path} active={active} />}
+    {!bare && <ContactCard lang={lang} />}
     <main id="main" tabindex="-1">
       <slot />
     </main>

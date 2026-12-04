@@ -1,0 +1,63 @@
+---
+// Carte de visite (essai, d'après huyml.co) : « Contact » dans le menu ne change plus de page, il fait monter une carte depuis
+// le bas de l'écran, légèrement inclinée. On peut la prendre et la poser où l'on veut ; « (fermer) » ou Échap la renvoie en
+// bas. La page /contact/ reste pour les liens directs. Comportement : scripts/contactcard.ts.
+import { ui, type Lang } from '../data/ui';
+import { contact } from '../data/about';
+import { av, avSet } from '../data/avif';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const fr = lang === 'fr';
+---
+<div class="kc" data-kcard data-own-wheel data-own-touch role="dialog" aria-modal="false" aria-labelledby="kc-t" tabindex="-1" hidden>
+  <p class="mono mu par" id="kc-t">{t.nav.contact}</p>
+  <p class="kc-mail"><a class="uline" href={`mailto:${contact.email}`}>{contact.email}</a></p>
+  <div class="kc-links">
+    <p class="mono mu par">{t.elsewhere}</p>
+    <a class="lk" href={contact.instagram} rel="me noopener" target="_blank">Instagram <span class="ac">↗</span></a>
+    <a class="lk" href={contact.behance} rel="me noopener" target="_blank">Behance <span class="ac">↗</span></a>
+    <a class="lk" href={`/${lang}/cv/`} data-astro-reload>{t.cv}</a>
+  </div>
+  <div class="kc-foot">
+    <p class="mu">{t.available}</p>
+    <button class="kc-x mono par" type="button" data-kcard-close>{fr ? 'fermer' : 'close'}</button>
+  </div>
+  <img class="kc-seal" src={av('/seal-wax-168.webp')} srcset={avSet('/seal-wax-168.webp 168w, /seal-wax-280.webp 280w')} sizes="72px" alt="" width="72" height="68" draggable="false" />
+</div>
+
+<style>
+  /* Carte en encre pleine sur le fond (inversée la nuit, puisqu'elle prend les couleurs du thème à l'envers).
+     Largeur : 4 colonnes de la grille sur ordinateur, toute la largeur utile sur téléphone. */
+  .kc {
+    --w: max(360px, calc(4 * var(--col) + 3 * var(--gut)));
+    position: fixed; left: 50%; top: 50%; z-index: 60; width: var(--w); margin: 0;
+    translate: -50% -50%;
+    padding: 32px; display: flex; flex-direction: column; gap: 40px;
+    background: var(--fg); color: var(--bg);
+    box-shadow: -2px 4px 4px rgba(0, 0, 0, .23), 0 24px 60px rgba(0, 0, 0, .18);
+    cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none;
+    outline: none;
+  }
+  .kc[hidden] { display: none; }
+  .kc.drag { cursor: grabbing; }
+  .kc .mu, .kc .mono.mu { color: color-mix(in srgb, var(--bg) 55%, var(--fg)); }
+  /* cible de 44 px par du rembourrage (le pseudo-élément de .hit porterait la parenthèse ouvrante) */
+  .kc-x { color: var(--bg); cursor: pointer; white-space: nowrap; flex: none; padding: 14px 6px; margin: -14px -6px; }
+  @media (hover: hover) { .kc-x:hover { color: var(--ac); } }
+  .kc-mail { font-size: 28px; line-height: 1.05; font-weight: 500; letter-spacing: -0.03em; }
+  .kc-mail a { white-space: nowrap; }
+  .kc-links { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+  .kc-links .par { margin-bottom: 8px; }
+  .kc-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
+  .kc a { user-select: none; -webkit-user-drag: none; }
+  /* le cachet de cire, posé en coin comme sur une enveloppe */
+  .kc-seal { position: absolute; right: -18px; top: -22px; width: 72px; height: auto; rotate: 10deg; pointer-events: none;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .3)); }
+  html[data-theme='nuit'] .kc-seal { filter: brightness(.62) saturate(.82) sepia(.1) drop-shadow(0 6px 10px rgba(0, 0, 0, .55)); }
+  @media (max-width: 760px) {
+    .kc { --w: calc(100vw - 2 * var(--m)); padding: 24px; gap: 32px; }
+    .kc-mail { font-size: min(28px, 6.4vw); }
+    .kc-seal { width: 56px; right: -8px; top: -18px; }
+  }
+</style>

@@ -217,7 +217,7 @@ export function initScreens(host: HTMLElement, ctx: Ctx): Screens {
   }, { passive: true, signal });
   let ty = 0;
   addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; if (performance.now() - born > 400) armed = true; }, { passive: true, signal });
-  addEventListener('touchmove', (e) => { const y = e.touches[0].clientY; edge(ty - y); ty = y; }, { passive: true, signal });
+  addEventListener('touchmove', (e) => { const y = e.touches[0].clientY; if (!(e.target as Element | null)?.closest?.('[data-own-touch]')) edge(ty - y); ty = y; }, { passive: true, signal });
 
   // une iframe du même site (générateur) ne doit pas bloquer le défilement : sa molette fait défiler la page
   host.querySelectorAll('iframe').forEach((f) => f.addEventListener('load', () => {
