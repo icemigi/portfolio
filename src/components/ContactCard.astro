@@ -1,7 +1,10 @@
 ---
-// Carte de visite (essai, d'après huyml.co) : « Contact » dans le menu ne change plus de page, il fait monter une carte depuis
-// le bas de l'écran, légèrement inclinée. On peut la prendre et la poser où l'on veut ; « (fermer) » ou Échap la renvoie en
-// bas. La page /contact/ reste pour les liens directs. Comportement : scripts/contactcard.ts.
+// Carte de visite (essai, d'après huyml.co) : « Contact » dans le menu ne change plus de page, il fait monter une vraie carte
+// de visite, recto et verso posés côte à côte comme une épreuve d'imprimeur (format 85 × 55 mm). Chaque face se prend et se
+// pose où l'on veut. Recto : encre pleine, le cavalier, le nom, le métier. Verso : papier, les coordonnées, le cachet.
+// Échelle du site seulement : 56 (le nom) · 28 (l'adresse) · 16 · 12 (libellés).
+// « (fermer) », Échap, un clic à côté ou « Contact » rangent les cartes. La page /contact/ reste pour les liens directs.
+// Comportement : scripts/contactcard.ts.
 import { ui, type Lang } from '../data/ui';
 import { contact } from '../data/about';
 import { av, avSet } from '../data/avif';
@@ -11,53 +14,78 @@ const t = ui[lang];
 const fr = lang === 'fr';
 ---
 <div class="kc" data-kcard data-own-wheel data-own-touch role="dialog" aria-modal="false" aria-labelledby="kc-t" tabindex="-1" hidden>
-  <p class="mono mu par" id="kc-t">{t.nav.contact}</p>
-  <p class="kc-mail"><a class="uline" href={`mailto:${contact.email}`}>{contact.email}</a></p>
-  <div class="kc-links">
-    <p class="mono mu par">{t.elsewhere}</p>
-    <a class="lk" href={contact.instagram} rel="me noopener" target="_blank">Instagram <span class="ac">↗</span></a>
-    <a class="lk" href={contact.behance} rel="me noopener" target="_blank">Behance <span class="ac">↗</span></a>
-    <a class="lk" href={`/${lang}/cv/`} data-astro-reload>{t.cv}</a>
+  <div class="kc-card kc-recto" data-kside style="--rest:-3deg">
+    <img class="kc-logo" src="/logo-icon-128.webp" srcset="/logo-icon-128.webp 1x, /logo-icon-256.webp 2x" alt="" width="40" height="40" draggable="false" />
+    <p class="kc-city mono">paris</p>
+    <p class="kc-name" id="kc-t">kerning<br />kastle</p>
+    <p class="kc-job mono">type designer <span class="ac">+</span><br />{fr ? 'créatif digital' : 'digital creative'}</p>
   </div>
-  <div class="kc-foot">
-    <p class="mu">{t.available}</p>
-    <button class="kc-x mono par" type="button" data-kcard-close>{fr ? 'fermer' : 'close'}</button>
+  <div class="kc-card kc-verso" data-kside style="--rest:2deg">
+    <p class="mono mu par">{t.nav.contact}</p>
+    <img class="kc-seal" src={av('/seal-wax-168.webp')} srcset={avSet('/seal-wax-168.webp 168w, /seal-wax-280.webp 280w')} sizes="64px" alt="" width="64" height="61" draggable="false" />
+    <p class="kc-mail"><a class="uline" href={`mailto:${contact.email}`}>{contact.email}</a></p>
+    <p class="kc-links">
+      <a class="lk" href={contact.instagram} rel="me noopener" target="_blank">Instagram <span class="ac">↗</span></a>
+      <a class="lk" href={contact.behance} rel="me noopener" target="_blank">Behance <span class="ac">↗</span></a>
+      <a class="lk" href={`/${lang}/cv/`} data-astro-reload>{t.cv}</a>
+    </p>
+    <p class="kc-av mono mu">{t.available}</p>
   </div>
-  <img class="kc-seal" src={av('/seal-wax-168.webp')} srcset={avSet('/seal-wax-168.webp 168w, /seal-wax-280.webp 280w')} sizes="72px" alt="" width="72" height="68" draggable="false" />
+  <button class="kc-x mono par" type="button" data-kcard-close>{fr ? 'fermer' : 'close'}</button>
 </div>
 
 <style>
-  /* Carte en encre pleine sur le fond (inversée la nuit, puisqu'elle prend les couleurs du thème à l'envers).
-     Largeur : 4 colonnes de la grille sur ordinateur, toute la largeur utile sur téléphone. */
-  .kc {
-    --w: max(360px, calc(4 * var(--col) + 3 * var(--gut)));
-    position: fixed; left: 50%; top: 50%; z-index: 60; width: var(--w); margin: 0;
-    translate: -50% -50%;
-    padding: 32px; display: flex; flex-direction: column; gap: 40px;
-    background: var(--fg); color: var(--bg);
-    box-shadow: -2px 4px 4px rgba(0, 0, 0, .23), 0 24px 60px rgba(0, 0, 0, .18);
-    cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none;
-    outline: none;
-  }
+  /* La scène couvre l'écran sans le bloquer : seules les cartes et « (fermer) » prennent la souris. */
+  .kc { position: fixed; inset: 0; z-index: 60; display: grid; place-content: center; grid-template-columns: auto auto;
+    column-gap: var(--gut); row-gap: 28px; pointer-events: none; outline: none; }
   .kc[hidden] { display: none; }
-  .kc.drag { cursor: grabbing; }
-  .kc .mu, .kc .mono.mu { color: color-mix(in srgb, var(--bg) 55%, var(--fg)); }
-  /* cible de 44 px par du rembourrage (le pseudo-élément de .hit porterait la parenthèse ouvrante) */
-  .kc-x { color: var(--bg); cursor: pointer; white-space: nowrap; flex: none; padding: 14px 6px; margin: -14px -6px; }
+
+  /* une face : 85 × 55 mm, quatre colonnes de la grille */
+  .kc-card {
+    --w: max(380px, calc(4 * var(--col) + 3 * var(--gut)));
+    position: relative; width: var(--w); aspect-ratio: 85 / 55; padding: calc(var(--w) * .065);
+    display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto;
+    pointer-events: auto; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none;
+    rotate: var(--rest); will-change: transform;
+    box-shadow: -2px 4px 4px rgba(0, 0, 0, .18), 0 18px 40px rgba(0, 0, 0, .14);
+  }
+  .kc-card.drag { cursor: grabbing; z-index: 2; }
+  .kc-card a, .kc-card img { -webkit-user-drag: none; }
+
+  /* recto : encre pleine (s'inverse la nuit) */
+  .kc-recto { background: var(--fg); color: var(--bg); }
+  .kc-logo { width: 40px; height: 40px; filter: invert(1); }
+  html[data-theme='nuit'] .kc-logo { filter: none; }
+  .kc-city { justify-self: end; color: color-mix(in srgb, var(--bg) 55%, var(--fg)); }
+  .kc-name { grid-column: 1; grid-row: 3; font-size: 56px; font-weight: 500; line-height: .86; letter-spacing: -0.05em; }
+  .kc-job { grid-column: 2; grid-row: 3; align-self: end; text-align: right; color: color-mix(in srgb, var(--bg) 55%, var(--fg)); }
+
+  /* verso : le papier */
+  /* verso : (contact) et la disponibilité en tête, l'adresse et les liens au pied */
+  .kc-verso { background: #fff; color: #111; grid-template-columns: 1fr; grid-template-rows: auto auto 1fr auto auto; }
+  html[data-theme='nuit'] .kc-verso { background: #1f1d1a; color: var(--fg); }
+  .kc-verso .mu { color: #777; }
+  html[data-theme='nuit'] .kc-verso .mu { color: var(--mu); }
+  .kc-seal { position: absolute; right: calc(var(--w) * .05); top: calc(var(--w) * .045); width: 64px; height: auto; rotate: 12deg; pointer-events: none;
+    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .28)); }
+  html[data-theme='nuit'] .kc-seal { filter: brightness(.62) saturate(.82) sepia(.1) drop-shadow(0 4px 8px rgba(0, 0, 0, .55)); }
+  .kc-mail { grid-row: 4; font-size: 28px; line-height: 1; font-weight: 500; letter-spacing: -0.03em; white-space: nowrap; }
+  .kc-links { grid-row: 5; display: flex; gap: 20px; margin-top: 16px; font-size: 16px; }
+  .kc-av { grid-row: 2; margin-top: 4px; max-width: 60%; }
+
+  /* « (fermer) » sous les cartes, à droite */
+  /* une étiquette sur le fond de page, pour rester lisible par-dessus le contenu ; cible de 44 px par le rembourrage */
+  .kc-x { grid-column: 1 / -1; justify-self: end; pointer-events: auto; color: var(--fg); background: var(--bg); cursor: pointer;
+    white-space: nowrap; padding: 14px 10px; margin: -14px -10px; }
   @media (hover: hover) { .kc-x:hover { color: var(--ac); } }
-  .kc-mail { font-size: 28px; line-height: 1.05; font-weight: 500; letter-spacing: -0.03em; }
-  .kc-mail a { white-space: nowrap; }
-  .kc-links { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
-  .kc-links .par { margin-bottom: 8px; }
-  .kc-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
-  .kc a { user-select: none; -webkit-user-drag: none; }
-  /* le cachet de cire, posé en coin comme sur une enveloppe */
-  .kc-seal { position: absolute; right: -18px; top: -22px; width: 72px; height: auto; rotate: 10deg; pointer-events: none;
-    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .3)); }
-  html[data-theme='nuit'] .kc-seal { filter: brightness(.62) saturate(.82) sepia(.1) drop-shadow(0 6px 10px rgba(0, 0, 0, .55)); }
+
+  /* téléphone : les deux faces l'une sous l'autre, toute la largeur utile */
   @media (max-width: 760px) {
-    .kc { --w: calc(100vw - 2 * var(--m)); padding: 24px; gap: 32px; }
-    .kc-mail { font-size: min(28px, 6.4vw); }
-    .kc-seal { width: 56px; right: -8px; top: -18px; }
+    .kc { grid-template-columns: auto; row-gap: 20px; }
+    .kc-card { --w: calc(100vw - 2 * var(--m)); }
+    .kc-name { font-size: min(56px, 12vw); }
+    .kc-mail { font-size: min(28px, 6.2vw); }
+    .kc-links { font-size: 14px; gap: 16px; margin-top: 10px; }
+    .kc-seal { width: 52px; }
   }
 </style>
