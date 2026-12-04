@@ -167,22 +167,13 @@ html:not([data-logo]) .logo3d[data-v='a'], html[data-logo='a'] .logo3d[data-v='a
 .site-header nav ul { display: flex; gap: 24px; white-space: nowrap; }
 .site-header .r { grid-column: 13 / 17; justify-self: end; display: flex; align-items: center; white-space: nowrap; }
 .site-header .r { gap: 24px; }
-/* ordinateur (14/11) : les rubriques à égale distance du cavalier et du bloc son / nuit / langue ; noms en Geist,
-   le nombre un peu plus petit, en orange */
+/* ordinateur (essai huyml, 04/12, épuré) : le cavalier à gauche, les cinq rubriques serrées contre le bord droit, rien
+   d'autre (son, nuit, langue : pied de page) ; noms en Geist, minuscules */
 @media (min-width: 761px) {
   .site-header { display: flex; justify-content: space-between; }
-  .site-header nav { margin-inline: auto; }
+  .site-header .r { display: none; }
   .site-header nav a { font-family: var(--sans); font-size: 14px; letter-spacing: -0.01em; text-transform: lowercase; }
-  .site-header nav .count { font-size: 11px; color: var(--ac); font-variant-numeric: tabular-nums; }
   .site-header nav a[aria-current='page']::before, .site-header nav a[aria-current='page']::after { top: 13px; }
-}
-/* grand écran (17/11) : la barre se cale sur la grille du site : cavalier en colonne 1, rubriques à partir du début de la
-   colonne 5 (même espacement qu'avant), son / nuit / langue finissant au bord de la colonne 12. En dessous de 1024 px, la
-   colonne 5 est trop proche du bloc de droite : la barre reste répartie comme au-dessus */
-@media (min-width: 1024px) {
-  .site-header { display: grid; }
-  .site-header nav { grid-column: 6 / 13; margin-inline: 0; }
-  .site-header .r { grid-column: 13 / 17; }
 }
 .snd { font: inherit; text-transform: inherit; color: var(--mu); display: inline-flex; align-items: center; justify-content: center; }
 .snd svg { display: block; overflow: visible; }
@@ -303,6 +294,9 @@ html.js.rv-pre [data-screens] > .scr:not([data-still]) { visibility: hidden; }
 .ft .c { grid-column: 12 / 17; display: flex; gap: 24px; align-items: baseline; justify-content: space-between; align-self: end; }
 .ft p + p, .ft p + a, .ft a + a { margin-top: 4px; }
 .ft .c p + a { margin-top: 0; }
+/* réglages (son, nuit, langue), descendus de la barre du menu (essai huyml, 04/12) */
+.ft .set { display: inline-flex; align-items: center; gap: 20px; }
+.ft .set .hit + .hit, .ft .set .lang { margin-top: 0; }
 .ft .b a, .ft .n a { display: table; text-transform: lowercase; } /* rubriques et liens en minuscules, comme le menu */
 .ft .av { text-transform: lowercase; } /* disponibilité : même écriture que sous l'adresse de l'écran Contact */
 @media (max-width: 760px) {
