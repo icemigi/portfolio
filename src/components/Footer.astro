@@ -1,6 +1,7 @@
 ---
-// Pied de page : contact (clic = copie), ailleurs, plan du site, heure de Paris avec une humeur qui change selon l'heure,
-// ligne de fabrication (avec beaucoup trop de parenthèses, c'est assumé), année, mentions légales, retour en haut.
+// Pied de page (épuré, essai huyml 04/12 : plan et ligne de fabrication retirés) : contact (clic = copie), ailleurs, heure de
+// Paris avec une humeur qui change selon l'heure, retour en haut ; dessous, année, mentions légales, langue.
+// Grille de 16 : quatre blocs de quatre colonnes (1, 5, 9, 13), la ligne du bas sur les mêmes départs.
 import { ui, type Lang } from '../data/ui';
 import { contact } from '../data/about';
 interface Props { lang: Lang; class?: string; top?: boolean }
@@ -9,7 +10,6 @@ const t = ui[lang];
 const other: Lang = lang === 'fr' ? 'en' : 'fr';
 const path = Astro.url.pathname.split('/').slice(2).join('/'); // page en cours, sans la langue
 const fr = lang === 'fr';
-const nav = [['work/', t.nav.work], ['lab/', t.nav.lab], ['archive/', t.nav.archive], ['about/', t.nav.about], ['contact/', t.nav.contact]] as const;
 // humeur selon l'heure de Paris : [heure de début, texte]
 const moods = fr
   ? [[0, '(sûrement en train de dessiner un g à deux étages)'], [7, '(café, puis crénage)'], [9, '(en train d\'ajuster un crénage)'], [12, '(pause déj, les lettres attendent)'], [14, '(le nez dans les calques)'], [19, '(en montagne, ou en plein speedrun)'], [22, '(un dernier glyphe et au lit)']]
@@ -27,23 +27,14 @@ const moods = fr
     <a class="lk" href={contact.behance} rel="me noopener" target="_blank">Behance <span class="ac">↗</span></a>
     <a class="lk" href={`/${lang}/cv/`} data-astro-reload>{t.cv}</a>
   </div>
-  <nav class="n" aria-label={fr ? 'Plan du site' : 'Sitemap'}>
-    <p class="mono mu par">{fr ? 'Plan' : 'Index'}</p>
-    {nav.map(([h, l]) => <a class="lk" href={`/${lang}/${h}`}>{l}</a>)}
-  </nav>
   <div class="h" data-clock data-moods={JSON.stringify(moods)}>
     <p class="mono mu par">{fr ? 'Heure locale' : 'Local time'}</p>
     <p><span data-time>Paris</span></p>
     <p class="mu" data-mood></p>
   </div>
-  <p class="col mono mu">{fr
-    ? 'Fait avec 🧡, Astro, TypeScript, WebGL, Web Audio et Geist. Et beaucoup trop de parenthèses (c\'est assumé (vraiment)).'
-    : 'Made with 🧡, Astro, TypeScript, WebGL, Web Audio and Geist. And far too many parentheses (on purpose (really)).'}</p>
-  <div class="c"><p class="mono mu">© {new Date().getFullYear()} kerningkastle</p><a class="lk mu mono" href={`/${lang}/legal/`}>{fr ? 'Mentions légales' : 'Legal notice'}</a>
-    <span class="set">
-      <span class="lang"><a class="hit" href={`/${other}/${path}`} hreflang={other} lang={other} data-lang={other}>{other}<span class="sr">{other === 'en' ? ' — English version' : ' — version française'}</span></a></span>
-    </span>
-  </div>
+  <p class="cp mono mu">© {new Date().getFullYear()} kerningkastle</p>
+  <a class="lg lk mu mono" href={`/${lang}/legal/`}>{fr ? 'Mentions légales' : 'Legal notice'}</a>
+  <span class="lang"><a class="hit" href={`/${other}/${path}`} hreflang={other} lang={other} data-lang={other}>{other}<span class="sr">{other === 'en' ? ' — English version' : ' — version française'}</span></a></span>
   {top && <a class="top bp hit" href="#main" data-go="0">{t.top.toLowerCase()}</a>}
 </footer>
 

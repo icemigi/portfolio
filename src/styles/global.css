@@ -291,28 +291,24 @@ html.js.rv-pre [data-screens] > .scr:not([data-still]) { visibility: hidden; }
 
 /* ---------- pied de page ---------- */
 .ft { padding-top: 24px; padding-bottom: 40px; row-gap: 32px; background: var(--bg); }
-.ft .a { grid-column: 1 / 6; } .ft .b { grid-column: 6 / 9; } .ft .n { grid-column: 9 / 12; } .ft .h { grid-column: 12 / 16; } .ft .top { grid-column: 16 / 17; grid-row: 1; justify-self: end; align-self: start; }
-.ft .col { grid-column: 1 / 12; max-width: 80ch; align-self: end; } /* en mono comme « © année kerningkastle » ; 80 signes : deux lignes */
-.ft .c { grid-column: 12 / 17; display: flex; gap: 24px; align-items: baseline; justify-content: space-between; align-self: end; }
+/* quatre blocs de quatre colonnes ; la ligne du bas sur les mêmes départs (essai huyml, 04/12) */
+.ft .a { grid-column: 1 / 5; } .ft .b { grid-column: 5 / 9; } .ft .h { grid-column: 9 / 13; }
+.ft .top { grid-column: 13 / 17; grid-row: 1; justify-self: end; align-self: start; }
+.ft .cp { grid-column: 1 / 5; } .ft .lg { grid-column: 5 / 9; justify-self: start; } .ft .lang { grid-column: 13 / 17; justify-self: end; }
+.ft .cp, .ft .lg, .ft .lang { grid-row: 2; align-self: end; margin: 0; }
 .ft p + p, .ft p + a, .ft a + a { margin-top: 4px; }
-.ft .c p + a { margin-top: 0; }
-/* langue, descendue de la barre du menu (essai huyml, 04/12) */
-.ft .set { display: inline-flex; align-items: center; gap: 20px; }
-.ft .set .hit + .hit, .ft .set .lang { margin-top: 0; }
-.ft .b a, .ft .n a { display: table; text-transform: lowercase; } /* rubriques et liens en minuscules, comme le menu */
+.ft .b a { display: table; text-transform: lowercase; } /* liens en minuscules, comme le menu */
 .ft .av { text-transform: lowercase; } /* disponibilité : même écriture que sous l'adresse de l'écran Contact */
 @media (max-width: 760px) {
-  .ft > * { grid-column: 1 / -1 !important; }
-  .ft .b { grid-column: 1 / 3 !important; } .ft .n { grid-column: 3 / 5 !important; }
-  .ft .col { font-size: 13px; line-height: 1.45; }
-  .ft .c, .ft .c * { white-space: nowrap; } .ft .c { gap: 4px 16px; flex-wrap: wrap; }
-  .ft .c { grid-column: 1 / 4 !important; justify-content: flex-start; } .ft .top { grid-column: 4 / 5 !important; grid-row: auto; align-self: end; }
+  .ft > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
+  .ft .b { grid-column: 1 / 3 !important; } .ft .h { grid-column: 3 / 5 !important; }
+  .ft .cp { grid-column: 1 / 3 !important; } .ft .lg { grid-column: 3 / 5 !important; }
+  .ft .lang { grid-column: 1 / 2 !important; justify-self: start; } .ft .top { grid-column: 4 / 5 !important; align-self: end; }
 }
-/* téléphone court : le pied de page se resserre et laisse tomber l'heure (décorative) pour que l'écran tienne sans défiler */
+/* téléphone court : le pied de page se resserre et laisse tomber l'heure (décor) */
 @media (max-width: 760px) and (max-height: 700px) {
   .ft { row-gap: 12px; padding-top: 8px; padding-bottom: 12px; }
   .ft .h { display: none; }
-  .ft .col { line-height: 1.3; }
 }
 
 /* ---------- réduire les animations ---------- */
