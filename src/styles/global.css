@@ -134,13 +134,21 @@ input, textarea, [contenteditable] { cursor: text; }
 .site-header.solid { background: var(--bg); }
 /* le cavalier seul : c'est la signature */
 .site-header .home { grid-column: 1 / 4; justify-self: start; display: inline-flex; align-items: center; height: 44px; }
-.site-header .home img { width: 34px; height: auto; flex: none; transition: rotate .5s var(--out); }
-@media (hover: hover) { .site-header .home:hover img { rotate: -10deg; } }
-/* le logo fait un tour complet, dans le sens des aiguilles d'une montre (≈ 1,2 s), toutes les 8 s, avec du rebond : il recule
-   un peu pour prendre son élan, dépasse le tour puis revient se poser ; transform, qui s'ajoute à la rotation du survol
-   (propriété rotate) sans l'écraser */
-@media (prefers-reduced-motion: no-preference) { .site-header .home img { animation: kk-spin 8s infinite; } }
-@keyframes kk-spin { 0%, 85% { transform: rotate(0deg); animation-timing-function: cubic-bezier(.7, -0.25, .3, 1.3); } 100% { transform: rotate(360deg); } }
+/* Le cavalier, pièce en 3D (essai huyml, scripts/coin.ts) : la molette (ou le doigt) la fait tourner sur son axe vertical,
+   elle se cale ensuite sur face (encre) ou pile (argent). Deux disques de --d et une tranche d'épaisseur --t en --n segments
+   (Header.astro), tous en vraie 3D : la perspective est posée sur le lien. Au survol, elle penche un peu, comme avant. */
+.site-header .home { perspective: 260px; }
+.coin { --d: 34px; --t: 3px; position: relative; display: block; width: var(--d); height: var(--d); flex: none;
+  transform-style: preserve-3d; transition: rotate .5s var(--out); }
+@media (hover: hover) { .site-header .home:hover .coin { rotate: -10deg; } }
+.site-header .home:focus-visible .coin { rotate: -10deg; }
+.coin-f, .coin-b { position: absolute; inset: 0; border-radius: 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.coin-f { transform: translateZ(calc(var(--t) / 2)); background: var(--bg); }        /* le fond du disque bouche les blancs du dessin */
+.coin-b { transform: rotateY(180deg) translateZ(calc(var(--t) / 2)); }
+.coin-f img, .coin-b img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.coin-e { position: absolute; left: 50%; top: 50%; width: calc(var(--d) * 3.1416 / var(--n) + .6px); height: var(--t);
+  margin: calc(var(--t) / -2) 0 0 calc((var(--d) * 3.1416 / var(--n) + .6px) / -2);
+  background: hsl(0 0% var(--l)); transform: rotateZ(var(--a)) translateY(calc(var(--d) / -2 + .3px)) rotateX(90deg); }
 .site-header .nn, .site-header .lang-m, .site-header .burger { display: none; }
 .site-header nav { grid-column: 7 / 10; }
 .site-header nav ul { display: flex; gap: 24px; white-space: nowrap; }
@@ -182,7 +190,7 @@ input, textarea, [contenteditable] { cursor: text; }
 @media (max-width: 760px) {
   /* une seule ligne : cavalier à gauche, son et « (menu) » à droite */
   .site-header .home { grid-column: 1 / 3; }
-  .site-header .home img { width: 42px; margin-block: -2px; }
+  .coin { --d: 42px; --t: 3.5px; margin-block: -2px; }
   .site-header .r { grid-column: 3 / 5; justify-content: flex-end; gap: 20px; }
   .site-header .r .lang { display: none; }
   /* « (menu) + » au centre de la barre du haut (en bas, il passait sur les textes) ; il devient « (fermer) × » au même endroit */
@@ -380,9 +388,7 @@ a[data-copied]::after { content: attr(data-copied); position: absolute; left: 10
 
 /* ---------- vie du site (13/11) : de petites animations partout, le texte, lui, ne bouge pas ---------- */
 /* le cavalier : immobile ; au survol (ou au clavier), la pièce pivote un peu, puis revient (15/11 : plus de tour en boucle) */
-.site-header .home img { transition: rotate .5s var(--out); }
-.site-header .home:hover img, .site-header .home:focus-visible img { rotate: -10deg; }
-@media (prefers-reduced-motion: reduce) { .site-header .home img { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .coin { transition: none; } }
 /* boutons du menu (son, mode nuit) et autres icônes : une petite réaction au survol */
 .site-header .hit svg { transition: scale .3s var(--out), rotate .45s var(--out); }
 @media (hover: hover) {

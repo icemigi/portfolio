@@ -17,9 +17,19 @@ const items = [
 ] as const;
 // langue : un seul bouton, l'autre langue ; un clic réécrit la page sur place (langswap.ts) puis ouvre l'autre version
 const other: Lang = lang === 'fr' ? 'en' : 'fr';
+// le cavalier est une pièce en 3D (scripts/coin.ts) : face encre, pile argent, et une tranche de RIM segments ; chaque segment
+// reçoit une valeur d'argent selon son angle (lumière venue d'en haut à gauche), pour que la tranche se lise en volume
+const RIM = 28;
+const rim = Array.from({ length: RIM }, (_, i) => Math.round(58 + 26 * Math.cos(((i * 360) / RIM - 135) * Math.PI / 180)));
 ---
 <header class="site-header g mono">
-  <a class="home" href={`/${lang}/`} aria-label={t.home}><img class="logo-ic" src="/logo-icon-128.webp" srcset="/logo-icon-128.webp 1x, /logo-icon-256.webp 2x" alt="" width="50" height="50" /></a>
+  <a class="home" href={`/${lang}/`} aria-label={t.home}>
+    <span class="coin" data-coin aria-hidden="true" style={`--n:${RIM}`}>
+      <span class="coin-f"><img class="logo-ic" src="/logo-icon-128.webp" srcset="/logo-icon-128.webp 1x, /logo-icon-256.webp 2x" alt="" width="50" height="50" draggable="false" /></span>
+      <span class="coin-b"><img src="/logo-coin.webp" alt="" width="50" height="48" draggable="false" /></span>
+      {rim.map((l, i) => <span class="coin-e" style={`--a:${(i * 360) / RIM}deg;--l:${l}%`}></span>)}
+    </span>
+  </a>
   <nav id="site-nav" aria-label={lang === 'fr' ? 'Menu principal' : 'Main menu'} data-own-wheel data-own-touch>
     <ul>
       {items.map((i, k) => (
