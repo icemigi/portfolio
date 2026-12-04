@@ -8,7 +8,7 @@ onPage('[data-clock]', (ctx) => {
     const moods = JSON.parse(el.dataset.moods || '[]') as [number, string][];
     const mood = moods.filter(([s]) => h >= s).pop();
     el.querySelector('[data-time]')!.textContent = `Paris, ${hm}`;
-    const md = el.querySelector('[data-mood]'); if (md) md.textContent = mood ? mood[1] : ''; // humeur retirée (essai huyml) : facultative
+    el.querySelector('[data-mood]')!.textContent = mood ? mood[1] : '';
   });
   tick(); ctx.interval(tick, 20000);
 });

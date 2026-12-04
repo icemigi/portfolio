@@ -77,9 +77,6 @@ html[data-theme='nuit'] .thm { color: var(--fg); }
       ses mots seulement (chaque mot est un .ap-w : jamais au trait d'union de « vas-y ») ; le texte reprend juste après lui,
       sur la même ligne, sans creuser de ligne blanche. */
 .ap-g, .ap-w { white-space: nowrap; }
-/* règle 2 : sur ordinateur, la coupure facultative (<wbr>) entre le mot et l'aparté, prévue pour le téléphone (règle 3), est
-   neutralisée — sans quoi le navigateur y coupait et l'aparté partait seul en début de ligne (vu le 04/12, texte à 42 px) */
-@media (min-width: 761px) { .ap-g wbr { display: none; } }
 .ap-p { display: inline-block; width: 0; }
 .ap { display: inline-block; font-size: 12px; line-height: 0; letter-spacing: 0; vertical-align: super; margin-left: 2px; }
 @media (max-width: 760px) { .ap-g { white-space: normal; } .ap { display: inline; } }
@@ -141,8 +138,33 @@ input, textarea, [contenteditable] { cursor: text; }
 html:has(.scr.bleed.on) .site-header { background: var(--bg); }
 /* le cavalier seul : c'est la signature */
 .site-header .home { grid-column: 1 / 5; justify-self: start; display: inline-flex; align-items: center; height: 44px; }
-.site-header .home img { width: 34px; height: auto; flex: none; transition: rotate .5s var(--out); }
-@media (hover: hover) { .site-header .home:hover img { rotate: -10deg; } }
+/* Le cavalier, pièce en 3D (essai huyml, scripts/coin.ts) : la molette (ou le doigt) la fait tourner sur son axe vertical,
+   elle se cale ensuite sur face (encre) ou pile (argent). Deux disques de --d et une tranche d'épaisseur --t en --n segments
+   (Header.astro), tous en vraie 3D : la perspective est posée sur le lien. Au survol, elle penche un peu, comme avant. */
+.site-header .home { perspective: 260px; }
+.coin { --d: 34px; --t: 3px; position: relative; display: block; width: var(--d); height: var(--d); flex: none;
+  transform-style: preserve-3d; transition: rotate .5s var(--out); }
+@media (hover: hover) { .site-header .home:hover .coin { rotate: -10deg; } }
+.site-header .home:focus-visible .coin { rotate: -10deg; }
+.coin-f, .coin-b { position: absolute; inset: 0; border-radius: 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.coin-f { transform: translateZ(calc(var(--t) / 2)); background: var(--bg); }        /* le fond du disque bouche les blancs du dessin */
+.coin-b { transform: rotateY(180deg) translateZ(calc(var(--t) / 2)); }
+.coin-f img, .coin-b img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.coin-e { position: absolute; left: 50%; top: 50%; width: calc(var(--d) * 3.1416 / var(--n) + .6px); height: var(--t);
+  margin: calc(var(--t) / -2) 0 0 calc((var(--d) * 3.1416 / var(--n) + .6px) / -2);
+  background: hsl(0 0% var(--l)); transform: rotateZ(var(--a)) translateY(calc(var(--d) / -2 + .3px)) rotateX(90deg); }
+/* ESSAI : trois variantes de logo (?logo=a|b|c, voir scripts/coin.ts) ; a par défaut
+   a : pile « kern » en Geist sur disque d'encre ; b : le nom qui bascule, « kerning » / « kastle » ; c : pile « k » en Farquaad */
+@font-face { font-family: Farquaad; src: url('/fonts/farquaad/Farquaad-Regular.woff2') format('woff2'); font-display: block; }
+.logo3d { display: none; }
+html:not([data-logo]) .logo3d[data-v='a'], html[data-logo='a'] .logo3d[data-v='a'], html[data-logo='b'] .logo3d[data-v='b'], html[data-logo='c'] .logo3d[data-v='c'] { display: block; }
+.logo3d { flex: none; }
+.coin-ink { background: var(--fg); color: var(--bg); display: grid; place-items: center; }
+.coin-word { font-family: var(--sans); text-transform: none; font-weight: 500; font-size: calc(var(--d) * .36); letter-spacing: -0.04em; line-height: 1; margin-top: -.08em; }
+.coin-k { font-family: Farquaad, var(--sans); font-size: calc(var(--d) * .95); line-height: 1; margin-top: -.12em; }
+.plate { position: relative; transform-style: preserve-3d; font-family: var(--sans); text-transform: none; font-weight: 500; font-size: 20px; line-height: 1; letter-spacing: -0.04em; }
+.plate-f, .plate-b { display: block; white-space: nowrap; backface-visibility: hidden; -webkit-backface-visibility: hidden; padding: 4px 0; }
+.plate-b { position: absolute; left: 0; top: 0; transform: rotateX(180deg); }
 .site-header .nn, .site-header .lang-m, .site-header .burger { display: none; }
 .site-header nav { grid-column: 9 / 13; }
 .site-header nav ul { display: flex; gap: 24px; white-space: nowrap; }
@@ -176,7 +198,7 @@ html:has(.scr.bleed.on) .site-header { background: var(--bg); }
 @media (max-width: 760px) {
   /* une seule ligne : cavalier à gauche, son et « (menu) » à droite */
   .site-header .home { grid-column: 1 / 3; }
-  .site-header .home img { width: 42px; margin-block: -2px; }
+  .coin { --d: 42px; --t: 3.5px; margin-block: -2px; }
   .site-header .r { grid-column: 3 / 5; justify-content: flex-end; gap: 20px; }
   .site-header .r .lang { display: none; }
   /* « (menu) + » au centre de la barre du haut (en bas, il passait sur les textes) ; il devient « (fermer) × » au même endroit */
@@ -384,7 +406,7 @@ a[data-copied]::after { content: attr(data-copied); position: absolute; left: 10
 
 /* ---------- vie du site (13/11) : de petites animations partout, le texte, lui, ne bouge pas ---------- */
 /* le cavalier : immobile ; au survol (ou au clavier), la pièce pivote un peu, puis revient (15/11 : plus de tour en boucle) */
-@media (prefers-reduced-motion: reduce) { .site-header .home img { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .coin { transition: none; } }
 /* boutons du menu (son, mode nuit) et autres icônes : une petite réaction au survol */
 .site-header .hit svg { transition: scale .3s var(--out), rotate .45s var(--out); }
 @media (hover: hover) {

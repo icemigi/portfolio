@@ -57,7 +57,7 @@ function init(root: HTMLElement, ctx: Ctx) {
   }
   type B = { x0: number; y0: number; w: number; h: number; P: Float32Array; Q: Float32Array; tex: WebGLTexture | null; sh: Float32Array };
   const C = 8, R = 22; // colonnes × rangées de points par fanion
-  const still = true; // essai huyml, « dé-slopper » : fanions fixes (le tissu simulé est retiré)
+  const still = reduced() || matchMedia('(max-width: 760px)').matches;
   const cv = root.querySelector<HTMLCanvasElement>('canvas.gl');
   const gl = !still && cv ? cv.getContext('webgl', { premultipliedAlpha: true, antialias: true, alpha: true }) : null;
   if (cv && gl) {
