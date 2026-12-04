@@ -5,6 +5,7 @@
 // Arrivée : le nom de la page, en grand, entre parenthèses, en blanc au centre, apparaît (0,2 s) et tient un instant ; puis le
 // panneau se replie vers le bas (0,55 s, scaleY, origine en bas) et le nom se découpe du haut vers le bas au même rythme.
 // Les apparitions de la page ont commencé dessous.
+// Il joue aussi quand on clique sur la page où l'on est déjà (elle se recharge derrière le panneau).
 // Pas de panneau pour les voyages nommés (objet de la scène vers son étude, titre du projet suivant), le changement de langue,
 // l'historique (retour / avance) ni avec « Réduire les animations ».
 import { reduced } from './motion';
@@ -33,7 +34,7 @@ const label = (ev: Prep) => {
   const clean = (a: Element) => { const c = a.cloneNode(true) as Element; c.querySelectorAll('.nn, .count, .sr, .ac, .wip, .n, .d, .y').forEach((x) => x.remove()); return (c.textContent || '').replace(/\s+/g, ' ').trim(); };
   const nav = document.querySelector<HTMLAnchorElement>(`.site-header nav a[href="${path}"]`);
   if (nav) return clean(nav);
-  if (/^\/(fr|en)\/?$/.test(path)) return document.documentElement.lang === 'fr' ? 'accueil' : 'home';
+  if (/^\/(fr|en)\/?$/.test(path)) return 'kerningkastle';
   const a = ev.sourceElement?.closest('a');
   const t = a ? clean(a) : '';
   return (t && t.length < 40 ? t : path.split('/').filter(Boolean).pop()?.replace(/-/g, ' ')) || '';
@@ -43,7 +44,6 @@ document.addEventListener('astro:before-preparation', (e) => {
   const ev = e as Prep;
   covering = false;
   if (reduced() || ev.navigationType === 'traverse' || ev.info?.lang || ev.info?.object || ev.info?.next) return;
-  if (ev.to.pathname === ev.from.pathname) return;
   const r = root ?? make(), p = r.querySelector<HTMLElement>('.pt-p')!, l = r.querySelector<HTMLElement>('.pt-l')!;
   r.getAnimations({ subtree: true }).forEach((a) => a.cancel());
   text = label(ev); l.textContent = text; l.style.opacity = '0';
