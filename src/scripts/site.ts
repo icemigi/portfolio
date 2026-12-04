@@ -19,7 +19,6 @@ import { initCards } from './card';
 import { initHola } from './hola';
 import { initParens } from './parens';
 import { initAscii } from './ascii';
-import { initTorch } from './torch';
 import { initTie } from './tie';
 import './views';
 
@@ -68,8 +67,6 @@ document.addEventListener('click', (e) => {
   try { localStorage.setItem('kk-theme', root.dataset.theme === 'nuit' ? 'nuit' : 'jour'); } catch { /* stockage indisponible */ }
   themeSync(); setTimeout(() => root.classList.remove('theme-fade'), 600);
 });
-// Mode nuit : le gantelet tient une torche (souris)
-initTorch();
 
 // Onglet quitté : son titre devient « (reviens) kerningkastle » ; au retour, il se réécrit en mélangé jusqu'au vrai titre
 // (même écriture que le grand titre). Les minuteurs d'un onglet caché sont ralentis par le navigateur : on n'anime qu'au retour.
