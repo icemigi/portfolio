@@ -12,8 +12,16 @@ let cur = 0, target = 0, raf = 0, idle = 0, rest = 0; // rest : le demi-tour où
 let snap: { from: number; to: number; t0: number } | null = null;
 const outCubic = (k: number) => 1 - Math.pow(1 - k, 3);
 
-const coin = () => document.querySelector<HTMLElement>('[data-coin]');
-const draw = () => { const c = coin(); if (c) c.style.transform = `rotateY(${cur}deg)`; };
+// toutes les variantes affichables reçoivent le même angle ; data-axis="x" : bascule sur l'axe horizontal (le nom)
+const draw = () => document.querySelectorAll<HTMLElement>('[data-coin]').forEach((c) => { c.style.transform = `rotate${c.dataset.axis === 'x' ? 'X' : 'Y'}(${cur}deg)`; });
+
+// ESSAI : choix de la variante de logo à comparer (?logo=a|b|c), gardé d'une page à l'autre
+try {
+  const q = new URLSearchParams(location.search).get('logo');
+  if (q && /^[abc]$/.test(q)) localStorage.setItem('kk-logo', q);
+  const v = localStorage.getItem('kk-logo'); if (v) document.documentElement.dataset.logo = v;
+} catch { /* */ }
+document.addEventListener('astro:before-swap', (e) => { const v = document.documentElement.dataset.logo; if (v) (e as Event & { newDocument: Document }).newDocument.documentElement.dataset.logo = v; });
 
 const tick = (now: number) => {
   if (snap) {

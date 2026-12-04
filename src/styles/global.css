@@ -149,6 +149,18 @@ input, textarea, [contenteditable] { cursor: text; }
 .coin-e { position: absolute; left: 50%; top: 50%; width: calc(var(--d) * 3.1416 / var(--n) + .6px); height: var(--t);
   margin: calc(var(--t) / -2) 0 0 calc((var(--d) * 3.1416 / var(--n) + .6px) / -2);
   background: hsl(0 0% var(--l)); transform: rotateZ(var(--a)) translateY(calc(var(--d) / -2 + .3px)) rotateX(90deg); }
+/* ESSAI : trois variantes de logo (?logo=a|b|c, voir scripts/coin.ts) ; a par défaut
+   a : pile « kern » en Geist sur disque d'encre ; b : le nom qui bascule, « kerning » / « kastle » ; c : pile « k » en Farquaad */
+@font-face { font-family: Farquaad; src: url('/fonts/farquaad/Farquaad-Regular.woff2') format('woff2'); font-display: block; }
+.logo3d { display: none; }
+html:not([data-logo]) .logo3d[data-v='a'], html[data-logo='a'] .logo3d[data-v='a'], html[data-logo='b'] .logo3d[data-v='b'], html[data-logo='c'] .logo3d[data-v='c'] { display: block; }
+.logo3d { flex: none; }
+.coin-ink { background: var(--fg); color: var(--bg); display: grid; place-items: center; }
+.coin-word { font-family: var(--sans); text-transform: none; font-weight: 500; font-size: calc(var(--d) * .36); letter-spacing: -0.04em; line-height: 1; margin-top: -.08em; }
+.coin-k { font-family: Farquaad, var(--sans); font-size: calc(var(--d) * .95); line-height: 1; margin-top: -.12em; }
+.plate { position: relative; transform-style: preserve-3d; font-family: var(--sans); text-transform: none; font-weight: 500; font-size: 20px; line-height: 1; letter-spacing: -0.04em; }
+.plate-f, .plate-b { display: block; white-space: nowrap; backface-visibility: hidden; -webkit-backface-visibility: hidden; padding: 4px 0; }
+.plate-b { position: absolute; left: 0; top: 0; transform: rotateX(180deg); }
 .site-header .nn, .site-header .lang-m, .site-header .burger { display: none; }
 .site-header nav { grid-column: 7 / 10; }
 .site-header nav ul { display: flex; gap: 24px; white-space: nowrap; }
