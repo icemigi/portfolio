@@ -77,6 +77,9 @@ html[data-theme='nuit'] .thm { color: var(--fg); }
       ses mots seulement (chaque mot est un .ap-w : jamais au trait d'union de « vas-y ») ; le texte reprend juste après lui,
       sur la même ligne, sans creuser de ligne blanche. */
 .ap-g, .ap-w { white-space: nowrap; }
+/* règle 2 : sur ordinateur, la coupure facultative (<wbr>) entre le mot et l'aparté, prévue pour le téléphone (règle 3), est
+   neutralisée — sans quoi le navigateur y coupait et l'aparté partait seul en début de ligne (vu le 04/12, texte à 42 px) */
+@media (min-width: 761px) { .ap-g wbr { display: none; } }
 .ap-p { display: inline-block; width: 0; }
 .ap { display: inline-block; font-size: 12px; line-height: 0; letter-spacing: 0; vertical-align: super; margin-left: 2px; }
 @media (max-width: 760px) { .ap-g { white-space: normal; } .ap { display: inline; } }
