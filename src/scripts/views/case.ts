@@ -1,4 +1,4 @@
-// Étude de cas ([lang]/work/[slug].astro) : registre des rubriques, ajustement du texte, anneau « projet
+// Étude de cas ([lang]/work/[slug].astro) : minimap des écrans, ajustement du texte, anneau « projet
 // suivant », profondeur des images, légendes au survol, visionneuse. Les arrivées par un objet de la scène Projets et par
 // « projet suivant » sont des transitions nommées (case-object, case-title) : le navigateur fait voyager l'objet ou le titre
 // de sa place sur la page quittée jusqu'à sa place sur la page de garde.
@@ -41,35 +41,59 @@ onPage('.screens-host.case', (ctx) => {
   // arrivée par « projet suivant » : la page de garde garde ses délais d'arrivée (le numéro et la fiche attendent le titre)
   document.documentElement.classList.toggle('case-next', !!ctx.info.next);
   ctx.cleanup(() => document.documentElement.classList.remove('case-next'));
-  // ---------- registre des rubriques (14/11) ----------
-  // Une ligne fixe en bas de l'écran, centrée : les rubriques de l'étude dans l'ordre (en bref · contexte · enjeu…),
-  // comme les titres courants d'un livre. La rubrique de l'écran en cours est entre parenthèses orange ; chaque mot mène à son
-  // écran. Masquée sur la page de garde et sur l'écran « projet suivant ».
+  // ---------- minimap (essai huyml, 04/12 ; remplace le registre des rubriques) ----------
+  // Ordinateur : une colonne de vignettes, une par écran, contre le bord droit ; un cadre entoure l'écran en cours et glisse
+  // de l'un à l'autre. Elle n'apparaît que pendant un défilement ou quand la souris approche du bord droit, et s'efface
+  // 1,4 s après. Un clic sur une vignette mène à son écran ; on peut aussi faire glisser le long de la colonne. Au survol,
+  // le nom de la rubrique s'affiche à gauche, entre parenthèses. Vignette : la première image de l'écran, sinon un aplat.
   {
     const api = screens()!, host = api.host;
-    const scr = [...host.querySelectorAll<HTMLElement>(':scope > .scr')];
-    const name = (sc: HTMLElement) => { const l = sc.querySelector('.lab.par'); return (l?.textContent || '').split(' — ')[0].trim().toLowerCase(); };
-    const rubs: { k: string; i: number }[] = [], of: number[] = [];
-    scr.forEach((sc, i) => {
-      if (sc.classList.contains('s1') || sc.classList.contains('nx')) { of.push(-1); return; }
-      // les écrans de médias illustrent la rubrique qui les précède : ils s'y rattachent
-      const k = name(sc); if (!k || sc.hasAttribute('data-media')) { of.push(Math.max(0, rubs.length - 1)); return; }
-      if (!rubs.length || rubs[rubs.length - 1].k !== k) rubs.push({ k, i });
-      of.push(rubs.length - 1);
-    });
-    if (rubs.length >= 2) {
-    const nav = document.createElement('nav'); nav.className = 'reg mono'; nav.setAttribute('aria-label', document.documentElement.lang === 'fr' ? 'Rubriques' : 'Sections');
-    nav.innerHTML = rubs.map((r, k) => `<a href="#" data-go="${r.i}" data-k="${k}">${r.k}</a>`).join('<span aria-hidden="true">·</span>');
-    document.body.appendChild(ctx.own(nav));
-    const links = [...nav.querySelectorAll<HTMLElement>('a')];
-    const set = (i: number) => {
-      const k = of[i] ?? -1;
-      nav.classList.toggle('on', k >= 0);
-      links.forEach((a, j) => a.toggleAttribute('aria-current', j === k));
+    const scr = [...host.querySelectorAll<HTMLElement>(':scope > .scr')].filter((s) => getComputedStyle(s).display !== 'none');
+    const fr = document.documentElement.lang === 'fr';
+    const name = (sc: HTMLElement, i: number) => {
+      if (sc.classList.contains('s1')) return fr ? 'couverture' : 'cover';
+      if (sc.classList.contains('nx')) return fr ? 'projet suivant' : 'next project';
+      const l = sc.querySelector('.lab.par, .bl-lab'); return (l?.textContent || '').split(' — ')[0].trim().toLowerCase() || String(i + 1).padStart(2, '0');
     };
-    set(api.current());
-    host.addEventListener('screens:leave', (e) => set((e as CustomEvent).detail.to));
-    host.addEventListener('screens:enter', (e) => set((e as CustomEvent).detail.index));
+    if (scr.length >= 2 && matchMedia('(min-width: 761px)').matches) {
+      const mm = ctx.own(document.createElement('nav'));
+      mm.className = 'mmap'; mm.setAttribute('aria-label', fr ? 'Écrans' : 'Screens');
+      // vignettes construites en DOM : une adresse d'image (SVG en ligne, guillemets) ne doit jamais casser le style
+      scr.forEach((sc, i) => {
+        const img = sc.querySelector<HTMLImageElement>('img:not(.ph img)');
+        const src = img?.currentSrc || img?.src;
+        const a = document.createElement('a');
+        a.href = '#'; a.className = src ? 'mm-i' : 'mm-i mm-t'; a.dataset.i = String(i); a.setAttribute('aria-label', name(sc, i));
+        if (src) a.style.backgroundImage = `url(${JSON.stringify(src)})`;
+        mm.appendChild(a);
+      });
+      mm.insertAdjacentHTML('beforeend', '<span class="mm-f" aria-hidden="true"></span><span class="mm-n mono par" aria-hidden="true"></span>');
+      document.body.appendChild(mm);
+      const items = [...mm.querySelectorAll<HTMLElement>('.mm-i')], frame = mm.querySelector<HTMLElement>('.mm-f')!, tip = mm.querySelector<HTMLElement>('.mm-n')!;
+      const place = (i: number) => { const it = items[i]; if (it) frame.style.transform = `translateY(${it.offsetTop}px)`; items.forEach((a, k) => a.toggleAttribute('aria-current', k === i)); };
+      place(api.current());
+      // apparition : pendant le défilement, à l'approche du bord droit ; effacement 1,4 s après
+      let hideT = 0, over = false;
+      const show = () => { mm.classList.add('on'); clearTimeout(hideT); hideT = window.setTimeout(() => { if (!over) mm.classList.remove('on'); }, 1400); };
+      host.addEventListener('screens:leave', (e) => { place((e as CustomEvent).detail.to); show(); }, { signal: ctx.signal });
+      host.addEventListener('screens:enter', (e) => place((e as CustomEvent).detail.index), { signal: ctx.signal });
+      addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && innerWidth - e.clientX < 120) show(); }, { signal: ctx.signal });
+      mm.addEventListener('pointerenter', () => { over = true; show(); });
+      mm.addEventListener('pointerleave', () => { over = false; tip.classList.remove('on'); show(); });
+      // nom de la rubrique au survol
+      items.forEach((a) => a.addEventListener('pointerenter', () => { tip.textContent = a.getAttribute('aria-label') || ''; tip.style.transform = `translateY(${a.offsetTop + a.offsetHeight / 2}px)`; tip.classList.add('on'); }));
+      // clic, ou glisser le long de la colonne : l'écran sous le pointeur
+      let dragging = false;
+      const at = (y: number) => { let k = 0; items.forEach((a, j) => { if (y >= a.getBoundingClientRect().top - 3) k = j; }); return k; };
+      mm.addEventListener('click', (e) => e.preventDefault());
+      mm.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; dragging = true; mm.setPointerCapture(e.pointerId); mm.classList.add('drag'); const k = at(e.clientY); if (k !== api.current()) api.go(k); });
+      mm.addEventListener('pointermove', (e) => { if (!dragging) return; const k = at(e.clientY); if (k !== api.current()) { api.go(k); place(k); } });
+      const end = () => { dragging = false; mm.classList.remove('drag'); };
+      mm.addEventListener('pointerup', end); mm.addEventListener('pointercancel', end);
+      // au clavier : chaque vignette est un lien
+      items.forEach((a) => a.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); api.go(Number(a.dataset.i)); } }));
+      mm.addEventListener('focusin', () => { over = true; show(); });
+      mm.addEventListener('focusout', () => { over = false; show(); });
     }
   }
 
