@@ -17,8 +17,10 @@ const { k, lead, cols } = Astro.props;
 </section>
 
 <style>
-  /* les colonnes sous l'accroche, alignées sur elle : trois colonnes de la grille chacune (16 col., essai huyml) */
-  .bcols { grid-column: 5 / 17; display: grid; grid-template-columns: subgrid; margin-top: clamp(32px, 7dvh, 72px); row-gap: 28px; }
+  /* bloc centré sur la grille de 16 (essai huyml) : colonnes 3 à 14, deux libres de chaque côté ; l'accroche sur la moitié
+     gauche (3 à 10), les mini-paragraphes dessous, alignés sur elle, trois colonnes chacun */
+  @media (min-width: 761px) { .brief .pin { grid-column: 3 / 11; } }
+  .bcols { grid-column: 3 / 15; display: grid; grid-template-columns: subgrid; margin-top: clamp(32px, 7dvh, 72px); row-gap: 28px; }
   .bc { grid-column: span 3; }
   .bc h3 { font-size: 12px; font-weight: 400; margin: 0 0 10px; }
   .bc p { font-size: 15px; line-height: 1.45; margin: 0; max-width: 32ch; }
