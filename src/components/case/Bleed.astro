@@ -3,26 +3,32 @@
 // [1] pleine page, [1, 2] un tiers + deux tiers, [1, 1, 1] trois tiers, [1, 2, 1] un quart + une moitié + un quart,
 // [1, 1] deux moitiés, [1, 1, 1, 1] quatre quarts… Chaque visuel remplit sa colonne (recadré au centre, ou selon pos) ;
 // whole : le visuel reste entier, centré sur un fond blanc (dessins sur fond blanc : meubles, écus, pages).
+// slot : visuel à produire — un emplacement gris qui dit quoi fournir et à quel format (sa colonne sur un écran 1440 × 900).
+// En local seulement : en ligne, les emplacements disparaissent (l'écran se recompose sans eux, ou disparaît s'il n'a qu'eux).
 // L'étiquette de l'écran se pose en bas à gauche, en différence sur l'image (lisible sur clair comme sur sombre).
-interface Item { src: string; srcset?: string; w: number; h: number; alt: string; pos?: string; whole?: boolean }
+interface Item { src?: string; srcset?: string; w?: number; h?: number; alt?: string; pos?: string; whole?: boolean; slot?: string }
 interface Props { label: string; cols: number[]; items: Item[] }
 const { label, cols, items } = Astro.props;
-const sum = cols.reduce((a, b) => a + b, 0);
+const keep = items.map((p, k) => ({ p, c: cols[k] ?? 1 })).filter(({ p }) => import.meta.env.DEV || !p.slot);
+const sum = keep.reduce((a, { c }) => a + c, 0);
+const fmt = (c: number) => `${Math.round((1440 * c) / sum)} × 900`;
 ---
-<section class="scr bleed" data-media style={`--cols: ${cols.map((c) => `${c}fr`).join(' ')}`}>
-  {items.map((p, k) => (
-    <figure class:list={['bl', { whole: p.whole }]}>
-      <img src={p.src} srcset={p.srcset} sizes={`${Math.round((100 * (cols[k] ?? 1)) / sum)}vw`} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" style={p.pos ? `object-position: ${p.pos}` : undefined} />
-    </figure>
-  ))}
+{keep.length > 0 && <section class="scr bleed" data-media style={`--cols: ${keep.map(({ c }) => `${c}fr`).join(' ')}`}>
+  {keep.map(({ p, c }) => p.slot
+    ? <figure class="bl ph"><i>{p.slot}<br />{fmt(c)}</i></figure>
+    : <figure class:list={['bl', { whole: p.whole }]}>
+        <img src={p.src} srcset={p.srcset} sizes={`${Math.round((100 * c) / sum)}vw`} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" style={p.pos ? `object-position: ${p.pos}` : undefined} />
+      </figure>)}
   <p class="bl-lab mono par">{label}</p>
-</section>
+</section>}
 
 <style>
   .bleed { display: grid; grid-template-columns: var(--cols); height: 100%; overflow: hidden; }
   .bl { margin: 0; min-width: 0; overflow: hidden; }
   .bl img { display: block; width: 100%; height: 100%; object-fit: cover; max-width: none; }
   .bl.whole { background: #fff; padding: 6%; } .bl.whole img { object-fit: contain; }
+  .bl.ph { display: grid; place-items: end start; padding: 24px; background: color-mix(in srgb, var(--fg) 14%, var(--bg)); box-shadow: inset 0 0 0 .5px var(--bg); }
+  .bl.ph i { font-style: normal; font-family: var(--mono, monospace); font-size: 11px; color: var(--mu); padding-bottom: 28px; }
   .bl-lab { position: absolute; left: var(--m); bottom: 24px; margin: 0; font-size: 12px; color: #fff; mix-blend-mode: difference; pointer-events: none; }
   /* téléphone : les colonnes s'empilent, chaque visuel prend une part égale de l'écran */
   @media (max-width: 760px) { .bleed { grid-template-columns: 1fr; grid-auto-rows: 1fr; } }

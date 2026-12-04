@@ -1,24 +1,22 @@
 ---
 // kern.outdoor : le milieu de l'étude de cas (après la page de garde et le carton d'ouverture communs, « en bref »).
-// Showreel (23/11) : on montre d'abord, on prouve à la fin ; peu de texte (~80 mots), un seul carton au milieu.
-//   le fil, avant et après · la palette et les typos · carton « un système, cinq formats » · les cinq formats ·
-//   trois carrousels en entier · l'anatomie d'un carrousel (cinq slides) · vidéo (à fournir) · résultats.
+// Que des visuels (03/12 : le texte, système et résultats compris, tient dans l'écran « en bref », Brief.astro) :
+//   le fil, avant et après · la palette et les typos · les cinq formats · trois carrousels en entier ·
+//   l'anatomie d'un carrousel (cinq slides) · vidéo (à fournir).
 // Textes : projects.ts (lead : carton d'ouverture ; sections[0] : carton du système) ; formats, anatomie, chiffres : kern/data.ts ;
 // charte : data/palettes.ts (Palette.astro). Les écrans des pièces portent data-k : views/kern.ts n'anime une pièce que tant
 // que son écran est à l'écran.
 import type { Img } from '../../data/media';
 import { kernData } from './kern/data';
-import TextScreen from './TextScreen.astro';
 import SlotScreen from './SlotScreen.astro';
 import FeedPair from './FeedPair.astro';
 import Palette from './Palette.astro';
 import { palettes } from '../../data/palettes';
 import { av, avSet } from '../../data/avif';
 interface Props { lang: 'fr' | 'en'; c: any; M: { cover: Img; gal?: Img[][] }; pic: (im: Img, sizes: string) => any; rich: (t: string, cls?: string) => string }
-const { lang, c, rich } = Astro.props;
+const { lang } = Astro.props;
 const fr = lang === 'fr';
-const [sys] = c.sections as { r: string; h: string }[];
-const { CAR, FMT, ANAT, ANAT_KEY, FIG, SLOT, todo } = kernData(fr);
+const { CAR, FMT, ANAT, ANAT_KEY, SLOT, todo } = kernData(fr);
 // le fil avant / après la DA de février 2026 : deux écrans, en-tête fixe, grilles qui défilent ensemble (exports Figma pour un
 // écran de 392 px, déclinés en plusieurs largeurs : fil-<nom>-<largeur>.webp ; l'avant reste en 392 en attendant son export complet)
 const feed = (n: string, ws: number[], h: number, alt: string) => {
@@ -41,7 +39,6 @@ const ANAT5 = ANAT_KEY.map((k) => ({ a: ANAT[k], k }));
 
 <Palette label={fr ? 'la palette et les typos' : 'palette and typefaces'} palette={palettes['kern-outdoor']} lang={lang} />
 
-<TextScreen k={sys.r} big={rich(`${sys.h}.`)} />
 
 <section class="scr mds" data-media data-k="formats">
   <div class="in g med sqg">
@@ -85,25 +82,8 @@ const ANAT5 = ANAT_KEY.map((k) => ({ a: ANAT[k], k }));
 
 <SlotScreen label={todo} slots={VIDEO} />
 
-<section class="scr txs" data-k="fin">
-  <div class="in g cen">
-    <div class="pin">
-      <h2 class="lab mono mu par">{fr ? 'les résultats' : 'results'}</h2>
-      <ul class="fig">{FIG.res.map(([v, k]) => <li><b class="phr t56">{v}</b><span class="mono mu note">{k}</span></li>)}</ul>
-      <p class="mono mu note src">{FIG.line} · {FIG.src}</p>
-    </div>
-  </div>
-</section>
 
 <style>
-  /* chiffres : trois valeurs côte à côte, la source datée dessous */
-  .fig { display: grid; grid-template-columns: repeat(3, auto); column-gap: clamp(32px, 6vw, 96px); row-gap: 20px; }
-  .fig li { display: grid; row-gap: 10px; align-content: start; }
-  .fig b { white-space: nowrap; }
-
-
-  .fig .mono, .src { font-size: 11px; text-transform: none; }
-
   /* les formats : trois carrousels dans leur format (3:4), chacun sur ses colonnes */
   .car { flex-direction: column; }
   .car .vp { aspect-ratio: 3 / 4; overflow: hidden; padding: 0; border: 0; background: color-mix(in srgb, var(--fg) 6%, var(--bg)); cursor: e-resize; }
@@ -115,7 +95,6 @@ const ANAT5 = ANAT_KEY.map((k) => ({ a: ANAT[k], k }));
 
 
   @media (max-width: 760px) {
-    .fig { grid-template-columns: 1fr; row-gap: 14px; }
     .mi figcaption { display: none; }
   }
 </style>
