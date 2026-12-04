@@ -16,7 +16,6 @@ const L = aboutLabels[lang];
     <h2 class="lab4 mono mu par" id={id}>{L.contact}</h2>
     <p class="mailp"><a class="mail uline" href={`mailto:${contact.email}`} data-fit>{contact.email}</a></p>
     <div class="links mono">
-      <a class="lk hit" href={contact.instagram} rel="me noopener" target="_blank">Instagram <span class="ac">↗</span></a>
       <span class="mu">{t.available}</span>
     </div>
     <div class="seal-w"><img class="seal" src={av('/seal-wax-280.webp')} srcset={avSet('/seal-wax-168.webp 168w, /seal-wax-280.webp 280w, /seal-wax.webp 420w')} sizes="(max-width: 760px) 100px, 15vw" alt="" width="160" height="152" /></div>
@@ -36,17 +35,17 @@ const L = aboutLabels[lang];
   .mail { font-weight: 500; letter-spacing: -0.05em; white-space: nowrap; line-height: .85; font-size: calc((100vw - 2 * var(--m)) * .118); }
   .mail::after { height: 3px; bottom: -6px; }
   .links { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; margin-top: 32px; }
-  .links > :first-child { grid-column: 1 / 5; justify-self: start; } .links > :last-child { grid-column: 5 / 13; }
+  .links > * { grid-column: 1 / 9; } /* la disponibilité, sous l'adresse ; Instagram est dans « ailleurs », au pied de page */
+  /* une info, un seul endroit : l'adresse et la disponibilité sont au-dessus, le pied de page ne les répète pas */
+  .last :global(.ft .a) { visibility: hidden; }
   .seal-w { position: absolute; left: 50%; top: calc(var(--head) + 8px); translate: -50% 0; width: var(--seal); /* invisible : point de départ du vol */ visibility: hidden; pointer-events: none; }
   .seal-w .seal { display: block; width: 100%; height: auto; }
   @media (max-width: 760px) {
     .last { --seal: min(100px, 12dvh); }
     .links { row-gap: 8px; margin-top: min(32px, 3.5dvh); }
-    .links > :first-child, .links > :last-child { grid-column: 1 / -1; }
+    .links > * { grid-column: 1 / -1; }
     .ct { padding-bottom: min(48px, 4dvh); }
     .lab4 { margin-bottom: min(24px, 2.5dvh); }
-    /* l'adresse et la disponibilité sont juste au-dessus, sur le même écran : le pied de page ne les répète pas */
-    .last :global(.ft .a) { display: none; }
   }
 </style>
 

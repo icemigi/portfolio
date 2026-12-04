@@ -104,7 +104,9 @@ ul, ol { list-style: none; }
 html.screens, html.screens body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 
 /* ---------- typographie ---------- */
-.mono { font-family: var(--mono); font-size: 12px; line-height: 16px; text-transform: lowercase; letter-spacing: 0; font-weight: 400; }
+/* libellés (classe .mono, nom historique) : Geist 12 px depuis l'essai huyml (04/12, « moins cheap ») — le mono reste au code
+   et au CV ; chiffres à chasse fixe pour que les numéros s'alignent */
+.mono { font-family: var(--sans); font-size: 12px; line-height: 16px; text-transform: lowercase; letter-spacing: 0; font-weight: 400; font-variant-numeric: tabular-nums; }
 .mu { color: var(--mu); }
 .t56, .t28, p, dd, li { text-wrap: pretty; } /* pas de mot seul en dernière ligne */
 /* les deux tailles suivent aussi la hauteur visible : un écran court ne fait jamais défiler son texte */
@@ -243,7 +245,7 @@ html:not([data-logo]) .logo3d[data-v='a'], html[data-logo='a'] .logo3d[data-v='a
 .row .t { transition: transform .35s var(--out); }
 .row .y { text-align: right; }
 /* en travaux (projets, pièces du Lab) : un aplat rayé orange et jaune (bandes de chantier), puis la mention en mono */
-.wip { display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 11px; line-height: 1; letter-spacing: 0; text-transform: lowercase; white-space: nowrap; color: var(--mu); vertical-align: middle; }
+.wip { display: inline-flex; align-items: center; gap: 10px; font-family: var(--sans); font-size: 11px; line-height: 1; letter-spacing: 0; text-transform: lowercase; white-space: nowrap; color: var(--mu); vertical-align: middle; }
 .wip::before { content: ''; width: 28px; height: 10px; background: repeating-linear-gradient(-45deg, var(--ac) 0 4px, #ffd23f 4px 8px); }
 @media (hover: hover) {
   .row:hover .n { color: transparent; }
@@ -324,7 +326,10 @@ html.js.rv-pre [data-screens] > .scr:not([data-still]) { visibility: hidden; }
 /* ---------- parenthèses et signe + (signes de la marque) ---------- */
 .par::before { content: '('; }
 /* libellés de section : en orange */
-.lab.par, .ttl.par, .lab4.par, .k.par { color: var(--ac); }
+/* essai huyml (04/12, « moins cheap ») : les libellés sont gris et sans parenthèses ; les parenthèses restent aux boutons et à
+   la transition, l'orange à ce qui réagit (survol, page en cours, signe +) */
+.par:not(button):not(.pt-l)::before, .par:not(button):not(.pt-l)::after { content: none; }
+.lab.par, .ttl.par, .lab4.par, .k.par { color: var(--mu); }
 .par::after { content: ')'; }
 /* menu : la page en cours entre parenthèses, sans animation */
 .site-header nav a { position: relative; display: inline-block; padding: 14px 0; white-space: nowrap; }
