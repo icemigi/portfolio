@@ -92,12 +92,14 @@ onPage('.screens-host.case', (ctx) => {
     if (arriving) {
       const t0 = performance.now();
       let lastW = t0;
-      host.style.overflowY = 'hidden'; // défilement natif figé tant que dure l'élan du geste qui a ouvert la page
+      const root = document.documentElement;
+      root.style.overflow = 'hidden'; // défilement natif figé tant que dure l'élan du geste qui a ouvert la page
+      ctx.cleanup(() => { root.style.overflow = ''; });
       const onW = () => { lastW = performance.now(); };
       addEventListener('wheel', onW, { passive: true, capture: true, signal: ctx.signal });
       const check = () => {
         const now = performance.now();
-        if (now - t0 > 900 && now - lastW > 250) { host.style.overflowY = ''; removeEventListener('wheel', onW, { capture: true }); return; }
+        if (now - t0 > 900 && now - lastW > 250) { root.style.overflow = ''; removeEventListener('wheel', onW, { capture: true }); return; }
         ctx.timeout(check, 60);
       };
       check();
@@ -253,7 +255,7 @@ onPage('.screens-host.case', (ctx) => {
         run = e.isIntersecting; last = 0;
         if (run && tw) tw = { ...tw, from: y, t0: vt }; // reprise : le déplacement repart d'où il en était
         if (run && !raf) raf = ctx.raf(frame);
-      }, { root: host, threshold: 0.5 })).observe(vp.closest('.scr')!);
+      }, { rootMargin: '-25% 0px' })).observe(vp.closest('.scr')!);
       ctx.cleanup(() => { run = false; });
     });
 
@@ -266,7 +268,7 @@ onPage('.screens-host.case', (ctx) => {
         if (!e.isIntersecting) return;
         sws.forEach((s, i) => s.animate([{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 560, delay: 60 + i * 80, easing: ease, fill: 'backwards' }));
         type.forEach((t, i) => t.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 520, delay: 420 + i * 120, easing: ease, fill: 'backwards' }));
-      }, { root: host, threshold: 0.5 })).observe(scr);
+      }, { rootMargin: '-25% 0px' })).observe(scr);
       // au survol (souris), chaque lettre des typos se remélange comme le titre de l'accueil (views/home.ts) : quelques signes
       // de la même typo, centrés sur la lettre, puis elle revient ; une lettre en cours ne se relance pas
       if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;

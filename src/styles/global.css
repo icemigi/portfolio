@@ -100,8 +100,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 ul, ol { list-style: none; }
 ::selection { background: var(--ac); color: var(--fg); }
 
-/* pages en écrans : rien ne défile au niveau du document */
-html.screens, html.screens body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 
 /* ---------- typographie ---------- */
 /* libellés (classe .mono, nom historique) : Geist 12 px depuis l'essai huyml (04/12, « moins cheap ») — le mono reste au code
@@ -258,23 +256,18 @@ html:not([data-logo]) .logo3d[data-v='a'], html[data-logo='a'] .logo3d[data-v='a
   .row .d { display: none; }
 }
 
-/* ---------- écrans : défilement natif aimanté ----------
-   le conteneur défile pour de vrai (inertie et vitesse du navigateur) et se cale sur chaque écran (scroll-snap obligatoire) ;
-   un écran trop haut défile à l'intérieur, puis le défilement continue vers le suivant (pas de contain) */
-.screens-host { position: fixed; inset: 0; overflow-x: hidden; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: none; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-.screens-host::-webkit-scrollbar { display: none; }
-.scr { position: relative; height: 100%; background: var(--bg); overflow-x: hidden; overflow-y: auto; overscroll-behavior: auto; scrollbar-width: none; scroll-snap-align: start; scroll-snap-stop: normal; }
-.scr::-webkit-scrollbar { display: none; }
-.scr[data-peek] { height: auto; overflow: visible; scroll-snap-align: end; }
-.scr .in { min-height: 100%; display: grid; align-content: center; padding-top: calc(var(--head) + 24px); padding-bottom: 64px; }
+/* ---------- sections : défilement libre du document (rework, 06/12 : plus de défilement forcé) ----------
+   chaque section fait au moins la hauteur de la fenêtre (100svh : stable quand la barre d'adresse du téléphone bouge) et
+   s'allonge avec son contenu ; c'est le document qui défile, jamais une section */
+.screens-host { position: relative; }
+.scr { position: relative; min-height: 100svh; background: var(--bg); overflow-x: clip; }
+.scr[data-peek] { min-height: 0; }
+.scr .in { min-height: 100svh; display: grid; align-content: center; padding-top: calc(var(--head) + 24px); padding-bottom: 64px; }
 @media (max-width: 760px) {
-  /* affiche : le texte se pose en bas de l'écran, l'étiquette (services, projets…) reste en haut sous le menu */
+  /* affiche : le texte se pose en bas de la section, l'étiquette (services, projets…) reste en haut sous le menu */
   .scr .in { align-content: end; padding-top: calc(var(--head) + min(56px, 7dvh)); padding-bottom: min(72px, 9dvh); }
   .scr .in .lab { position: absolute; top: calc(var(--head) + 20px); left: var(--m); margin: 0; }
 }
-html:not(.js) .screens-host { position: static; }
-html:not(.js) .scr { position: relative; min-height: 100vh; height: auto; }
-html:not(.js).screens, html:not(.js).screens body { height: auto; overflow: visible; }
 
 /* premier écran d'une page : masqué jusqu'au lancement de son apparition (site.ts retire rv-pre) — aucun clignotement */
 html.js.rv-pre [data-screens] > .scr:not([data-still]) { visibility: hidden; }

@@ -12,7 +12,7 @@ onPage('[data-car]', (ctx) => {
   // chaque pièce ne bouge que tant que son écran est à l'écran (au moins à moitié)
   const watch = (el: HTMLElement | null, on: () => void, off: () => void) => {
     if (!el) return;
-    ctx.observe(new IntersectionObserver(([e]) => (e.isIntersecting ? on() : off()), { root: host, threshold: 0.5 })).observe(el);
+    ctx.observe(new IntersectionObserver(([e]) => (e.isIntersecting ? on() : off()), { rootMargin: '-25% 0px' })).observe(el);
   };
 
   // ---- les formats : chaque carrousel est feuilleté comme par quelqu'un, à son propre rythme — jamais en cadence.
