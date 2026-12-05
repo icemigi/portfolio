@@ -84,7 +84,7 @@ const PRIZES = [
       // pigment métallique : paillettes claires et sombres
       for (let i = 0; i < W * H / 3; i++) { const r = Math.random(); x.fillStyle = r < .45 ? 'rgba(255,255,255,.28)' : r < .9 ? 'rgba(40,40,40,.10)' : 'rgba(255,255,255,.7)'; x.fillRect(Math.random() * W, Math.random() * H, r > .9 ? .6 : 1, r > .9 ? .6 : 1); }
       // impression sur la couche : « 404 » en quinconce, encre un peu passée
-      x.fillStyle = 'rgba(70,70,70,.22)'; x.font = '700 20px Geist, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillStyle = 'rgba(70,70,70,.22)'; x.font = '700 20px "Instrument Sans", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
       for (let r = 0, yy = 18; yy < H + 10; r++, yy += 32) for (let xx = (r % 2) * 30 + 15; xx < W + 30; xx += 60) { x.save(); x.translate(xx, yy); x.rotate(-.06); x.fillText('404', 0, 0); x.restore(); }
       x.fillStyle = 'rgba(30,30,30,.55)'; x.font = '600 13px "Geist Mono", monospace'; x.fillText('↓  grattez ici · scratch here  ↓', W / 2, H / 2);
     };
@@ -183,7 +183,7 @@ const PRIZES = [
   /* encre : noir d'impression, un peu mangé par le papier */
   .tk .mono, .tt, .tf { color: #141414; mix-blend-mode: multiply; }
   .th { display: flex; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px dashed rgba(0, 0, 0, .5); }
-  .tt { margin-top: 18px; font-size: clamp(40px, 9vw, 64px); line-height: .92; font-weight: 500; letter-spacing: -.03em; }
+  .tt { margin-top: 18px; font-family: var(--display); font-size: clamp(40px, 9vw, 64px); line-height: .92; font-weight: 500; letter-spacing: -.03em; }
   .tt span { display: block; font-size: .42em; line-height: 1.2; font-weight: 400; letter-spacing: -.01em; margin-top: 6px; opacity: .75; }
   .ti { margin-top: 18px; }
   /* sous la couche : papier blanc à microtexte de sécurité, la pièce imprimée */
@@ -193,7 +193,7 @@ const PRIZES = [
   /* le lot : le nom de la page, en grand, et ce que c'est au-dessus */
   .gl { display: grid; justify-items: center; row-gap: 8px; padding: 0 22px; margin-top: -22px; text-align: center; }
   .gl .mono { color: rgba(20, 20, 20, .6); text-transform: none; }
-  .gl a { font-family: var(--sans); font-weight: 500; font-size: clamp(30px, 9vw, 46px); line-height: 1; letter-spacing: -.03em; color: #141414; text-wrap: balance; text-decoration: none; }
+  .gl a { font-family: var(--display); font-weight: 500; font-size: clamp(30px, 9vw, 46px); line-height: 1; letter-spacing: -.03em; color: #141414; text-wrap: balance; text-decoration: none; }
   .tk.won .gl a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
   .zone .cover { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; touch-action: none; border-radius: 6px;
     cursor: url(/coin-cursor.png) 15 14, crosshair; }

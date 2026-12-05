@@ -18,7 +18,7 @@ onPage('#name', (ctx) => {
     const probe = document.createElement('i'); probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
     last.appendChild(probe);
     const ctx = document.createElement('canvas').getContext('2d')!;
-    ctx.font = `500 ${fs}px Geist`;
+    ctx.font = `500 ${fs}px ${getComputedStyle(n).fontFamily}`;
     const xh = ctx.measureText('x').actualBoundingBoxAscent;
     hero.style.paddingTop = '0px';
     const base = probe.getBoundingClientRect().top - s1.getBoundingClientRect().top + s1.scrollTop;

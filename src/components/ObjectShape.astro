@@ -200,7 +200,7 @@ const photo = photos[kind]; // photo détourée (src/data/objects.ts), sinon l'o
       <g stroke="#7a7a7a" stroke-width="1.2">
         {Array.from({ length: 36 }, (_, i) => { const a = (i * 10 * Math.PI) / 180, r1 = i % 9 === 0 ? 50 : 56; return <line x1={100 + Math.sin(a) * r1} y1={108 - Math.cos(a) * r1} x2={100 + Math.sin(a) * 61} y2={108 - Math.cos(a) * 61} />; })}
       </g>
-      <g font-family="Geist, sans-serif" font-weight="600" font-size="12" fill="#5a5a5a" text-anchor="middle">
+      <g font-family="'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="12" fill="#5a5a5a" text-anchor="middle">
         <text x="100" y="66">N</text>
       </g>
       {/* aiguille : nord sombre, sud clair */}
