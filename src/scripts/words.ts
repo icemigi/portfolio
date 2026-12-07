@@ -50,9 +50,13 @@ function lines(el: HTMLElement) {
   return [...el.querySelectorAll<HTMLElement>('.lni')];
 }
 
+// ligne de lecture : à 60 % de la hauteur de la fenêtre ; un mot s'encre en traversant une bande de 30 % centrée sur elle
+const READ = 0.6, BAND = 0.3;
+
 export function initWords(ctx: Ctx) {
   if (reduced() || ctx.info.lang) return;
   const made: { kill: () => void }[] = [];
+  const lastLine = new Map<HTMLElement, number>();
   const keep = <T extends { kill: () => void }>(x: T) => { made.push(x); return x; };
   const phone = isPhone();
 
@@ -79,18 +83,14 @@ export function initWords(ctx: Ctx) {
     const words = split(el); if (!words.length) return;
     paint(words, 0);
     // position de chaque mot dans son bloc (hauteur, part de la largeur), reprise à chaque recalcul
-    let pos: { y: number; x: number }[] = [], L = 0;
+    let pos: { y: number; x: number }[] = [];
     const measure = () => {
       const r = el.getBoundingClientRect();
       pos = words.map((w) => { const b = w.getBoundingClientRect(); return { y: b.top - r.top + b.height / 2, x: (b.left - r.left) / (r.width || 1) }; });
-      // ligne de lecture à 60 % de la fenêtre ; un texte en bas de page ne peut pas monter jusque-là (la page s'arrête avant) :
-      // sa ligne descend alors juste assez pour que son dernier mot la franchisse quand la page est tout en bas
-      const band = innerHeight * 0.3, maxY = document.documentElement.scrollHeight - innerHeight;
-      const lastAtBottom = r.top + scrollY - maxY + Math.max(...pos.map((p) => p.y));
-      L = Math.max(innerHeight * 0.6, lastAtBottom + band / 2 + 2);
+      lastLine.set(el, r.top + scrollY + Math.max(...pos.map((p) => p.y)));   // dernière ligne, dans le document
     };
     const read = () => {
-      const top = el.getBoundingClientRect().top, band = innerHeight * 0.3;
+      const top = el.getBoundingClientRect().top, L = innerHeight * READ, band = innerHeight * BAND;
       words.forEach((w, i) => {
         const t = (L + band / 2 - (top + pos[i].y)) / band;               // 0 : le mot arrive sur la bande ; 1 : il l'a passée
         w.style.setProperty('--k', Math.min(1, Math.max(0, t * 1.6 - pos[i].x * 0.6)).toFixed(3));
@@ -98,6 +98,19 @@ export function initWords(ctx: Ctx) {
     };
     keep(ScrollTrigger.create({ trigger: el, start: 'top bottom', end: 'bottom top', onRefresh: () => { measure(); read(); }, onUpdate: read }));
   });
+  // Fin de page : le dernier texte doit pouvoir monter jusqu'à la ligne de lecture comme les autres. La page se prolonge
+  // donc juste assez (--tail, un espace posé avant le pied de page : .ft) pour que sa dernière ligne franchisse la bande
+  // quand on est tout en bas. Calculé après chaque recalcul, sans compter l'allongement déjà posé.
+  const root = document.documentElement;
+  const tail = () => {
+    const cur = parseFloat(root.style.getPropertyValue('--tail')) || 0;
+    const maxY0 = root.scrollHeight - innerHeight - cur, line = innerHeight * (READ - BAND / 2);
+    let need = 0; lastLine.forEach((y) => { need = Math.max(need, y - line - maxY0); });
+    need = Math.ceil(need > 0 ? need + 8 : 0);
+    if (Math.abs(need - cur) > 1) { root.style.setProperty('--tail', `${need}px`); refresh(); }
+  };
+  ScrollTrigger.addEventListener('refresh', tail);
+  ctx.cleanup(() => { ScrollTrigger.removeEventListener('refresh', tail); root.style.removeProperty('--tail'); });
 
   // grands titres : par ligne masquée, une seule fois (pas quand le titre arrive déjà posé : « projet suivant »)
   if (!ctx.info.next) document.querySelectorAll<HTMLElement>(TITLES).forEach((el) => {
