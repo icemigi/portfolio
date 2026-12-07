@@ -222,7 +222,13 @@ html.away .site-header .role, html.away .site-header .clock .tm { opacity: 0; }
 .screens-host { position: relative; }
 .scr { position: relative; background: var(--bg); overflow-x: clip; }
 .scr .in { display: grid; align-content: center; padding-top: var(--sec); padding-bottom: var(--sec); }
-.screens-host > .scr:first-child .in { padding-top: calc(var(--head) + var(--sec) * .6); }
+/* (une section épinglée est enveloppée par ScrollTrigger : .pin-spacer > .scr — les deux formes sont visées) */
+:is(.screens-host > .scr:first-child, .screens-host > .pin-spacer:first-child > .scr) .in { padding-top: calc(var(--head) + var(--sec) * .6); }
+/* section épinglée qui ouvre la page (intro de l'À propos) : elle ne peut pas venir se centrer (elle est déjà en haut) — elle
+   prend donc tout l'écran, son contenu centré dans la fenêtre, et ses mots passent à l'encre là (words.ts) */
+@media (min-width: 761px) {
+  :is(.screens-host > .scr[data-pin]:first-child, .screens-host > .pin-spacer:first-child > .scr[data-pin]) .in { min-height: 100svh; padding-block: var(--head); align-content: center; }
+}
 .scr[data-peek] .in { padding: 0; }
 /* plein écran : héros (.s1), visuels des études (.mds) ; la grille des projets
    prend la hauteur de son contenu */
