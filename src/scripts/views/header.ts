@@ -16,6 +16,15 @@ onPage('[data-burger]', ({ signal }) => {
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && b.getAttribute('aria-expanded') === 'true') { e.preventDefault(); set(false); b.focus(); } }, { signal });
   matchMedia('(min-width: 761px)').addEventListener('change', (m) => { if (m.matches) set(false); }, { signal });
 });
+// Haut de la page quitté (html.away) : le métier et l'heure de la barre s'effacent (global.css). Sur toutes les pages.
+onPage(null, ({ signal }) => {
+  const root = document.documentElement;
+  const set = () => root.classList.toggle('away', scrollY > 24);
+  set();
+  addEventListener('scroll', set, { passive: true, signal });
+  signal.addEventListener('abort', () => root.classList.remove('away'));
+});
+
 // le menu se referme à chaque changement de page
 document.addEventListener('astro:before-swap', () => document.documentElement.classList.remove('menu-open'));
 

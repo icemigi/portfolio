@@ -62,7 +62,7 @@ const S = fr
   .part { display: none; }
   .body { flex: 1; padding-top: calc(var(--head) + 24px); padding-bottom: 40px; align-content: start; align-items: first baseline; row-gap: 24px; }
   .k { grid-column: 1 / 7; }
-  .v { grid-column: 7 / 19; }
+  .v { grid-column: var(--axis) / var(--narrow); }
   .v div + div { margin-top: 24px; }
   .v dd { margin-top: 4px; }
   @media (max-width: 760px) {

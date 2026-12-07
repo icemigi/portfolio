@@ -51,8 +51,8 @@ const DESC = fr ? 'Le Lab de kerningkastle : expériences typographiques et gén
   .lb .lab { position: absolute; left: var(--m); top: calc(var(--head) + 16px); margin: 0; }
   .ll { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; }
   .row { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gut); align-items: baseline; padding: 10px 0; }
-  .row .n { grid-column: 1 / 6; }
-  .row .t { grid-column: 6 / 15; }
+  .row .n { grid-column: 1 / var(--axis); }
+  .row .t { grid-column: var(--axis) / 15; }
   .row .c { grid-column: 19 / 25; justify-self: end; }
   .row :is(.t, .n, .c) { transition: opacity .3s var(--out), transform .35s var(--out); }
   @media (hover: hover) { .ll:hover .row:not(:hover) :is(.t, .n, .c) { opacity: .35; } }

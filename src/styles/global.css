@@ -27,9 +27,13 @@
   --mono: 'Geist Mono', ui-monospace, Menlo, monospace;
   --m: 20px;
   --gut: 16px;
-  --cols: 24;                     /* grille de 24 colonnes, gouttières 16 (06/12, reprise de la nouvelle maquette) */
-  /* RÈGLE TYPO (07/12, d'après l'archive ; toutes les pages sauf les études de cas) : trois tailles seulement —
-     libellés, menus, légendes, boutons : 12 px (--fs) · texte courant : .t28 · grand texte : .t56 (mots gris → encre) */
+  --cols: 24;
+  /* AXE : tout texte de lecture part de la même colonne, sur toutes les pages ; les libellés restent en colonne 1.
+     --wide : fin du grand texte · --narrow : fin du texte de lecture (études, mentions) */
+  --axis: 7; --wide: 22; --narrow: 19;
+  /* ÉCHELLE (une taille = un rôle) : 12 px pour les libellés, menus, légendes et boutons (--fs) · .t28 texte courant ·
+     .t56 grand texte (mots gris → encre) · signatures, à la largeur de la grille : le nom de l'accueil, l'adresse du contact,
+     les titres des études, le nom de la page pendant la transition. Rien d'autre. */
   --fs: 12px; --lh: 16px;
   --col: calc((100vw - 2 * var(--m) - (var(--cols) - 1) * var(--gut)) / var(--cols)); /* largeur exacte d'une colonne */
   --head: 76px;
@@ -42,7 +46,7 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
 @media (max-width: 760px) {
-  :root { --m: 16px; --gut: 12px; --cols: 4; --head: 68px; }
+  :root { --m: 16px; --gut: 12px; --cols: 4; --head: 68px; --axis: 1; --wide: -1; --narrow: -1; }
 }
 /* Mode sombre : encre claire sur fond de nuit chaude ; l'orange reste l'accent. Réglé par « clair / sombre », sinon par le
    réglage du système. */
@@ -143,6 +147,9 @@ html[data-theme='nuit'] .site-header .logo-ic { filter: invert(1); }
 .site-header .role { grid-column: 9 / 15; }
 .site-header .clock { grid-column: 15 / 17; font-variant-numeric: tabular-nums; }
 .site-header .clock .cl { transition: opacity .3s; }
+/* hors du haut de la page (views/header.ts) : le métier et l'heure s'effacent, le contenu passe sous la barre sans s'y mêler */
+.site-header .role, .site-header .clock .tm { transition: opacity .3s var(--out); }
+html.away .site-header .role, html.away .site-header .clock .tm { opacity: 0; }
 /* bas de l'écran, fixe, en miroir de la barre : l'humeur sous le métier (colonne 9), la disponibilité sous l'heure (colonne 15) */
 .site-header .clock .avail { position: fixed; bottom: 18px; white-space: nowrap; }
 .site-header .clock .avail { left: calc(var(--m) + 14 * (var(--col) + var(--gut))); }
@@ -188,9 +195,9 @@ html[data-theme='nuit'] .site-header .logo-ic { filter: invert(1); }
   .menu-open .site-header nav ul a { translate: 0 0; }
   .site-header nav ul a[aria-current='page'] { color: var(--mu); }
   .site-header nav ul a[aria-current='page']::before, .site-header nav ul a[aria-current='page']::after { content: none; }
-  .site-header .nn { display: inline; min-width: 22px; padding-top: 2.2vw; font: 12px/1 var(--mono); letter-spacing: 0; }
-  .site-header nav .count { padding-top: 2.2vw; font: 12px/1 var(--mono); letter-spacing: 0; }
-  .site-header .lang-m { display: flex; align-items: baseline; gap: 6px; font: 12px/1 var(--mono); }
+  .site-header .nn { display: inline; min-width: 22px; padding-top: 2.2vw; font: 12px/1 var(--sans); letter-spacing: var(--track); font-variant-numeric: tabular-nums; }
+  .site-header nav .count { padding-top: 2.2vw; font: 12px/1 var(--sans); letter-spacing: var(--track); font-variant-numeric: tabular-nums; }
+  .site-header .lang-m { display: flex; align-items: baseline; gap: 6px; font: 12px/1 var(--sans); letter-spacing: var(--track); }
   .site-header .lang-m a, .site-header .lang-m span { padding: 0; line-height: 1; }
   .site-header .lang-m a { color: var(--fg); }
 }
@@ -259,7 +266,7 @@ html.js.rv-pre [data-screens] > .scr:not([data-still]) { visibility: hidden; }
 
 /* emplacement d'image à venir */
 .ph { position: relative; background: #c9c9c9; }
-.ph > i { position: absolute; left: 12px; bottom: 10px; font: 11px/14px var(--mono); text-transform: lowercase; font-style: normal; color: #fff; }
+.ph > i { position: absolute; left: 12px; bottom: 10px; font: 12px/16px var(--sans); letter-spacing: var(--track); text-transform: lowercase; font-style: normal; color: #fff; }
 
 /* ---------- pied de page ---------- */
 .ft { padding-top: 24px; padding-bottom: 18px; background: var(--bg); font: 12px/16px var(--sans); letter-spacing: var(--track); align-items: baseline; }

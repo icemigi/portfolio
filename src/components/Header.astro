@@ -1,6 +1,7 @@
 ---
 // Barre fixe sur la grille de 24 colonnes : le cavalier (accueil) à gauche, le métier en gris (colonne 9), l'heure de Paris
-// (colonne 15), les quatre rubriques sur la marge droite (le Lab a rejoint les projets ; la rubrique ouverte : un point orange).
+// (colonne 15) — ces deux-là s'effacent dès qu'on quitte le haut de la page (html.away) : seuls le cavalier et les rubriques
+// restent au-dessus du contenu —, les quatre rubriques sur la marge droite (le Lab a rejoint les projets ; la rubrique ouverte : un point orange).
 // En bas de l'écran, fixes : la disponibilité (colonne 15), la langue et « clair / sombre » sur la marge droite — le pied de
 // page prend le relais quand il arrive (views/header.ts). Téléphone : « (menu) » ouvre un plein écran (rubriques en grand,
 // numérotées, langue en bas) ; Échap ou un lien le referme.
@@ -23,7 +24,7 @@ const role = t.phrase.split(' — ')[0].toLowerCase();
     <img class="logo-ic" src="/logo-icon-128.webp" srcset="/logo-icon-128.webp 1x, /logo-icon-256.webp 2x" alt="" width="28" height="28" draggable="false" />
   </a>
   <span class="role mu">{role}</span>
-  <span class="clock" data-clock-head aria-label={lang === 'fr' ? 'Heure de Paris' : 'Paris time'}><span class="mu">paris</span>&nbsp;<span class="hh">--</span><span class="cl">:</span><span class="mm">--</span><span class="avail">{t.availShort}</span></span>
+  <span class="clock" data-clock-head aria-label={lang === 'fr' ? 'Heure de Paris' : 'Paris time'}><span class="tm"><span class="mu">paris</span>&nbsp;<span class="hh">--</span><span class="cl">:</span><span class="mm">--</span></span><span class="avail">{t.availShort}</span></span>
   <nav id="site-nav" aria-label={lang === 'fr' ? 'Menu principal' : 'Main menu'} data-own-wheel data-own-touch>
     <ul>
       {items.map((i, k) => (

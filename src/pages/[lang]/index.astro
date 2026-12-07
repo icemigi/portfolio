@@ -59,12 +59,11 @@ for (const part of homeServices[lang].split(/(\{m:[^}]+\})/).filter(Boolean)) {
   .name > span { display: block; }
 
   /* Services (07/12) : section épinglée au milieu de la fenêtre le temps que ses mots passent du gris à l'encre (words.ts,
-     [data-pin] ; course proportionnelle au nombre de mots). Grille : un bloc symétrique (colonnes 4 à 21), lignes équilibrées,
-     calées à gauche sur la colonne 4 ; le lien aussi. */
+     [data-pin] ; course proportionnelle au nombre de mots). Sur l'axe du site (--axis), lignes équilibrées ; le lien aussi. */
   /* Projets : la ligne des objets et des orbes fixe elle-même sa hauteur (views/pline.ts) */
   .s3 { min-height: 0; }
-  .sv-t { grid-column: 4 / 22; text-wrap: balance; }   /* taille, graisse et couleur des mots : .t56 (global.css) */
-  .more { grid-column: 4 / 22; margin-top: 40px; }
+  .sv-t { grid-column: var(--axis) / var(--wide); text-wrap: balance; }   /* taille, graisse et couleur des mots : .t56 (global.css) */
+  .more { grid-column: var(--axis) / var(--wide); margin-top: 40px; }
 
 
   /* portrait : au centre de la grille, devant le nom (position et taille calculées par le script) */

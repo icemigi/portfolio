@@ -1,10 +1,11 @@
 ---
-// À propos : intro · services · stack (fanions) · parcours. Libellé en colonne 1, contenu à partir de la colonne 7.
+// À propos : intro · services · stack (fanions) · parcours · pied de page. Libellé en colonne 1, contenu à partir de la colonne 7.
 import Base from '../../layouts/Base.astro';
 import Affiche from '../../components/Affiche.astro';
 import { ui, languages, getLangFromParam } from '../../data/ui';
 import { aboutIntro, services, stack, stackBanners, path, pathVigs, aboutLabels } from '../../data/about';
 import Banners from '../../components/Banners.astro';
+import Footer from '../../components/Footer.astro';
 import { projects } from '../../data/projects';
 
 export function getStaticPaths() { return languages.map((lang) => ({ params: { lang } })); }
@@ -54,13 +55,17 @@ const P = (slug: string) => projects.find((x) => x.slug === slug);
       </div>
     </section>
 
+    <section class="scr" data-peek data-still aria-label={lang === 'fr' ? 'Pied de page' : 'Footer'}>
+      <Footer lang={lang} />
+    </section>
+
   </div>
 </Base>
 
 <style>
   /* libellé et texte partagent la même ligne de base : aucune marge posée à l'œil */
   .lab { grid-column: 1 / 7; align-self: first baseline; }
-  .bd { grid-column: 7 / 22; align-self: first baseline; }
+  .bd { grid-column: var(--axis) / var(--wide); align-self: first baseline; }
   /* services : un index — numéro, grand mot, ce qu'il contient, et les projets où le voir ; chaque élément tombe sur une colonne du site */
   .svc { display: grid; grid-template-columns: subgrid; row-gap: 22px; }
   .svc > li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; row-gap: 4px; align-items: baseline; }
@@ -77,7 +82,7 @@ const P = (slug: string) => projects.find((x) => x.slug === slug);
   /* stack (07/12) : section épinglée plein écran ; le texte en haut à gauche, un fanion à la fois en grand à droite, sa légende
      en bas à gauche (Banners solo) */
   .st .in { align-content: start; }
-  .st-t { grid-column: 7 / 15; }
+  .st-t { grid-column: var(--axis) / 15; }
   @media (max-width: 760px) { .st-t { grid-column: 1 / -1; } }
 
 

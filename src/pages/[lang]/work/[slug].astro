@@ -117,7 +117,7 @@ const workLd = {
   /* texte : au milieu de la grille (colonnes 4 à 9), ferré à gauche comme le reste du site ; libellé au-dessus, gros texte
      (première phrase) puis petit texte mono */
   .case .cen { align-content: center; padding-top: calc(var(--head) + 48px); padding-bottom: 96px; }
-  .case .pin { grid-column: 7 / 19; display: grid; justify-items: start; row-gap: 28px; }
+  .case .pin { grid-column: var(--axis) / var(--narrow); display: grid; justify-items: start; row-gap: 28px; }
   .case .pin .lab { position: static; margin: 0; }
   .case .pin .phr { font-family: var(--display); font-size: clamp(24px, 5.1dvh, 42px); }
   .case .pin .nts { margin-top: 24px; font-size: 12px; line-height: 1.55; text-transform: none; max-width: 52ch; }
