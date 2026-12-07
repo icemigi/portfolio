@@ -2,13 +2,12 @@
 // jamais défiler de lui-même, sauf sur demande (liens « Haut ↑ », ancres, section d'ouverture). Il suit :
 //  - la section courante (celle qui passe le milieu de la fenêtre ; tout en bas, la dernière) : classes .on / .before,
 //    html[data-screen], et l'événement screens:change { from, to } quand elle change ;
-//  - la parallaxe (ordinateur, hors études de cas et sections épinglées).
 // Une seule horloge (tick) et une seule mesure : les positions sont reprises à chaque recalcul de ScrollTrigger (refresh(),
 // smooth.ts), qui suit déjà la taille de la fenêtre, les polices, les images et les épinglages.
 // Les apparitions ne sont pas ici : chaque élément a son déclencheur ScrollTrigger (words.ts).
 // Monté à chaque arrivée sur une page (page.ts), démonté à son départ.
 import { reduced } from './motion';
-import { ScrollTrigger, lenis, phone, scrollToY, tick } from './smooth';
+import { ScrollTrigger, lenis, scrollToY, tick } from './smooth';
 import type { Ctx } from './page';
 
 export type Screens = {
@@ -76,17 +75,6 @@ export function initScreens(host: HTMLElement, ctx: Ctx): Screens {
     [cur - 1, cur + 1, cur + 2].forEach((i) => S[i]?.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((im) => { if (im.checkVisibility()) im.loading = 'eager'; }));
   };
 
-  // Parallaxe — règle du site : les objets bougent, les documents (texte, images d'étude, vignettes dans le texte) restent
-  // fixes. Seuls les éléments marqués data-par (le nom de l'accueil) sont décalés selon la distance de leur section au haut de
-  // la fenêtre ; ordinateur seulement, jamais dans une section épinglée (son contenu tient en place).
-  const noPar = reduced() || phone();
-  const PAR = '[data-par]';
-  const parEls = S.map((s) => (noPar || s.hasAttribute('data-pin') ? [] : [...s.querySelectorAll<HTMLElement>(PAR)].map((el) => ({ el, k: Number(el.dataset.par || 80) }))));
-  const parallax = (y: number) => S.forEach((_, i) => {
-    const d = T[i] - y, live = Math.abs(d) < H * 1.1 && Math.abs(d) > 0.5;
-    parEls[i].forEach(({ el, k }) => (el.style.translate = live ? `0 ${((d / H) * k).toFixed(2)}px` : ''));
-  });
-
   // suivi, sur l'horloge commune (même image que Lenis et ScrollTrigger)
   let lastY = NaN;
   const follow = (force = false) => {
@@ -95,7 +83,6 @@ export function initScreens(host: HTMLElement, ctx: Ctx): Screens {
     lastY = y;
     const n = nearest(y);
     if (n !== cur) { const from = cur; cur = n; place(); host.dispatchEvent(new CustomEvent('screens:change', { detail: { from, to: n } })); }
-    parallax(y);
   };
   ctx.cleanup(tick(() => follow()));
   // positions reprises après chaque recalcul (fenêtre, polices, images, épinglages)

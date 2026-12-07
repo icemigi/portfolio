@@ -73,7 +73,7 @@ const ANAT5 = ANAT_KEY.map((k) => ({ a: ANAT[k], k }));
     <p class="lab mono mu par">{fr ? "l'anatomie d'un carrousel" : 'anatomy of a carousel'}</p>
     {ANAT5.map(({ a, k }, j) => (
       <figure class="mi kp" style={`--s: ${Math.floor((2 - 1 + 3 * j) * 1.5 + .5) + 1} / ${Math.floor((5 - 1 + 3 * j) * 1.5 + .5) + 1}; --r: 1`}>
-        <span class="mf"><img src={av(`/work/kern-outdoor/anat/a${k + 1}.webp`)} width="720" height="960" alt={`kern.outdoor — ${fr ? 'prépare ton premier bivouac' : 'your first bivouac'}, ${k + 1}/${ANAT.length}`} loading="lazy" decoding="async" /></span>
+        <span class="mf" data-speed-in="0.06"><img src={av(`/work/kern-outdoor/anat/a${k + 1}.webp`)} width="720" height="960" alt={`kern.outdoor — ${fr ? 'prépare ton premier bivouac' : 'your first bivouac'}, ${k + 1}/${ANAT.length}`} loading="lazy" decoding="async" /></span>
         <figcaption class="mono mu"><b>{a.t}</b></figcaption>
       </figure>
     ))}

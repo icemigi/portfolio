@@ -16,7 +16,7 @@ const fmt = (c: number) => `${Math.round((1440 * c) / sum)} × 900`;
 {keep.length > 0 && <section class="scr bleed" data-media style={`--cols: ${keep.map(({ c }) => `${c}fr`).join(' ')}`}>
   {keep.map(({ p, c }) => p.slot
     ? <figure class="bl ph"><i>{p.slot}<br />{fmt(c)}</i></figure>
-    : <figure class:list={['bl', { whole: p.whole }]}>
+    : <figure class:list={['bl', { whole: p.whole }]} data-speed-in={p.whole ? undefined : '0.06'}>
         <img src={p.src} srcset={p.srcset} sizes={`${Math.round((100 * c) / sum)}vw`} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" style={p.pos ? `object-position: ${p.pos}` : undefined} />
       </figure>)}
   <p class="bl-lab mono par">{label}</p>

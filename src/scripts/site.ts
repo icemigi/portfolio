@@ -12,6 +12,7 @@ import { onPage, start } from './page';
 import { initScreens } from './screens';
 import { reduced, resetMotion } from './motion';
 import { initWords } from './words';
+import { initSpeed } from './speed';
 import { initTie } from './tie';
 import { navigate } from 'astro:transitions/client';
 import { PHONE } from './smooth';
@@ -103,6 +104,8 @@ onPage(null, (ctx) => {
   });
   // Grands textes (.t56) : découpés en mots, qui passent du gris à l'encre au défilement (comme les services de l'accueil).
   initWords(ctx);
+  // Profondeur au défilement (data-speed, data-speed-in) : un seul système pour tout le site
+  initSpeed(ctx);
 
   // Pages en écrans : écran d'ouverture choisi et préparé au montage (avant le premier affichage), puis son apparition —
   // après le chargement d'entrée au premier affichage du document ; aussitôt en navigation. Arrivée par « Projet suivant » :

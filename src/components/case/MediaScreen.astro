@@ -13,6 +13,6 @@ const vars = [...a.map((x, k) => `--a${k}:${x.toFixed(4)}`), `--as:${Math.max(a[
 <section class="scr mds" data-media>
   <div class:list={['in g med fit', layout ?? `c${items.length}`]} style={vars}>
     <p class="lab mono mu par">{label}</p>
-    {items.map((p, k) => <figure class:list={['mi', `m${k}`]}><span class="mf"><img class="md" src={p.src} srcset={p.srcset} sizes={p.sizes} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" /></span></figure>)}
+    {items.map((p, k) => <figure class:list={['mi', `m${k}`]}><span class="mf" data-speed-in="0.06"><img class="md" src={p.src} srcset={p.srcset} sizes={p.sizes} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" /></span></figure>)}
   </div>
 </section>

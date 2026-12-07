@@ -45,7 +45,7 @@ for (let i = 0; i < Math.max(proj.length, labObjs.length); i++) { if (proj[i]) a
     <H class="pl-lab" id={id}><span class="mu">{fr ? 'projets' : 'work'}</span> {pad(all.length)}</H>
     <ol class="pl-row" data-pl-row>
       {all.map((e, i) => (
-        <li class="pl-it obj"><a href={e.href}>
+        <li class="pl-it obj" data-speed={i % 2 ? '-0.05' : undefined}><a href={e.href}>
           <span class="pl-v" data-bob={i} style={`--sq:${e.sq.toFixed(4)}`}>
             {e.kind ? <ObjectShape kind={e.kind} /> : <img class="shape" src={e.src} width={e.w} height={e.h} alt="" loading="lazy" decoding="async" draggable="false" />}
           </span>

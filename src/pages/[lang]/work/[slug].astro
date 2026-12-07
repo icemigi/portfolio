@@ -60,8 +60,8 @@ const workLd = {
     <section class="scr s1" aria-labelledby="case-title">
       <div class="head g">
         <p class="lab mono mu par s1-late" data-cl><a class="cr" href={`/${lang}/work/${prev.slug}/`} data-prev aria-label={`${fr ? 'Projet précédent' : 'Previous project'} : ${prev[lang].title}`}>← <span class="vl">{fr ? 'projet' : 'project'} {pad(index + 1)}/{N}</span></a></p>
-        <h1 class="case-h1" id="case-title"><span class="vt">{c.title}</span></h1>
-        <div class="cobj" data-cobj data-slug={project.slug} aria-hidden="true" style={`--a:${Math.sqrt(aspect(project.object)).toFixed(3)}`}><span class="cfl"><ObjectShape kind={project.object} /></span></div>
+        <h1 class="case-h1" id="case-title" data-speed="0.08"><span class="vt">{c.title}</span></h1>
+        <div class="cobj" data-speed="-0.06" data-cobj data-slug={project.slug} aria-hidden="true" style={`--a:${Math.sqrt(aspect(project.object)).toFixed(3)}`}><span class="cfl"><ObjectShape kind={project.object} /></span></div>
         <dl class="fiche mono s1-late">
           <div><dt class="mu">{t.meta.year}</dt><dd>{c.meta.year}</dd></div>
           <div><dt class="mu">{t.meta.context}</dt><dd>{c.meta.context}</dd></div>
