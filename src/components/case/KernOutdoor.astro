@@ -44,7 +44,7 @@ const ANAT5 = ANAT_KEY.map((k) => ({ a: ANAT[k], k }));
   <div class="in g med sqg">
     <p class="lab mono mu par">{fr ? 'les cinq formats — à valider' : 'the five formats — draft'}</p>
     {FMT.map((f, k) => (
-      <figure class="mi kp car" data-car style={`--s: ${2 + 3 * k} / ${5 + 3 * k}; --r: 1`}>
+      <figure class="mi kp car" data-car style={`--s: ${Math.floor((2 - 1 + 3 * k) * 1.5 + .5) + 1} / ${Math.floor((5 - 1 + 3 * k) * 1.5 + .5) + 1}; --r: 1`}>
         <button type="button" class="vp mf" data-card aria-label={fr ? `Format ${k + 1}, ${f.t} : slide suivante` : `Format ${k + 1}, ${f.t}: next slide`}>
           <span class="track">{[1, 2, 3].map((j) => <img src={av(`/work/kern-outdoor/fmt/f${k + 1}-${j}.webp`)} width="720" height="960" alt={`kern.outdoor — ${f.t}, ${j}/3`} loading="lazy" decoding="async" />)}</span>
         </button>
@@ -72,7 +72,7 @@ const ANAT5 = ANAT_KEY.map((k) => ({ a: ANAT[k], k }));
   <div class="in g med sqg">
     <p class="lab mono mu par">{fr ? "l'anatomie d'un carrousel" : 'anatomy of a carousel'}</p>
     {ANAT5.map(({ a, k }, j) => (
-      <figure class="mi kp" style={`--s: ${2 + 3 * j} / ${5 + 3 * j}; --r: 1`}>
+      <figure class="mi kp" style={`--s: ${Math.floor((2 - 1 + 3 * j) * 1.5 + .5) + 1} / ${Math.floor((5 - 1 + 3 * j) * 1.5 + .5) + 1}; --r: 1`}>
         <span class="mf"><img src={av(`/work/kern-outdoor/anat/a${k + 1}.webp`)} width="720" height="960" alt={`kern.outdoor — ${fr ? 'prépare ton premier bivouac' : 'your first bivouac'}, ${k + 1}/${ANAT.length}`} loading="lazy" decoding="async" /></span>
         <figcaption class="mono mu"><b>{a.t}</b></figcaption>
       </figure>

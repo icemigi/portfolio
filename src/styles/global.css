@@ -29,20 +29,23 @@
   --track: -0.02em;                                                     /* interlettrage resserré du texte */
   --mono: 'Geist Mono', ui-monospace, Menlo, monospace;
   --m: 20px;
-  --gut: 20px;
-  --cols: 16;
-  /* corps de texte : petit et régulier, il suit la largeur d'écran (moins de 1100 px : 12 ; jusqu'à 1799 : 13 ; au-delà : 15) */
-  --fs: 13px; --lh: 18px;
+  --gut: 16px;
+  --cols: 24;                     /* grille de 24 colonnes, gouttières 16 (06/12, reprise de la nouvelle maquette) */
+  /* RÈGLE TYPO (07/12, d'après l'archive ; toutes les pages sauf les études de cas) : trois tailles seulement —
+     libellés, menus, légendes, boutons : 12 px (--fs) · texte courant : .t28 · grand texte : .t56 (mots gris → encre) */
+  --fs: 12px; --lh: 16px;
   --col: calc((100vw - 2 * var(--m) - (var(--cols) - 1) * var(--gut)) / var(--cols)); /* largeur exacte d'une colonne */
   --head: 76px;
   --slide: cubic-bezier(.7, 0, .2, 1);
   --out: cubic-bezier(.2, .7, .2, 1);
   color-scheme: light;
 }
-@media (max-width: 1099px) { :root { --fs: 12px; --lh: 17px; } }
-@media (min-width: 1800px) { :root { --fs: 15px; --lh: 21px; } }
+/* défilement lissé (Lenis, scripts/smooth.ts) */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
 @media (max-width: 760px) {
-  :root { --m: 16px; --gut: 12px; --cols: 4; --head: 68px; --fs: 13px; --lh: 19px; }
+  :root { --m: 16px; --gut: 12px; --cols: 4; --head: 68px; }
 }
 /* Mode nuit (« veillée », essai) : encre claire sur fond de nuit chaude ; l'orange reste l'accent. Réglé par le bouton lune du menu,
    sinon par le réglage du système. Le portrait n'est plus éclairé que par une bougie qui suit la souris (voir Portrait3D). */
@@ -51,20 +54,15 @@ html[data-theme='nuit'] {
   color-scheme: dark;
 }
 html.theme-fade, html.theme-fade body, html.theme-fade .scr, html.theme-fade .site-header { transition: background-color .5s var(--out), color .5s var(--out); }
-.thm { font: inherit; color: var(--mu); display: inline-flex; align-items: center; justify-content: center; }
-.thm svg { display: block; }
 /* le logo (cavalier noir) passe en encre claire la nuit */
 html[data-theme='nuit'] .logo-ic, html[data-theme='nuit'] .ld-fill { filter: invert(.92) sepia(.15); }
 /* le sceau de cire, la nuit : pris dans la pénombre (plus sombre, moins saturé, ombre plus profonde) */
 html[data-theme='nuit'] .seal { filter: brightness(.62) saturate(.82) sepia(.1) drop-shadow(0 8px 16px rgba(0, 0, 0, .55)); }
-/* le jour et la nuit, dans le style de la trompette du son (formes simples en aplat, traits à bouts ronds de même épaisseur) :
-   le jour, un soleil (disque et huit rayons) ; la nuit, un croissant. Au passage, l'astre du jour tourne en se couchant (il
-   rapetisse) pendant que l'autre se lève en pivotant */
-.thm .sun, .thm .mn { transform-box: fill-box; transform-origin: 50% 50%; transition: rotate .6s var(--out), scale .6s var(--out); }
-.thm .mn { fill: currentColor; }
-.thm .mn { rotate: -90deg; scale: 0; }
-html[data-theme='nuit'] .thm .sun { rotate: 90deg; scale: 0; }
-html[data-theme='nuit'] .thm .mn { rotate: 0deg; scale: 1; }
+/* « son » et « clair / sombre » (06/12) : des mots, comme les rubriques. Son : barré quand il est coupé. Affichage : un seul
+   mot, celui en cours (« clair » ou « sombre ») ; un clic passe à l'autre */
+.thm, .site-header .r .lang a { font: 12px/16px var(--sans); letter-spacing: var(--track); text-transform: lowercase; color: var(--fg); transition: color .2s; }
+.thm .th-d, html[data-theme='nuit'] .thm .th-l { display: none; }
+html[data-theme='nuit'] .thm .th-d { display: inline; }
 /* mode nuit (souris) : le bout du doigt du gantelet s'enflamme ; le curseur système passe devant, la flamme monte au-dessus du doigt */
 .fire { position: fixed; inset: 0; z-index: 9999; pointer-events: none; }
 .torch-glow { position: fixed; inset: 0; z-index: 9998; pointer-events: none; transition: opacity .3s; --k: 1;
@@ -72,7 +70,6 @@ html[data-theme='nuit'] .thm .mn { rotate: 0deg; scale: 1; }
   background: radial-gradient(circle 110px at var(--tx, -999px) var(--ty, -999px),
     rgba(255, 170, 90, calc(.16 * var(--k))) 0%, rgba(255, 140, 60, calc(.05 * var(--k))) 30%, transparent 100%);
   mix-blend-mode: screen; }
-html[data-theme='nuit'] .thm { color: var(--fg); }
 
 /* aparté {m:…} : une glose en exposant, accrochée au mot qu'elle commente (Affiche.astro et rich() de text.ts écrivent
    le même balisage). Règles :
@@ -116,13 +113,21 @@ ul, ol { list-style: none; }
 /* les deux tailles suivent aussi la hauteur visible : un écran court ne fait jamais défiler son texte */
 .t28, .t56 { font-family: var(--display); }
 .t28 { font-size: clamp(15px, 2.4dvh, 20px); line-height: 1.3; letter-spacing: -0.01em; }
-.t56 { font-weight: 500; font-size: clamp(24px, 5.1dvh, 42px); line-height: 1.1; letter-spacing: -0.03em; }
+/* grand texte (06/12) : le même que la phrase des services de l'accueil — Instrument Sans 500, interlettrage −4,5 %, corps
+   proportionnel à la largeur ; ses mots passent du gris à l'encre au défilement (words.ts) */
+.t56 { font-weight: 500; font-size: clamp(30px, 4.6vw, 96px); line-height: 1.04; letter-spacing: -0.045em; }
+.t56 .wd, .lni .wd { --k: 1; }
+/* titre révélé par ligne (words.ts) : chaque ligne dans son masque */
+.lnm { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.lni { display: inline-block; }
+.t56 .wd { --k: 1; color: color-mix(in srgb, var(--fg) calc(var(--k) * 100%), #c4c4c0); }
+html[data-theme='nuit'] .t56 .wd { color: color-mix(in srgb, var(--fg) calc(var(--k) * 100%), #3a3732); }
 @media (max-width: 760px) {
   /* téléphone : échelle d'affiche, limitée par la largeur comme par la hauteur */
   .t28, .t56 { font-family: var(--display); }
 .t28 { font-size: min(4.6vw, 2.6dvh); line-height: 1.25; }
   /* 6,2vw : le plus long bout insécable (« des choses [porte] que j'aime », 11,2 em) tient largement sur tout téléphone */
-  .t56 { font-size: min(6.8vw, 3.9dvh); line-height: 1.08; letter-spacing: -0.03em; }
+  .t56 { font-size: min(6.8vw, 3.9dvh); line-height: 1.06; letter-spacing: -0.04em; }
 }
 .sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; user-select: none; }
 
@@ -144,63 +149,37 @@ input, textarea, [contenteditable] { cursor: text; }
 
 /* ---------- menu ---------- */
 .site-header { position: fixed; top: 0; left: 0; right: 0; z-index: 50; height: var(--head); align-items: center; transition: background-color .2s; }
-.site-header.solid { background: var(--bg); }
-/* sur un écran de visuels plein cadre (Bleed.astro, écran courant .on) : la barre prend son fond, lisible sur toute image */
-html:has(.scr.bleed.on) .site-header { background: var(--bg); }
+/* la barre reste transparente partout (06/12) : aucune démarcation, ce qui défile passe dessous sans être coupé */
 /* le cavalier seul : c'est la signature */
-.site-header .home { grid-column: 1 / 5; justify-self: start; display: inline-flex; align-items: center; height: 44px; }
-/* Le cavalier, pièce en 3D (essai huyml, scripts/coin.ts) : la molette (ou le doigt) la fait tourner sur son axe vertical,
-   elle se cale ensuite sur face (encre) ou pile (argent). Deux disques de --d et une tranche d'épaisseur --t en --n segments
-   (Header.astro), tous en vraie 3D : la perspective est posée sur le lien. Au survol, elle penche un peu, comme avant. */
-.site-header .home { perspective: 260px; }
-.coin { --d: 34px; --t: 3px; position: relative; display: block; width: var(--d); height: var(--d); flex: none;
-  transform-style: preserve-3d; transition: rotate .5s var(--out); }
-@media (hover: hover) { .site-header .home:hover .coin { rotate: -10deg; } }
-.site-header .home:focus-visible .coin { rotate: -10deg; }
-.coin-f, .coin-b { position: absolute; inset: 0; border-radius: 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.coin-f { transform: translateZ(calc(var(--t) / 2)); background: var(--bg); }        /* le fond du disque bouche les blancs du dessin */
-.coin-b { transform: rotateY(180deg) translateZ(calc(var(--t) / 2)); }
-.coin-f img, .coin-b img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.coin-e { position: absolute; left: 50%; top: 50%; width: calc(var(--d) * 3.1416 / var(--n) + .6px); height: var(--t);
-  margin: calc(var(--t) / -2) 0 0 calc((var(--d) * 3.1416 / var(--n) + .6px) / -2);
-  background: hsl(0 0% var(--l)); transform: rotateZ(var(--a)) translateY(calc(var(--d) / -2 + .3px)) rotateX(90deg); }
-/* ESSAI : trois variantes de logo (?logo=a|b|c, voir scripts/coin.ts) ; a par défaut
-   a : pile « kern » en Geist sur disque d'encre ; b : le nom qui bascule, « kerning » / « kastle » ; c : pile « k » en Farquaad */
-@font-face { font-family: Farquaad; src: url('/fonts/farquaad/Farquaad-Regular.woff2') format('woff2'); font-display: block; }
-.logo3d { display: none; }
-html:not([data-logo]) .logo3d[data-v='a'], html[data-logo='a'] .logo3d[data-v='a'], html[data-logo='b'] .logo3d[data-v='b'], html[data-logo='c'] .logo3d[data-v='c'] { display: block; }
-.logo3d { flex: none; }
-.coin-ink { background: var(--fg); color: var(--bg); display: grid; place-items: center; }
-.coin-word { font-family: var(--sans); text-transform: none; font-weight: 500; font-size: calc(var(--d) * .36); letter-spacing: -0.04em; line-height: 1; margin-top: -.08em; }
-.coin-k { font-family: Farquaad, var(--sans); font-size: calc(var(--d) * .95); line-height: 1; margin-top: -.12em; }
-.plate { position: relative; transform-style: preserve-3d; font-family: var(--sans); text-transform: none; font-weight: 500; font-size: 20px; line-height: 1; letter-spacing: -0.04em; }
-.plate-f, .plate-b { display: block; white-space: nowrap; backface-visibility: hidden; -webkit-backface-visibility: hidden; padding: 4px 0; }
-.plate-b { position: absolute; left: 0; top: 0; transform: rotateX(180deg); }
+.site-header .home { grid-column: 1 / 7; justify-self: start; display: inline-flex; align-items: center; height: 44px; }
 .site-header .nn, .site-header .lang-m, .site-header .burger { display: none; }
-.site-header nav { grid-column: 9 / 13; }
+.site-header .logo-ic { display: block; width: 28px; height: 28px; }
+html[data-theme='nuit'] .site-header .logo-ic { filter: invert(1); }
+.site-header .role, .site-header .clock { font: 12px/16px var(--sans); letter-spacing: var(--track); text-transform: lowercase; white-space: nowrap; }
+.site-header .role { grid-column: 9 / 15; }
+.site-header .clock { grid-column: 15 / 17; font-variant-numeric: tabular-nums; }
+.site-header .clock .cl { transition: opacity .3s; }
+/* bas de l'écran, fixe, en miroir de la barre : l'humeur sous le métier (colonne 9), la disponibilité sous l'heure (colonne 15) */
+.site-header .clock .avail { position: fixed; bottom: 18px; white-space: nowrap; }
+.site-header .clock .avail { left: calc(var(--m) + 14 * (var(--col) + var(--gut))); }
 .site-header nav ul { display: flex; gap: 24px; white-space: nowrap; }
-.site-header .r { grid-column: 13 / 17; justify-self: end; display: flex; align-items: center; white-space: nowrap; }
-.site-header .r { gap: 24px; }
-/* ordinateur (essai huyml, 04/12, épuré) : le cavalier à gauche ; à droite, les cinq rubriques puis le son et le mode nuit
-   (la langue : pied de page) ; noms en Geist, minuscules */
+.site-header .r { display: flex; align-items: center; white-space: nowrap; gap: 16px; }
+/* ordinateur (06/12, maquette) : barre posée sur la grille de 24 colonnes. On cale les blocs, pas les mots : le cavalier sur
+   la marge gauche, le groupe des rubriques (espacement naturel, 24 px) sur la marge droite ; en bas de l'écran, fixe, le
+   groupe « son · clair / sombre » sur la même marge droite (il finit sous « contact ») ; la rubrique ouverte : un point
+   orange devant son nom */
 @media (min-width: 761px) {
-  .site-header { display: flex; justify-content: space-between; align-items: center; }
-  .site-header nav { margin-left: auto; }
-  .site-header .r { margin-left: 32px; }
-  .site-header nav a { font-family: var(--sans); font-size: 12px; letter-spacing: var(--track); text-transform: lowercase; }
-  .site-header nav a[aria-current='page']::before, .site-header nav a[aria-current='page']::after { top: 13px; }
+  .site-header .home { grid-column: 1 / 3; }
+  .site-header nav { grid-column: 17 / 25; grid-row: 1; justify-self: end; }
+  .site-header .r { position: fixed; bottom: 18px; height: 16px; right: var(--m); gap: 24px; }
+  .site-header nav a { font-family: var(--sans); font-size: 12px; letter-spacing: var(--track); text-transform: lowercase; position: relative; }
+  .site-header nav a[aria-current='page']::before, .site-header nav a[aria-current='page']::after { content: none; }
+  .site-header nav a[aria-current='page'] { box-shadow: none; }
+  .site-header nav a[aria-current='page'] > .dot { position: absolute; left: -10px; top: 50%; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%; background: var(--ac); }
 }
-.snd { font: inherit; text-transform: inherit; color: var(--mu); display: inline-flex; align-items: center; justify-content: center; }
-.snd svg { display: block; overflow: visible; }
-.snd[aria-pressed='true'] { color: var(--fg); }
-/* trompette héraldique (Header.astro, sound.ts), en aplat, toujours à sa place (rien ne bascule dans le menu) : coupée, grise et
-   muette ; active, trois traits de son sortent du pavillon l'un après l'autre ; à l'allumage (clic), le fanion claque deux fois */
-.snd .bn { transform-box: fill-box; transform-origin: 50% 0; }
-.snd.blow .bn { animation: kk-flag .9s var(--out); }
-@keyframes kk-flag { 0% { transform: skewX(0); } 20% { transform: skewX(-16deg) scaleY(.92); } 45% { transform: skewX(11deg); } 70% { transform: skewX(-5deg); } 100% { transform: skewX(0); } }
-.snd .wv { stroke-dasharray: 4; stroke-dashoffset: 4; opacity: 0; transition: stroke-dashoffset .25s var(--out), opacity .2s; }
-.snd[aria-pressed='true'] .wv { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset .35s var(--out) .05s, opacity .1s .05s; }
-@media (prefers-reduced-motion: reduce) { .snd .wv { transition: none; } .snd.blow .bn { animation: none; } }
+.site-header .dot { display: none; }
+@media (min-width: 761px) { .site-header nav a[aria-current='page'] > .dot { display: block; } }
+@media (max-width: 760px) { .site-header .role, .site-header .clock { display: none; } }
 .lang { display: flex; gap: 4px; }
 .lang a { color: var(--fg); transition: color .2s; } .lang a:hover { color: var(--ac); } /* un seul bouton : l'autre langue */
 /* cibles de 44 px autour des libellés de 12 px */
@@ -209,7 +188,7 @@ html:not([data-logo]) .logo3d[data-v='a'], html[data-logo='a'] .logo3d[data-v='a
 @media (max-width: 760px) {
   /* une seule ligne : cavalier à gauche, son et « (menu) » à droite */
   .site-header .home { grid-column: 1 / 3; }
-  .coin { --d: 42px; --t: 3.5px; margin-block: -2px; }
+  .site-header .logo-ic { width: 32px; height: 32px; }
   .site-header .r { grid-column: 3 / 5; justify-content: flex-end; gap: 20px; }
   .site-header .r .lang { display: none; }
   /* « (menu) + » au centre de la barre du haut (en bas, il passait sur les textes) ; il devient « (fermer) × » au même endroit */
@@ -230,7 +209,6 @@ html:not([data-logo]) .logo3d[data-v='a'], html[data-logo='a'] .logo3d[data-v='a
   .site-header .lang-m { display: flex; align-items: baseline; gap: 6px; font: 12px/1 var(--mono); }
   .site-header .lang-m a, .site-header .lang-m span { padding: 0; line-height: 1; }
   .site-header .lang-m a { color: var(--fg); }
-  .menu-open .more-arrow { opacity: 0; pointer-events: none; }
 }
 
 
@@ -251,8 +229,6 @@ html:not([data-logo]) .logo3d[data-v='a'], html[data-logo='a'] .logo3d[data-v='a
 .row .t { transition: transform .35s var(--out); }
 .row .y { text-align: right; }
 /* en travaux (projets, pièces du Lab) : un aplat rayé orange et jaune (bandes de chantier), puis la mention en mono */
-.wip { display: inline-flex; align-items: center; gap: 10px; font-family: var(--sans); font-size: 11px; line-height: 1; letter-spacing: 0; text-transform: lowercase; white-space: nowrap; color: var(--mu); vertical-align: middle; }
-.wip::before { content: ''; width: 28px; height: 10px; background: repeating-linear-gradient(-45deg, var(--ac) 0 4px, #ffd23f 4px 8px); }
 @media (hover: hover) {
   .row:hover .n { color: transparent; }
   .row:hover .n::after { opacity: 1; transform: none; }
@@ -264,19 +240,24 @@ html:not([data-logo]) .logo3d[data-v='a'], html[data-logo='a'] .logo3d[data-v='a
   .row .d { display: none; }
 }
 
-/* ---------- sections : défilement libre du document (rework, 06/12 : plus de défilement forcé) ----------
-   chaque section fait au moins la hauteur de la fenêtre (100svh : stable quand la barre d'adresse du téléphone bouge) et
-   s'allonge avec son contenu ; c'est le document qui défile, jamais une section */
+/* ---------- sections : défilement continu du document (07/12 : Lenis + GSAP ScrollTrigger, plus de scroll-snap) ----------
+   une section prend la hauteur de son contenu, avec une seule échelle d'espacement (--sec) ; seules les scènes qui le
+   justifient gardent l'écran plein : le héros de l'accueil, la scène des projets, la page de garde et les visuels des études */
+:root { --sec: clamp(96px, 15svh, 200px); }
 .screens-host { position: relative; }
-.scr { position: relative; min-height: 100svh; background: var(--bg); overflow-x: clip; }
-.scr[data-peek] { min-height: 0; }
-.scr .in { min-height: 100svh; display: grid; align-content: center; padding-top: calc(var(--head) + 24px); padding-bottom: 64px; }
+.scr { position: relative; background: var(--bg); overflow-x: clip; }
+.scr .in { display: grid; align-content: center; padding-top: var(--sec); padding-bottom: var(--sec); }
+.screens-host > .scr:first-child .in { padding-top: calc(var(--head) + var(--sec) * .6); }
+.scr[data-peek] .in { padding: 0; }
+/* plein écran : héros (.s1), sections [data-full] (stack de l'À propos), visuels des études (.mds) ; la grille des projets
+   prend la hauteur de son contenu */
+.scr.s1, .scr[data-full], .screens-host.case .scr.mds { height: 100svh; }
+.scr.s1 .in, .scr[data-full] .in, .screens-host.case .scr.mds .in { min-height: 100%; }
 @media (max-width: 760px) {
-  /* affiche : le texte se pose en bas de la section, l'étiquette (services, projets…) reste en haut sous le menu */
-  .scr .in { align-content: end; padding-top: calc(var(--head) + min(56px, 7dvh)); padding-bottom: min(72px, 9dvh); }
-  .scr .in .lab { position: absolute; top: calc(var(--head) + 20px); left: var(--m); margin: 0; }
+  /* téléphone : même logique, espacement resserré ; les scènes pleines gardent leur hauteur */
+  :root { --sec: 72px; }
+  .scr .in { align-content: start; }
 }
-
 /* premier écran d'une page : masqué jusqu'au lancement de son apparition (site.ts retire rv-pre) — aucun clignotement */
 html.js.rv-pre [data-screens] > .scr:not([data-still]) { visibility: hidden; }
 
@@ -298,26 +279,27 @@ html.js.rv-pre [data-screens] > .scr:not([data-still]) { visibility: hidden; }
 .ph > i { position: absolute; left: 12px; bottom: 10px; font: 11px/14px var(--mono); text-transform: lowercase; font-style: normal; color: #fff; }
 
 /* ---------- pied de page ---------- */
-.ft { padding-top: 24px; padding-bottom: 40px; row-gap: 32px; background: var(--bg); }
-/* quatre blocs de quatre colonnes ; la ligne du bas sur les mêmes départs (essai huyml, 04/12) */
-.ft .a { grid-column: 1 / 5; } .ft .b { grid-column: 5 / 9; } .ft .h { grid-column: 9 / 13; }
-.ft .top { grid-column: 13 / 17; grid-row: 1; justify-self: end; align-self: start; }
-.ft .cp { grid-column: 1 / 5; } .ft .lg { grid-column: 5 / 9; justify-self: start; } .ft .lang { grid-column: 13 / 17; justify-self: end; }
-.ft .cp, .ft .lg, .ft .lang { grid-row: 2; align-self: end; margin: 0; }
-.ft p + p, .ft p + a, .ft a + a { margin-top: 4px; }
-.ft .b a { display: table; text-transform: lowercase; } /* liens en minuscules, comme le menu */
-.ft .av { text-transform: lowercase; } /* disponibilité : même écriture que sous l'adresse de l'écran Contact */
+.ft { padding-top: 24px; padding-bottom: 18px; background: var(--bg); font: 12px/16px var(--sans); letter-spacing: var(--track); align-items: baseline; }
+.ft p { margin: 0; white-space: nowrap; }
+.ft .em { grid-column: 1 / 9; justify-self: start; }
+.ft .so { grid-column: 9 / 15; } .ft .lg { grid-column: 15 / 19; }
+.ft .rt { grid-column: 19 / 25; justify-self: end; display: flex; gap: 24px; }
+.ft .so .lk:hover, .ft .lg .lk:hover, .ft .em:hover { color: var(--ac); }
+/* quand le pied de page est à l'écran, la ligne fixe du bas s'efface : il prend le relais (views/header.ts) */
+.site-header .clock .avail, .site-header .r { transition: opacity .3s; }
+html.ft-on .site-header .clock .avail { opacity: 0; }
+/* études de cas : le bas de l'écran porte leur propre registre (rubriques, fiche) — la disponibilité s'efface (07/12) */
+html:has(.screens-host.case) .site-header .clock .avail { display: none; }
+@media (min-width: 761px) { html.ft-on .site-header .r { opacity: 0; pointer-events: none; } }
+/* téléphone : une ligne par élément, à gauche */
 @media (max-width: 760px) {
-  .ft > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
-  .ft .b { grid-column: 1 / 3 !important; } .ft .h { grid-column: 3 / 5 !important; }
-  .ft .cp { grid-column: 1 / 3 !important; } .ft .lg { grid-column: 3 / 5 !important; }
-  .ft .lang { grid-column: 1 / 2 !important; justify-self: start; } .ft .top { grid-column: 4 / 5 !important; align-self: end; }
+  .ft { row-gap: 8px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .ft > * { grid-column: 1 / -1 !important; justify-self: start !important; }
 }
-/* téléphone court : le pied de page se resserre et laisse tomber l'heure (décor) */
-@media (max-width: 760px) and (max-height: 700px) {
-  .ft { row-gap: 12px; padding-top: 8px; padding-bottom: 12px; }
-  .ft .h { display: none; }
-}
+
+/* archive en WebGL (views/archive-gl.ts) : la toile, posée sur toute la fenêtre, sous la barre, cachée quand une pièce est ouverte */
+.arc-gl { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+html.lb-on .arc-gl { visibility: hidden; }
 
 /* ---------- réduire les animations ---------- */
 @media (prefers-reduced-motion: reduce) {
@@ -332,17 +314,14 @@ html.js.rv-pre [data-screens] > .scr:not([data-still]) { visibility: hidden; }
 .par:not(button):not(.pt-l)::before, .par:not(button):not(.pt-l)::after { content: none; }
 .lab.par, .ttl.par, .lab4.par, .k.par { color: var(--mu); }
 .par::after { content: ')'; }
-/* menu : la page en cours entre parenthèses, sans animation */
+/* menu : liens ; la page en cours est marquée d’un point orange (règles de la barre, plus haut) */
 .site-header nav a { position: relative; display: inline-block; padding: 14px 0; white-space: nowrap; }
 .site-header nav li { flex-shrink: 0; }
-.site-header nav a[aria-current='page']::before, .site-header nav a[aria-current='page']::after { color: var(--ac); }
-.site-header nav a[aria-current='page']::before { content: '('; position: absolute; left: -.62em; top: 14px; }
-.site-header nav a[aria-current='page']::after { content: ')'; position: absolute; right: -.62em; top: 14px; }
 @media (hover: hover) { .site-header nav a.lk:hover { transform: none; } }
 .plus { display: inline-block; }
 .ac { color: var(--ac); }
 /* boutons : un mot entre parenthèses, en Geist noir (les libellés, eux, restent en Geist Mono gris) */
-.bp { display: inline-block; font-family: var(--sans) !important; font-weight: 500; font-size: 15px; line-height: 1.2; letter-spacing: -0.01em; color: var(--fg) !important; text-transform: none; white-space: nowrap; background: none; }
+.bp { display: inline-block; font-family: var(--sans) !important; font-weight: 400; font-size: 12px; line-height: 16px; letter-spacing: var(--track); color: var(--fg) !important; text-transform: none; white-space: nowrap; background: none; }
 .bp::before, .hit.bp::before { content: '('; position: static; height: auto; transform: none; }
 /* le « + » signe ce qui se clique (les libellés, eux, n'en ont pas) ; « fermer » prend le × (le + tourné) */
 .bp::after { content: ')\00a0+'; } .bp.bx::after { content: ')\00a0×'; }
@@ -360,7 +339,7 @@ html.js.rv-pre [data-screens] > .scr:not([data-still]) { visibility: hidden; }
 }
 
 /* le texte se sélectionne (citer une phrase, copier un nom de projet) ; seuls les éléments qu'on manipule ne se sélectionnent pas */
-a, button, [role='button'], .bp, .site-header, nav, img, svg, canvas, video, iframe, .door, .vi, .ring, .p3d, .seal-w, .more-arrow { -webkit-user-select: none; user-select: none; }
+a, button, [role='button'], .bp, .site-header, nav, img, svg, canvas, video, iframe, .door, .vi, .ring, .p3d, .seal-w { -webkit-user-select: none; user-select: none; }
 a[href^='mailto:'], input, textarea, [contenteditable] { -webkit-user-select: text; user-select: text; }
 .hc { position: relative; }
 
@@ -394,19 +373,13 @@ a[href^='mailto:'], input, textarea, [contenteditable] { -webkit-user-select: te
   text-transform: lowercase; will-change: opacity, clip-path; }
 ::view-transition-old(page-cover) { animation: none; opacity: 0; }
 ::view-transition-group(page-cover), ::view-transition-new(page-cover) { animation: none; }
-/* ---------- indication de défilement ---------- */
-.more-arrow { position: fixed; right: var(--m); bottom: 26px; z-index: 40; width: 44px; height: 44px; display: grid; place-items: center end; color: var(--fg); transition: opacity .3s; }
 /* adresse e-mail copiée au clic (site.ts) : « (copié) » s'affiche une seconde et demie à côté */
 a[data-copied] { position: relative; }
-a[data-copied]::after { content: attr(data-copied); position: absolute; left: 100%; top: 0; margin-left: .5em; font: 11px/1 var(--mono); color: var(--ac); white-space: nowrap; pointer-events: none; }
-.more-arrow[hidden] { display: grid; opacity: 0; pointer-events: none; }
-.more-arrow span { display: block; font-size: 16px; animation: kk-bob 1.6s ease-in-out infinite; }
-@keyframes kk-bob { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(5px); } }
-@media (prefers-reduced-motion: reduce) { .more-arrow span { animation: none; } }
+a[data-copied]::after { content: attr(data-copied); position: absolute; left: 100%; top: 0; margin-left: .5em; font: 12px/16px var(--sans); color: var(--ac); white-space: nowrap; pointer-events: none; }
 
 
 /* ---------- pièce du Lab ouverte dans une fenêtre du bureau (?embed) ---------- */
-.embed .site-header, .embed .skip, .embed .ld, .embed .more-arrow, .embed .lab .dots, .embed .lab .arw { display: none !important; }
+.embed .site-header, .embed .skip, .embed .ld, .embed .lab .dots, .embed .lab .arw { display: none !important; }
 
 /* apparition du texte : pendant le mélange, la vraie lettre reste en place (invisible) et le signe tiré au hasard se pose dessus */
 .ch.sx { -webkit-text-fill-color: transparent; }
@@ -415,14 +388,10 @@ a[data-copied]::after { content: attr(data-copied); position: absolute; left: 10
 
 /* ---------- vie du site (13/11) : de petites animations partout, le texte, lui, ne bouge pas ---------- */
 /* le cavalier : immobile ; au survol (ou au clavier), la pièce pivote un peu, puis revient (15/11 : plus de tour en boucle) */
-@media (prefers-reduced-motion: reduce) { .coin { transition: none; } }
 /* boutons du menu (son, mode nuit) et autres icônes : une petite réaction au survol */
 .site-header .hit svg { transition: scale .3s var(--out), rotate .45s var(--out); }
 @media (hover: hover) {
-  .site-header .snd:hover svg { scale: 1.15; }
   /* au survol : le soleil tourne d'un rayon, la lune s'incline */
-  .site-header .thm:hover .sun { rotate: 45deg; }
-  html[data-theme='nuit'] .site-header .thm:hover svg { rotate: -14deg; }
 }
 /* liens du texte (sans style propre) : passent en orange au survol */
 a:not([class]) { transition: color .2s; }

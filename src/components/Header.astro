@@ -1,49 +1,36 @@
 ---
-// Menu fixe, épuré (essai huyml, 04/12) : le cavalier (accueil) à gauche, les cinq rubriques à droite, sans compteurs ;
-// à droite aussi, le son et le mode nuit ; la langue est au pied de page (Footer.astro).
-// Téléphone : « (menu) » ouvre un plein écran (rubriques en grand, numérotées, langue en bas) ; Échap ou un lien le referme.
+// Barre fixe (06/12, reprise de la nouvelle maquette) sur la grille de 24 colonnes : le cavalier (accueil) à gauche,
+// le métier en gris (colonne 9), l'heure de Paris (colonne 15) ; en bas de l'écran, fixes, l'humeur (colonne 9) et la
+// disponibilité (colonne 15), puis la langue, « son » (barré quand il est coupé) et « clair » / « sombre » sur la marge droite ; puis les quatre rubriques à droite (le Lab n'y est plus :
+// il rejoint les projets), le son et le mode nuit au bout ; la rubrique ouverte est marquée d'un point orange.
+// La langue est au pied de page (Footer.astro). Téléphone : « (menu) » ouvre un plein écran (rubriques en grand, numérotées,
+// langue en bas) ; Échap ou un lien le referme. Heure : views/header.ts.
 import { ui, pad, type Lang } from '../data/ui';
 interface Props { lang: Lang; path: string; active?: string }
 const { lang, path, active } = Astro.props;
 const t = ui[lang];
 const items = [
   { key: 'work', href: `/${lang}/work/` },
-  { key: 'lab', href: `/${lang}/lab/` },
   { key: 'archive', href: `/${lang}/archive/` },
   { key: 'about', href: `/${lang}/about/` },
   { key: 'contact', href: `/${lang}/contact/` },
 ] as const;
 // langue : un seul bouton, l'autre langue ; un clic réécrit la page sur place (langswap.ts) puis ouvre l'autre version
 const other: Lang = lang === 'fr' ? 'en' : 'fr';
-// le logo tourne en 3D au défilement (scripts/coin.ts). Pièces : face cavalier, pile au choix, et une tranche de RIM segments ; chaque segment
-// reçoit une valeur d'argent selon son angle (lumière venue d'en haut à gauche), pour que la tranche se lise en volume
-const RIM = 28;
-const rim = Array.from({ length: RIM }, (_, i) => Math.round(58 + 26 * Math.cos(((i * 360) / RIM - 135) * Math.PI / 180)));
+const role = t.phrase.split(' — ')[0].toLowerCase();
 ---
 <header class="site-header g mono">
   <a class="home" href={`/${lang}/`} aria-label={t.home}>
-    <!-- ESSAI : trois variantes à comparer (?logo=a|b|c, retenu ensuite) ; une seule est affichée -->
-    <span class="logo3d coin" data-coin data-v="a" aria-hidden="true" style={`--n:${RIM}`}>
-      <span class="coin-f"><img class="logo-ic" src="/logo-icon-128.webp" srcset="/logo-icon-128.webp 1x, /logo-icon-256.webp 2x" alt="" width="50" height="50" draggable="false" /></span>
-      <span class="coin-b coin-ink"><span class="coin-word">kern</span></span>
-      {rim.map((l, i) => <span class="coin-e" style={`--a:${(i * 360) / RIM}deg;--l:${l}%`}></span>)}
-    </span>
-    <span class="logo3d plate" data-coin data-axis="x" data-v="b" aria-hidden="true">
-      <span class="plate-f">kerning</span>
-      <span class="plate-b">kastle</span>
-    </span>
-    <span class="logo3d coin" data-coin data-v="c" aria-hidden="true" style={`--n:${RIM}`}>
-      <span class="coin-f"><img class="logo-ic" src="/logo-icon-128.webp" srcset="/logo-icon-128.webp 1x, /logo-icon-256.webp 2x" alt="" width="50" height="50" draggable="false" /></span>
-      <span class="coin-b coin-ink"><span class="coin-k">k</span></span>
-      {rim.map((l, i) => <span class="coin-e" style={`--a:${(i * 360) / RIM}deg;--l:${l}%`}></span>)}
-    </span>
+    <img class="logo-ic" src="/logo-icon-128.webp" srcset="/logo-icon-128.webp 1x, /logo-icon-256.webp 2x" alt="" width="28" height="28" draggable="false" />
   </a>
+  <span class="role mu">{role}</span>
+  <span class="clock" data-clock-head aria-label={lang === 'fr' ? 'Heure de Paris' : 'Paris time'}><span class="mu">paris</span>&nbsp;<span class="hh">--</span><span class="cl">:</span><span class="mm">--</span><span class="avail">{t.availShort}</span></span>
   <nav id="site-nav" aria-label={lang === 'fr' ? 'Menu principal' : 'Main menu'} data-own-wheel data-own-touch>
     <ul>
       {items.map((i, k) => (
         <li style={`--k:${k}`}>
           <a class="lk" href={i.href} aria-current={active === i.key ? 'page' : undefined}>
-            <span class="nn mu" aria-hidden="true">{pad(k + 1)}</span>{t.nav[i.key]}
+            <i class="dot" aria-hidden="true"></i><span class="nn mu" aria-hidden="true">{pad(k + 1)}</span>{t.nav[i.key]}
           </a>
         </li>
       ))}
@@ -51,8 +38,8 @@ const rim = Array.from({ length: RIM }, (_, i) => Math.round(58 + 26 * Math.cos(
     <span class="lang lang-m"><a class="hit" href={`/${other}/${path}`} hreflang={other} lang={other} data-lang={other}>{other}<span class="sr">{other === 'en' ? ' — English version' : ' — version française'}</span></a></span>
   </nav>
   <div class="r">
-    <button class="snd hit" type="button" data-sound aria-pressed="false" data-on={lang === 'fr' ? 'Son on' : 'Sound on'} data-off={lang === 'fr' ? 'Son off' : 'Sound off'} aria-label={lang === 'fr' ? 'Son off' : 'Sound off'}><svg viewBox="0 0 30 22" width="19" height="14" aria-hidden="true"><rect x=".5" y="3.9" width="1.3" height="6" fill="currentColor"/><path d="M1.8 5.7H18.4C20.6 5.3 22.2 3.4 22.6.8C23-.1 23.7.3 23.8 1.2C24.2 4.5 24.2 9.4 23.8 12.7C23.7 13.6 23 13.9 22.6 13.1C22.1 10.6 20.6 8.6 18.4 8.1H1.8Z" fill="currentColor"/><path class="bn" d="M4.7 7.9H14.8V21.3L9.75 16.4 4.7 21.3Z" fill="currentColor"/><path class="wv" d="M25.6 3.2 28.4 1.4M26 6.9H29.4M25.6 10.6 28.4 12.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
-    <button class="thm hit" type="button" data-theme-toggle aria-pressed="false" aria-label={lang === 'fr' ? 'Mode nuit' : 'Night mode'} title={lang === 'fr' ? 'Mode nuit' : 'Night mode'}><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><g class="sun"><circle cx="8" cy="8" r="3.6" fill="currentColor"/><path d="M13.30 8.00L15.30 8.00M11.75 11.75L13.16 13.16M8.00 13.30L8.00 15.30M4.25 11.75L2.84 13.16M2.70 8.00L0.70 8.00M4.25 4.25L2.84 2.84M8.00 2.70L8.00 0.70M11.75 4.25L13.16 2.84" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round"/></g><path class="mn" d="M12.2 1.5A6.5 6.5 0 1 0 12.2 14.5A8.2 8.2 0 0 1 12.2 1.5Z"/></svg></button>
+    <span class="lang"><a class="hit" href={`/${other}/${path}`} hreflang={other} lang={other} data-lang={other}>{other}<span class="sr">{other === 'en' ? ' — English version' : ' — version française'}</span></a></span>
+    <button class="thm hit" type="button" data-theme-toggle aria-pressed="false" aria-label={lang === 'fr' ? 'Affichage sombre' : 'Dark display'} title={lang === 'fr' ? 'Clair ou sombre' : 'Light or dark'}><span class="th-l">{t.light}</span><span class="th-d">{t.dark}</span></button>
     <button class="burger bp hit" type="button" aria-controls="site-nav" aria-expanded="false" data-burger data-open="menu" data-close={lang === 'fr' ? 'fermer' : 'close'}>menu</button>
   </div>
 </header>

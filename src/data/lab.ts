@@ -36,16 +36,6 @@ const all: Room[] = [
     en: { title: 'Systemic Matrix', cat: 'Experiment', note: 'A grid of mono characters spinning in a vortex around the cursor; some characters light up as flat colour blocks. p5.js.' },
   },
   {
-    id: 'gravity', year: '2026', wip: true, kind: 'embed', src: '/lab/gravity/index.html',
-    fr: { title: 'Lettres qui tombent', cat: 'Affiche générative', note: 'Une affiche qui se compose toute seule : chaque clic lâche une lettre, qui tombe et s\'empile dans la grille. Les lettres ont un vrai corps physique, taillé sur leur dessin. p5.js, Matter.js.' },
-    en: { title: 'Falling letters', cat: 'Generative poster', note: 'A poster that composes itself: every click drops a letter, which falls and piles up in the grid. Each letter has a real physical body, cut to its shape. p5.js, Matter.js.' },
-  },
-  {
-    id: 'physarum', year: '2026', wip: true, kind: 'embed', src: '/lab/physarum/index.html',
-    fr: { title: 'Lettres qui poussent', cat: 'Automate cellulaire', note: 'Des lettres qui se forment comme une culture : un automate cellulaire pousse dans le contour du glyphe, puis glisse vers la lettre suivante. On peut y déposer sa propre image. p5.js.' },
-    en: { title: 'Growing letters', cat: 'Cellular automaton', note: 'Letters that grow like a culture: a cellular automaton spreads inside the glyph outline, then morphs into the next letter. You can drop in your own image. p5.js.' },
-  },
-  {
     id: 'farquaad', year: '2025', kind: 'font', file: '/fonts/farquaad/farquaad.zip',
     font: { family: 'Farquaad', src: '/fonts/farquaad/Farquaad-Regular.woff2', sample: 'farquaad', size: 1.4 },
     fr: { title: 'Farquaad', cat: 'Fonte', note: 'Une gothique très étroite, en bas de casse seule, construite sur une grille : fûts de 140, contreformes de 70, coupes en pente 0,5 et une seule oblique, celle du slash. OTF, TTF et WOFF2, à télécharger.' },

@@ -5,14 +5,33 @@
 // vraiment le document.
 import { onPage, scope, type Ctx } from '../page';
 import { reduced, reveal, settle } from '../motion';
+import { ScrollTrigger, tick, velocity } from '../smooth';
 
 const live = new Map<HTMLElement, ReturnType<typeof scope>>();
 document.addEventListener('astro:after-swap', () => live.forEach((s, el) => { if (!el.isConnected) { s.dispose(); live.delete(el); } }));
 
 onPage('[data-fanions]', (page) => {
   document.querySelectorAll<HTMLElement>('[data-fanions]').forEach((root) => {
-    if (live.has(root)) return; // déjà là (gardé d'une langue à l'autre)
-    const s = scope(page); live.set(root, s); init(root, s);
+    if (!live.has(root)) { const s = scope(page); live.set(root, s); init(root, s); } // (gardé d'une langue à l'autre : déjà là)
+    // épinglage mesuré (07/12) : la section de la stack reste en place le temps de passer chaque fanion en revue (un tiers
+    // d'écran de défilement par fanion en solo, un sixième sinon) ; le fanion du moment donne la légende ; la page repart après le dernier
+    const sec = root.closest<HTMLElement>('[data-cycle]'), n = root.querySelectorAll('li.fn').length;
+    // visibilité du tissu (la simulation ne tourne qu'à l'écran) : un déclencheur par page, créé APRÈS l'épinglage pour que
+    // sa fin tienne compte de la durée de l'épinglage ; en solo le conteneur ne mesure rien, c'est la section qui compte
+    // (épinglée, la section reste à l'écran jusqu'à la fin de l'épinglage : la fin est donnée par lui)
+    const visible = (pinEnd?: () => number) => {
+      const t = root.classList.contains('solo') ? root.closest<HTMLElement>('.scr') ?? root : root;
+      const v = ScrollTrigger.create({ trigger: t, start: 'top 85%', end: pinEnd ?? 'bottom top', onToggle: (s) => root.dispatchEvent(new CustomEvent('kk:vis', { detail: s.isActive })) });
+      page.cleanup(() => v.kill());
+    };
+    if (!sec || !n || reduced() || matchMedia('(max-width: 760px)').matches) { visible(); return; }
+    let k = -1;
+    const per = root.classList.contains('solo') ? 3 : 6;   // un par un : un tiers d'écran de défilement par fanion
+    const st = ScrollTrigger.create({ trigger: sec, start: 'top top', end: () => `+=${Math.round(n * innerHeight / per)}`, pin: true, invalidateOnRefresh: true,
+      onUpdate: (s) => { const i = Math.min(n - 1, Math.floor(s.progress * n)); if (i !== k) { k = i; root.dispatchEvent(new CustomEvent('kk:fanion', { detail: i })); } } });
+    page.cleanup(() => st.kill());
+    k = 0; root.dispatchEvent(new CustomEvent('kk:fanion', { detail: 0 }));   // le premier fanion est là dès l'arrivée
+    visible(() => st.end + innerHeight);
   });
 });
 
@@ -36,6 +55,11 @@ function init(root: HTMLElement, ctx: Ctx) {
       reveal(cap, 0);
     };
     const hide = (li: HTMLElement) => { if (li !== cur) return; cur = null; fan.classList.remove('on'); };
+    // fanion choisi par le défilement (épinglage, plus haut) : légende et mise en avant
+    fan.addEventListener('kk:fanion', (e) => {
+      const li = items[(e as CustomEvent<number>).detail]; if (!li) return;
+      items.forEach((x) => x.classList.toggle('cur', x === li)); fan.classList.add('cycle'); show(li);
+    }, { signal: ctx.signal });
     for (const li of items) {
       li.addEventListener('pointerenter', () => show(li), { signal: ctx.signal });
       li.addEventListener('focus', () => show(li), { signal: ctx.signal });
@@ -108,6 +132,8 @@ function init(root: HTMLElement, ctx: Ctx) {
     };
 
     let banners: B[] = [], CW = 0, CH = 0, dpr = 1;
+    const solo = root.classList.contains('solo');
+    let active = -1, prev = -1, swapAt = 0;
     let gen = 0;
     const build = async () => {
       const my = ++gen; // une reconstruction plus récente annule celle-ci
@@ -141,14 +167,16 @@ function init(root: HTMLElement, ctx: Ctx) {
     };
 
     // ---------- simulation ----------
-    let mx = -1e4, my = -1e4, vx = 0, vy = 0, t = 0, raf = 0, on = false, t0 = 0, acc = 0, last = performance.now();
+    let mx = -1e4, my = -1e4, vx = 0, vy = 0, t = 0, on = false, t0 = 0, acc = 0, last = performance.now();
     const step = () => {
       t += 1;
       let bi = 0;
       for (const b of banners) {
         // vent léger permanent : rafales lentes et décalées d'un fanion à l'autre (jamais deux fanions en phase)
         const ph = bi++ * 1.7, gust = Math.sin(t * 0.011 + ph) * 0.6 + Math.sin(t * 0.027 + ph * 2.3) * 0.3 + Math.sin(t * 0.063 + ph * 0.7) * 0.15;
-        const wz = 0.05 * (0.55 + gust), wx = 0.012 * Math.sin(t * 0.017 + ph);
+        // vent : rafales lentes, plus la vitesse du défilement (horloge et vélocité communes, smooth.ts)
+        const sv = Math.min(1, Math.abs(velocity()) / 30);
+        const wz = 0.05 * (0.55 + gust) + 0.06 * sv, wx = 0.012 * Math.sin(t * 0.017 + ph);
         const { P, Q, w, h } = b, sx = w / (C - 1), sy = h / (R - 1);
         for (let n = C; n < C * R; n++) { // la rangée du haut reste accrochée à la hampe
           const k = n * 3, x = P[k], y = P[k + 1], z = P[k + 2];
@@ -187,33 +215,49 @@ function init(root: HTMLElement, ctx: Ctx) {
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform2f(uU, CW, CH);
       const now = performance.now();
       for (const [i, b] of banners.entries()) {
-        // apparition sobre : fondu + léger glissement, décalé de 60 ms d'un fanion à l'autre
-        const e = Math.max(0, Math.min(1, (now - t0 - i * 60) / 500)), ez = 1 - (1 - e) ** 3;
-        if (e <= 0) continue;
-        gl.uniform1f(uA, ez); gl.uniform1f(uO, -10 * (1 - ez));
+        let ez: number, oy: number;
+        if (solo) {
+          // un par un : le fanion choisi entre (fondu, 700 ms) pendant que son tissu se déroule ; le précédent sort en montant (400 ms)
+          const e = Math.max(0, Math.min(1, (now - swapAt) / (i === active ? 700 : 400)));
+          if (i === active) { ez = 1 - (1 - e) ** 3; oy = 0; }
+          else if (i === prev) { ez = 1 - e; oy = -60 * e * e; }
+          else continue;
+          if (ez <= 0) continue;
+        } else {
+          // apparition sobre : fondu + léger glissement, décalé de 60 ms d'un fanion à l'autre
+          const e = Math.max(0, Math.min(1, (now - t0 - i * 60) / 500));
+          if (e <= 0) continue;
+          ez = 1 - (1 - e) ** 3; oy = -10 * (1 - ez);
+        }
+        gl.uniform1f(uA, ez * (solo || focus < 0 || focus === i ? 1 : .35)); gl.uniform1f(uO, oy);
         for (let n = 0; n < C * R; n++) { xy[n * 2] = b.P[n * 3]; xy[n * 2 + 1] = b.P[n * 3 + 1]; }
         gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.bufferSubData(gl.ARRAY_BUFFER, 0, xy); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
                 gl.bindBuffer(gl.ARRAY_BUFFER, bL); gl.bufferSubData(gl.ARRAY_BUFFER, 0, b.sh); gl.enableVertexAttribArray(aL); gl.vertexAttribPointer(aL, 1, gl.FLOAT, false, 0, 0);
         gl.bindTexture(gl.TEXTURE_2D, b.tex); gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
       }
     };
-    // visibilité vérifiée à chaque image (l'IntersectionObserver ratait les sections déplacées par le défilement écran par écran)
-    const shown = () => { const r = root.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
-    const loop = () => {
-      const v = shown();
-      if (v && !on) t0 = performance.now(); // à chaque retour sur la section, nouveau fondu
-      on = v;
+    // visibilité : donnée par le déclencheur de la page (onPage, plus haut) ; chaque entrée relance le déroulé (fondu)
+    root.addEventListener('kk:vis', (e) => { on = (e as CustomEvent<boolean>).detail; if (on) t0 = performance.now(); }, { signal: ctx.signal });
+    // boucle : l'horloge unique du site (smooth.ts), simulation à 120 pas par seconde quel que soit l'écran
+    ctx.cleanup(tick(() => {
       const now = performance.now();
-      if (v && banners.length) {
-        acc = Math.min(acc + (now - last), 50); // 120 pas de simulation par seconde, quel que soit l'écran
+      if (on && banners.length) {
+        acc = Math.min(acc + (now - last), 50);
         let moved = false;
         while (acc >= 8.33) { step(); acc -= 8.33; moved = true; }
         if (moved) draw();
       }
       last = now;
-      raf = ctx.raf(loop);
-    };
-    function kick() { if (!raf) raf = ctx.raf(loop); }
+    }));
+    function kick() { /* l'horloge tourne déjà */ }
+    // passage en revue (épinglage) : le fanion du moment reste net, les autres s'effacent un peu
+    let focus = -1;
+    // le fanion qui arrive (solo) est d'abord roulé près de sa hampe : la gravité le déroule
+    const roll = (b: B) => { for (let n = C; n < C * R; n++) { const k = n * 3, y = b.y0 + (b.P[k + 1] - b.y0) * .12; b.P[k + 1] = y; b.Q[k + 1] = y - 1.5; b.P[k + 2] = b.Q[k + 2] = 0; } };
+    root.addEventListener('kk:fanion', (e) => {
+      const k = (e as CustomEvent<number>).detail; focus = k;
+      if (solo && k !== active) { prev = active; active = k; swapAt = performance.now(); if (banners[k]) roll(banners[k]); }
+    }, { signal: ctx.signal });
     // la souris fait du vent : sa vitesse pousse le tissu à proximité
     let lx = 0, ly = 0;
     const host = root.closest('.scr') || document;

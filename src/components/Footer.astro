@@ -1,40 +1,21 @@
 ---
-// Pied de page (épuré, essai huyml 04/12 : plan et ligne de fabrication retirés) : contact (clic = copie), ailleurs, heure de
-// Paris avec une humeur qui change selon l'heure, retour en haut ; dessous, année, mentions légales, langue.
-// Grille de 16 : quatre blocs de quatre colonnes (1, 5, 9, 13), la ligne du bas sur les mêmes départs.
+// Pied de page (06/12) : une seule ligne, calée sur les colonnes de la barre (Header.astro) — l'adresse sur la marge gauche,
+// instagram · behance · cv sous le métier (colonne 9), mentions légales et année sous l'heure (colonne 15), et sur la marge
+// droite la langue, le son et l'affichage. Quand il arrive à l'écran, la ligne fixe du bas (humeur, disponibilité, son,
+// affichage) s'efface : il prend le relais (views/header.ts).
 import { ui, type Lang } from '../data/ui';
 import { contact } from '../data/about';
-interface Props { lang: Lang; class?: string; top?: boolean }
-const { lang, class: cls = '', top = true } = Astro.props;
+interface Props { lang: Lang; class?: string }
+const { lang, class: cls = '' } = Astro.props;
 const t = ui[lang];
 const other: Lang = lang === 'fr' ? 'en' : 'fr';
 const path = Astro.url.pathname.split('/').slice(2).join('/'); // page en cours, sans la langue
 const fr = lang === 'fr';
-// humeur selon l'heure de Paris : [heure de début, texte]
-const moods = fr
-  ? [[0, '(sûrement en train de dessiner un g à deux étages)'], [7, '(café, puis crénage)'], [9, '(en train d\'ajuster un crénage)'], [12, '(pause déj, les lettres attendent)'], [14, '(le nez dans les calques)'], [19, '(en montagne, ou en plein speedrun)'], [22, '(un dernier glyphe et au lit)']]
-  : [[0, '(probably drawing a double-storey g)'], [7, '(coffee, then kerning)'], [9, '(adjusting some kerning)'], [12, '(lunch break, the letters can wait)'], [14, '(pushing pixels)'], [19, '(in the mountains, or mid-speedrun)'], [22, '(one last glyph, then bed)']];
 ---
 <footer class:list={['ft g', cls]}>
-  <div class="a">
-    <p class="mono mu par">{t.contact}</p>
-    <p><a class="lk" href={`mailto:${contact.email}`}>{contact.email}</a></p>
-    <p class="mu av">{t.available}</p>
-  </div>
-  <div class="b">
-    <p class="mono mu par">{t.elsewhere}</p>
-    <a class="lk" href={contact.instagram} rel="me noopener" target="_blank">Instagram <span class="ac">↗</span></a>
-    <a class="lk" href={contact.behance} rel="me noopener" target="_blank">Behance <span class="ac">↗</span></a>
-    <a class="lk" href={`/${lang}/cv/`} data-astro-reload>{t.cv}</a>
-  </div>
-  <div class="h" data-clock data-moods={JSON.stringify(moods)}>
-    <p class="mono mu par">{fr ? 'Heure locale' : 'Local time'}</p>
-    <p><span data-time>Paris</span></p>
-    <p class="mu" data-mood></p>
-  </div>
-  <p class="cp mono mu">© {new Date().getFullYear()} kerningkastle</p>
-  <a class="lg lk mu mono" href={`/${lang}/legal/`}>{fr ? 'Mentions légales' : 'Legal notice'}</a>
-  <span class="lang"><a class="hit" href={`/${other}/${path}`} hreflang={other} lang={other} data-lang={other}>{other}<span class="sr">{other === 'en' ? ' — English version' : ' — version française'}</span></a></span>
-  {top && <a class="top bp hit" href="#main" data-go="0">{t.top.toLowerCase()}</a>}
+  <a class="em lk" href={`mailto:${contact.email}`}>{contact.email}</a>
+  <p class="so"><a class="lk" href={contact.instagram} rel="me noopener" target="_blank">instagram</a> · <a class="lk" href={contact.behance} rel="me noopener" target="_blank">behance</a> · <a class="lk" href={`/${lang}/cv/`} data-astro-reload>cv</a></p>
+  <p class="lg mu"><a class="lk" href={`/${lang}/legal/`}>{fr ? 'mentions légales' : 'legal notice'}</a> · © {new Date().getFullYear()}</p>
+  <p class="rt"><span class="lang"><a class="hit" href={`/${other}/${path}`} hreflang={other} lang={other} data-lang={other}>{other}<span class="sr">{other === 'en' ? ' — English version' : ' — version française'}</span></a></span><button class="thm hit" type="button" data-theme-toggle aria-pressed="false" aria-label={fr ? 'Affichage sombre' : 'Dark display'} title={fr ? 'Clair ou sombre' : 'Light or dark'}><span class="th-l">{t.light}</span><span class="th-d">{t.dark}</span></button></p>
 </footer>
 

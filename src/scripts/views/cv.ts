@@ -1,4 +1,4 @@
-// CV ([lang]/cv.astro) : un terminal. À l'ouverture, la session se rejoue (le CV écrit dans la page est retapé) ; ensuite on
+// CV ([lang]/cv.astro) : un terminal. Le CV est écrit dans la page ; on
 // tape ses commandes (help, ls, cat…). Tout s'arrête au départ de la page (attentes en cours abandonnées).
 import { onPage } from '../page';
 import { reduced } from '../motion';
@@ -109,15 +109,6 @@ onPage('[data-term]', (ctx) => {
   // un clic dans le terminal (hors lien / sélection) redonne la main au clavier
   out.addEventListener('click', (e) => { if (!(e.target as Element).closest('a') && !String(getSelection())) input.focus({ preventScroll: true }); });
 
-  // ouverture : la session se rejoue (le CV écrit dans la page est remplacé par la même chose, tapée)
-  (async () => {
-    if (still) { input.focus({ preventScroll: true }); return; }
-    busy = true; out.innerHTML = '';
-    const now = new Date();
-    await print(`<p class="t-p t-m">${d.ui.boot}: ${now.toDateString()} ${now.toTimeString().slice(0, 8)} on ttys001</p>`, 0);
-    await wait(380);
-    busy = false; await run('cat cv.txt', true);
-    await print(`<p class="t-p t-m" style="margin-top:22px">— ${d.ui.hint}</p>`, 0);
-    input.focus({ preventScroll: true });
-  })();
+  // ouverture (ménage du 07/12) : le CV écrit dans la page reste tel quel, plus de session rejouée ; le clavier est prêt
+  input.focus({ preventScroll: true });
 });

@@ -4,7 +4,8 @@
 // liens « Haut ↑ », langue) : il suit la position pour la section courante (celle qui passe le milieu de la fenêtre),
 // l'apparition des textes, la parallaxe et les événements screens:leave / screens:enter / screens:beyond / screens:above.
 // Monté à chaque arrivée sur une page (page.ts), démonté à son départ.
-import { reduced, revealScrub } from './motion';
+import { reduced } from './motion';
+import { lenis, scrollToY } from './smooth';
 import type { Ctx } from './page';
 
 export type Screens = {
@@ -43,19 +44,9 @@ export function initScreens(host: HTMLElement, ctx: Ctx): Screens {
   const { signal } = ctx;
   // sections affichées seulement (certaines n'existent que sur téléphone, d'autres que sur ordinateur)
   const S = [...host.querySelectorAll<HTMLElement>(':scope > .scr')].filter((s) => getComputedStyle(s).display !== 'none');
-  const header = document.querySelector<HTMLElement>('.site-header');
   const open = opening(ctx, S);
   let cur = Math.max(0, open);
 
-  // flèche « il y a une suite » (en bas à droite) ; un clic mène à la section suivante
-  const arrow = S.length > 1 ? ctx.own(document.createElement('button')) : null;
-  if (arrow) {
-    arrow.type = 'button'; arrow.className = 'more-arrow mono';
-    arrow.setAttribute('aria-label', document.documentElement.lang === 'fr' ? 'Section suivante' : 'Next section');
-    arrow.innerHTML = '<span aria-hidden="true">↓</span>';
-    arrow.addEventListener('click', () => go(cur + 1));
-    document.body.appendChild(arrow);
-  }
   const emit = (name: string, detail: object) => host.dispatchEvent(new CustomEvent(name, { detail }));
 
   // haut de chaque section dans le document ; le pied de page (data-peek) se vise par le bas
@@ -78,59 +69,22 @@ export function initScreens(host: HTMLElement, ctx: Ctx): Screens {
 
   const place = () => {
     S.forEach((s, i) => { s.classList.toggle('on', i === cur); s.classList.toggle('before', i < cur); });
-    header?.classList.toggle('solid', scrollY > 8);
     document.documentElement.dataset.screen = String(cur);
-    if (arrow) arrow.hidden = cur >= S.length - 1 || host.hasAttribute('data-no-arrow');
     // les images des sections voisines se chargent d'avance : rien n'apparaît en retard à l'arrivée
     [cur - 1, cur + 1, cur + 2].forEach((i) => S[i]?.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((im) => { if (im.checkVisibility()) im.loading = 'eager'; }));
   };
 
-  // apparition des textes : le défilement la déclenche, elle se joue dans le temps, avec sa vraie durée. Une section qui entre
-  // dans le cadre (par le bas ou par le haut) joue son apparition en entier, depuis là où elle en est ; une section qui
-  // repart par le bas (on remonte) la joue à l'envers, plus vite ; une section qui sort par le haut (on descend) reste écrite ;
-  // sortie du cadre, elle est remise à zéro, prête à rejouer. Les sections sont préparées une seule fois (texte découpé en
-  // lettres) ; ensuite on ne règle que l'instant de leur apparition.
-  type Ctl = { total: number; text: number; set: (t: number) => void; cancel: () => void; t: number; target: number; raf: number; d?: number };
-  const ctl = new Map<HTMLElement, Ctl>();
-  const BACK = 2.2; // vitesse du rembobinage
-  const run = (c: Ctl) => {
-    if (c.raf) return;
-    let last = performance.now();
-    const step = (now: number) => {
-      const dt = now - last; last = now;
-      if (c.target > c.t) c.t = Math.min(c.target, c.t + dt);
-      else if (c.target < c.t) c.t = Math.max(c.target, (c.t > c.text ? c.text : c.t) - dt * BACK); // à l'envers : depuis la dernière lettre écrite
-      c.set(c.t);
-      c.raf = c.t !== c.target ? ctx.raf(step) : 0;
-    };
-    c.raf = ctx.raf(step);
-  };
-  const aim = (c: Ctl, to: number) => { if (c.target === to) return; c.target = to; run(c); };
-  const make = (s: HTMLElement): Ctl => { const c = { ...revealScrub(s), t: 0, target: 0, raf: 0 }; ctl.set(s, c); return c; };
-  ctx.cleanup(() => ctl.forEach((c) => c.cancel()));
-  // changement de langue : la page s'ouvre telle quelle, sans apparition
-  const animate = !reduced() && !ctx.info.lang;
-  const prepare = () => { if (animate) S.forEach((s) => { if (!s.hasAttribute('data-still') && !ctl.has(s)) make(s); }); };
+  // apparitions (07/12) : plus pilotées ici — chaque élément a son déclencheur GSAP ScrollTrigger calé sur sa propre entrée
+  // dans la fenêtre (scripts/reveal.ts) ; ce module ne fait plus que suivre la section courante, la parallaxe et la navigation
   const fontsReady = document.fonts.status === 'loaded';
-  if (fontsReady) prepare();
-  const scrub = (y: number) => {
-    if (!animate) return;
-    ctl.forEach((c, s) => {
-      if (s === S[cur] && c.d === undefined) return;               // section d'ouverture : son apparition part de start()
-      const i = S.indexOf(s), t = T[i] - y, b = B[i] - y;           // haut et bas de la section dans la fenêtre
-      const ad = Math.max(0, t);                                    // distance du haut de la section au haut de la fenêtre
-      const coming = c.d === undefined || ad < c.d, going = c.d !== undefined && ad > c.d;
-      c.d = ad;
-      if (t >= H || b <= 0) { cancelAnimationFrame(c.raf); c.raf = 0; c.target = 0; if (c.t) { c.t = 0; c.set(0); } return; } // hors du cadre : prête à rejouer
-      if (t <= 0 || coming) aim(c, c.total);                        // elle entre, elle est posée, ou elle sort par le haut : l'apparition se joue / reste écrite
-      else if (going) aim(c, 0);                                    // elle repart par le bas (on remonte) : elle se rembobine
-    });
-  };
 
   // parallaxe : ordinateur seulement ; images (et data-par) décalées selon la distance de leur section au haut de la fenêtre
   const phone = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
   const PAR = '.vi, .door, [data-par]';
-  const parEls = S.map((s) => (phone ? [] : [...s.querySelectorAll<HTMLElement>(PAR)].map((el) => ({ el, k: Number(el.dataset.par || 80) }))));
+  // études de cas : pas de profondeur sur les images (ménage du 07/12)
+  const noPar = phone || host.classList.contains('case');
+  // écran fixé ([data-pin]) : son contenu ne bouge pas pendant la course, donc pas de parallaxe (la porte glisserait sur le texte)
+  const parEls = S.map((s) => (noPar || s.hasAttribute('data-pin') ? [] : [...s.querySelectorAll<HTMLElement>(PAR)].map((el) => ({ el, k: Number(el.dataset.par || 80) }))));
   const parallax = (y: number) => S.forEach((_, i) => {
     const d = T[i] - y, live = Math.abs(d) < H * 1.1 && Math.abs(d) > 0.5;
     parEls[i].forEach(({ el, k }) => (el.style.translate = live ? `0 ${((d / H) * k).toFixed(2)}px` : ''));
@@ -145,7 +99,7 @@ export function initScreens(host: HTMLElement, ctx: Ctx): Screens {
       const y = scrollY;
       const n = nearest(y);
       if (n !== cur) { emit('screens:leave', { from: cur, to: n }); cur = n; }
-      place(); parallax(y); scrub(y);
+      place(); parallax(y);
       settled = false;
       clearTimeout(idle);
       idle = ctx.timeout(arrive, 140); // (scrollend n'existe pas partout : on attend 140 ms de calme)
@@ -163,7 +117,7 @@ export function initScreens(host: HTMLElement, ctx: Ctx): Screens {
   function go(to: number) {
     if (to >= S.length) { emit('screens:beyond', { from: cur }); return; }
     if (to < 0) return;
-    scrollTo({ top: target(to), behavior: reduced() ? 'auto' : 'smooth' });
+    scrollToY(target(to), !reduced());
   }
 
   // au-delà de la fin (études de cas : ouvrir le projet suivant) : un geste vers le bas alors qu'on est déjà tout en bas
@@ -201,7 +155,7 @@ export function initScreens(host: HTMLElement, ctx: Ctx): Screens {
 
   // une iframe du même site (générateur) ne doit pas bloquer le défilement : sa molette fait défiler la page
   host.querySelectorAll('iframe').forEach((f) => f.addEventListener('load', () => {
-    try { f.contentWindow?.addEventListener('wheel', (e) => scrollBy({ top: (e as WheelEvent).deltaY }), { passive: true }); } catch { /* autre origine */ }
+    try { f.contentWindow?.addEventListener('wheel', (e) => lenis ? lenis.scrollTo(lenis.targetScroll + (e as WheelEvent).deltaY) : scrollBy({ top: (e as WheelEvent).deltaY }), { passive: true }); } catch { /* autre origine */ }
   }));
 
   // liens « Haut ↑ » et ancres internes (phase de capture : avant le routeur du site, qui ignore alors le lien)
@@ -215,7 +169,7 @@ export function initScreens(host: HTMLElement, ctx: Ctx): Screens {
   // la fenêtre change de taille (y compris la barre d'adresse du téléphone) : on remesure, sans jamais déplacer la page ;
   // de même quand le contenu change de hauteur (images, polices)
   let rz = 0;
-  const relayout = () => { measure(); parallax(scrollY); scrub(scrollY); };
+  const relayout = () => { measure(); parallax(scrollY); };
   const later = () => { cancelAnimationFrame(rz); rz = ctx.raf(relayout); };
   addEventListener('resize', later, { signal });
   ctx.observe(new ResizeObserver(later)).observe(host);
@@ -223,20 +177,14 @@ export function initScreens(host: HTMLElement, ctx: Ctx): Screens {
   document.documentElement.classList.add('screens');
   ctx.cleanup(() => { document.documentElement.classList.remove('screens'); delete document.documentElement.dataset.screen; });
   measure();
-  if (open > 0) scrollTo({ top: target(open), behavior: 'instant' });
+  if (open > 0) scrollToY(target(open), false);
   cur = nearest(scrollY);
   place();
-  // les sections hors du cadre restent cachées (instant 0) ; la section ouverte attend start() pour jouer son apparition
-  scrub(scrollY);
   // polices arrivées (premier chargement) : mesures refaites, sections préparées
-  if (!fontsReady) document.fonts.ready.then(() => { if (signal.aborted) return; measure(); if (open > 0) scrollTo({ top: target(open), behavior: 'instant' }); cur = nearest(scrollY); place(); prepare(); scrub(scrollY); });
+  if (!fontsReady) document.fonts.ready.then(() => { if (signal.aborted) return; measure(); if (open > 0) scrollToY(target(open), false); cur = nearest(scrollY); place(); });
 
-  // apparition de la section ouverte (déjà préparée et cachée) : traitée comme si elle venait d'entrer dans le cadre
-  const start = (delay = 150) => {
-    const begin = () => { const c = ctl.get(S[cur]); document.documentElement.classList.remove('rv-pre'); if (!c) return; c.d = 0; ctx.timeout(() => aim(c, c.total), delay); };
-    if (document.fonts.status === 'loaded' && (ctl.has(S[cur]) || !animate || S[cur].hasAttribute('data-still'))) begin();
-    else document.fonts.ready.then(() => { if (!signal.aborted) begin(); });
-  };
+  // ouverture : la page est montrée (rv-pre retiré) ; ses apparitions partent de leurs déclencheurs (reveal.ts)
+  const start = () => { document.documentElement.classList.remove('rv-pre'); };
 
   active = { go, current: () => cur, count: S.length, el: (i) => S[i], host, start };
   ctx.cleanup(() => { active = null; });

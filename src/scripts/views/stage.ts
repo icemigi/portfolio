@@ -34,23 +34,23 @@ onPage('[data-scene]', (ctx) => {
       o.a.addEventListener('pointermove', (e) => {
         if (drag !== o) return;
         const ddx = e.clientX - sx, ddy = e.clientY - sy;
-        if (!moved && Math.hypot(ddx, ddy) > 5) { moved = true; o.el.classList.add('drag'); dispatchEvent(new CustomEvent('kk:sound', { detail: 'pick' })); }
+        if (!moved && Math.hypot(ddx, ddy) > 5) { moved = true; o.el.classList.add('drag'); }
         if (moved) { o.dx = ox + ddx; o.dy = oy + ddy; }
       });
-      const end = () => { if (drag === o) { if (moved) dispatchEvent(new CustomEvent('kk:sound', { detail: 'drop' })); drag = null; o.el.classList.remove('drag'); } };
+      const end = () => { if (drag === o) { drag = null; o.el.classList.remove('drag'); } };
       o.a.addEventListener('pointerup', end);
       o.a.addEventListener('pointercancel', end);
       o.a.addEventListener('click', (e) => {
         if (moved) { e.preventDefault(); moved = false; return; }
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) { dispatchEvent(new CustomEvent('kk:sound', { detail: 'nav' })); return; }
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) { return; }
         // voyage (14/11) : la place de l'objet est notée ; la page d'étude l'affiche au même endroit puis le pose sur sa page de garde.
         // Les autres objets et les libellés s'effacent, l'objet cliqué reste seul à l'écran le temps du changement de page.
         const shape = o.f.querySelector<HTMLElement>('.shape');
         const slug = (o.a.getAttribute('href') || '').split('/').filter(Boolean).pop();
-        if (still || !slug) { dispatchEvent(new CustomEvent('kk:sound', { detail: 'nav' })); return; }
+        if (still || !slug) { return; }
         e.preventDefault();
         stage.classList.add('leaving'); o.el.classList.add('chosen');
-        dispatchEvent(new CustomEvent('kk:sound', { detail: 'zoom' })); // l'objet voyage jusqu'à son étude : le même envol que l'aperçu du Lab
+        // l'objet voyage jusqu'à son étude : le même envol que l'aperçu du Lab
         // l'objet voyage jusqu'à la page de garde de l'étude (transition nommée case-object, voir views/case.ts)
         if (shape) shape.style.viewTransitionName = 'case-object';
         ctx.timeout(() => navigate(o.a.href, { info: { object: { slug } } }), 320);

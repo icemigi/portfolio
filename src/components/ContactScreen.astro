@@ -5,9 +5,8 @@ import Footer from './Footer.astro';
 import { ui, type Lang } from '../data/ui';
 import { aboutLabels, contact } from '../data/about';
 import { av, avSet } from '../data/avif';
-// top : lien « haut » du pied de page (inutile quand l'écran est seul sur sa page)
-interface Props { lang: Lang; id: string; top?: boolean }
-const { lang, id, top = true } = Astro.props;
+interface Props { lang: Lang; id: string }
+const { lang, id } = Astro.props;
 const t = ui[lang];
 const L = aboutLabels[lang];
 ---
@@ -20,7 +19,7 @@ const L = aboutLabels[lang];
     </div>
     <div class="seal-w"><img class="seal" src={av('/seal-wax-280.webp')} srcset={avSet('/seal-wax-168.webp 168w, /seal-wax-280.webp 280w, /seal-wax.webp 420w')} sizes="(max-width: 760px) 100px, 15vw" alt="" width="160" height="152" /></div>
   </div>
-  <Footer lang={lang} top={top} />
+  <Footer lang={lang} />
 </section>
 
 <style>
@@ -28,16 +27,15 @@ const L = aboutLabels[lang];
      colonne 1 et la disponibilité en colonne 5 (les départs du pied de page) ; le bloc au milieu de la hauteur. Le cachet de
      cire n'est plus affiché au repos : il n'apparaît qu'au clic sur l'adresse (views/contact.ts en fait voler une copie depuis
      sa place, au-dessus de l'adresse, jusqu'au point cliqué). */
-  .last { --seal: calc(3 * var(--col) + 2 * var(--gut)); display: flex; flex-direction: column; }
+  .last { --seal: calc(5 * var(--col) + 4 * var(--gut)); display: flex; flex-direction: column; }
   .ct { flex: 1; align-content: center; row-gap: 0; padding-top: var(--head); padding-bottom: 48px; position: relative; }
-  .lab4 { grid-column: 1 / 5; margin-bottom: 24px; }
+  .lab4 { grid-column: 1 / 7; margin-bottom: 24px; }
   .mailp { grid-column: 1 / -1; } /* toute la largeur : l'adresse s'y ajuste (data-fit) */
   .mail { font-weight: 500; letter-spacing: -0.05em; white-space: nowrap; line-height: .85; font-size: calc((100vw - 2 * var(--m)) * .118); }
   .mail::after { height: 3px; bottom: -6px; }
   .links { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; margin-top: 32px; }
-  .links > * { grid-column: 1 / 9; } /* la disponibilité, sous l'adresse ; Instagram est dans « ailleurs », au pied de page */
+  .links > * { grid-column: 1 / 13; } /* la disponibilité, sous l'adresse ; Instagram est dans « ailleurs », au pied de page */
   /* une info, un seul endroit : l'adresse et la disponibilité sont au-dessus, le pied de page ne les répète pas */
-  .last :global(.ft .a) { visibility: hidden; }
   .seal-w { position: absolute; left: 50%; top: calc(var(--head) + 8px); translate: -50% 0; width: var(--seal); /* invisible : point de départ du vol */ visibility: hidden; pointer-events: none; }
   .seal-w .seal { display: block; width: 100%; height: auto; }
   @media (max-width: 760px) {

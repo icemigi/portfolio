@@ -1,12 +1,12 @@
 ---
 // Mode dev caché : taper « dev » n'importe où (ou ?dev dans l'adresse). Échap ou (fermer) pour quitter.
-// Grille 16 colonnes numérotées + ligne de base 8 px, panneau d'infos en direct (poids, requêtes, chargement, images par
+// Grille du site numérotée (24 colonnes, 4 sur téléphone : autant de bandes que --cols) + ligne de base 8 px, panneau d'infos en direct (poids, requêtes, chargement, images par
 // seconde, écran, point de rupture, mouvement réduit), et un inspecteur typo : au survol d'un texte, sa fonte, sa graisse,
 // son corps, son interlignage et son approche s'affichent près du curseur.
 const buildDate = new Date().toISOString().slice(0, 10);
 ---
 <div class="dev-grid" aria-hidden="true">
-  <div class="g">{Array.from({ length: 16 }, (_, i) => <span style={`--i:${i}`}><b>{String(i + 1).padStart(2, '0')}</b></span>)}</div>
+  <div class="g">{Array.from({ length: 24 }, (_, i) => <span style={`--i:${i}`}><b>{String(i + 1).padStart(2, '0')}</b></span>)}</div>
 </div>
 <aside class="dev-panel" aria-label="Dev mode" data-build={buildDate}>
   <p class="dev-title"><span>(dev mode)</span><button type="button" class="dev-close bp bx">fermer</button></p>
@@ -35,6 +35,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
   .dev-grid span { position: relative; background: rgba(255, 135, 22, .06); box-shadow: inset 1px 0 rgba(255, 135, 22, .4), inset -1px 0 rgba(255, 135, 22, .4);
     transform-origin: 50% 0; animation: dv-col .6s cubic-bezier(.2,.7,.2,1) backwards; animation-delay: calc(var(--i) * 30ms); }
   .dev-grid b { position: absolute; top: calc(var(--head) + 4px); left: 4px; font: 400 10px/1 var(--mono); color: var(--ac); }
+  @media (max-width: 760px) { .dev-grid span:nth-child(n + 5) { display: none; } } /* téléphone : 4 colonnes */
   @keyframes dv-col { from { transform: scaleY(0); } }
   @keyframes dv-in { from { opacity: 0; } }
   :global(html[data-dev]) .dev-panel { display: block; position: fixed; right: 16px; bottom: 16px; z-index: 100; width: min(300px, calc(100vw - 32px));
@@ -94,7 +95,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
     if (on) { html.setAttribute('data-dev', ''); fill(); t0 = performance.now(); frames = 0; if (!raf) raf = requestAnimationFrame(fps); addEventListener('pointermove', inspect, { passive: true }); }
     else { html.removeAttribute('data-dev'); cancelAnimationFrame(raf); raf = 0; removeEventListener('pointermove', inspect); tip.classList.remove('on'); hl?.classList.remove('dev-hl'); }
     store.set(on);
-    dispatchEvent(new CustomEvent('kk:sound', { detail: { name: 'dev', v: on ? 1 : -1 } }));
+    
   }
   if (new URLSearchParams(location.search).has('dev') || store.get()) {
     if (document.readyState === 'complete') toggle(true); else addEventListener('load', () => toggle(true));

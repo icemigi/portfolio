@@ -58,7 +58,8 @@ const raw: Piece[] = [
   { src: '/archive/130.webp', w: 1400, h: 1400, year: '2024', cat: C.logo },
   { src: '/archive/131.webp', w: 1400, h: 1400, year: '2024', cat: C.logo },
   { src: '/archive/26.webp', w: 1400, h: 1400, year: '2024', cat: C.logo },
-  { src: '/archive/30.webp', w: 1400, h: 314, year: '2024', cat: C.logo },
+  // retirée le 07/12 : source trop petite (moins de 320 px de haut), floue dans la bande — à remettre avec un fichier HD
+  // { src: '/archive/30.webp', w: 1400, h: 314, year: '2024', cat: C.logo },
   { src: '/archive/49.webp', w: 1400, h: 1400, year: '2024', cat: C.logo },
   { src: '/archive/132.webp', w: 1400, h: 1400, year: '2024', cat: C.illu },
   { src: '/archive/133.webp', w: 1400, h: 1400, year: '2024', cat: C.merch },
@@ -67,7 +68,8 @@ const raw: Piece[] = [
   { src: '/archive/138.webp', w: 1400, h: 1400, year: '2024', cat: C.cover },
   { src: '/archive/139.webp', w: 1400, h: 1400, year: '2024', cat: C.cover },
   { src: '/archive/140.webp', w: 1400, h: 1400, year: '2024', cat: C.cover },
-  { src: '/archive/38.webp', w: 1400, h: 305, year: '2024', cat: C.logo },
+  // retirée le 07/12 : source trop petite (moins de 320 px de haut), floue dans la bande — à remettre avec un fichier HD
+  // { src: '/archive/38.webp', w: 1400, h: 305, year: '2024', cat: C.logo },
   { src: '/archive/39.webp', w: 1400, h: 1071, year: '2024', cat: C.logo },
   { src: '/archive/43.webp', w: 1120, h: 1400, year: '2024', cat: C.merch },
   { src: '/archive/66.webp', w: 1400, h: 1400, year: '2024', cat: C.logo },
@@ -150,7 +152,8 @@ const raw: Piece[] = [
   { src: '/archive/101.webp', w: 990, h: 1400, year: '2021', cat: C.poster },
   { src: '/archive/60.webp', w: 1400, h: 1400, year: '2021', cat: C.poster },
   { src: '/archive/67.webp', w: 788, h: 1400, year: '2020', cat: C.merch },
-  { src: '/archive/68.webp', w: 772, h: 168, year: '2020', cat: C.merch },
+  // retirée le 07/12 : source trop petite (moins de 320 px de haut), floue dans la bande — à remettre avec un fichier HD
+  // { src: '/archive/68.webp', w: 772, h: 168, year: '2020', cat: C.merch },
   { src: '/archive/69.webp', w: 1400, h: 1400, year: '2020', cat: C.merch },
   { src: '/archive/70.webp', w: 1400, h: 1400, year: '2020', cat: C.merch },
   { src: '/archive/31.webp', w: 1400, h: 1400, year: '2020', cat: C.poster },

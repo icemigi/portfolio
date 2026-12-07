@@ -18,7 +18,7 @@ const POS = [[17, 38, 14, -6, 0.6], [40, 29, 15, 5, 1], [63, 39, 15, -3, 0.5], [
 ---
 <div class="page">
   <H class="ttl mono mu par" id={id}>{`${title} ${pad(projects.length)}`}</H>
-  <Scene items={projects.map((p) => ({ href: `/${lang}/work/${p.slug}/`, title: p[lang].title, object: p.object, wip: p.wip ? ui[lang].wip : undefined }))} pos={POS} />
+  <Scene items={projects.map((p) => ({ href: `/${lang}/work/${p.slug}/`, title: p[lang].title, object: p.object}))} pos={POS} />
   <div class="mindex g"><div class="mlist"><ProjectRows lang={lang} /></div></div>
 </div>
 

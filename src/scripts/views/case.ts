@@ -5,7 +5,7 @@
 import { navigate } from 'astro:transitions/client';
 import { onPage } from '../page';
 import { screens } from '../screens';
-import { letters, reduced } from '../motion';
+import { reduced } from '../motion';
 
 const CASE = /^\/(fr|en)\/work\/([^/]+)\/$/, STAGE = /^\/(fr|en)\/(work\/)?$/;
 // retour vers la scène (page Projets ou accueil) : l'objet de la page de garde repart à sa place sur la scène — le nom est posé
@@ -85,7 +85,6 @@ onPage('.screens-host.case', (ctx) => {
 
     // arrivée par « Projet suivant » : le titre a voyagé jusqu'à sa place (transition nommée) ; le reste de la page de garde
     // s'écrit derrière lui
-    if (arriving) letters(api.el(0), 650);
 
     // arrivée par la molette depuis le projet précédent : l'élan du geste qui a ouvert la page ne doit pas faire sauter
     // la page de garde. La molette est ignorée tant que ce geste dure (au moins 0,9 s, puis jusqu'à 0,25 s de calme).
@@ -151,7 +150,7 @@ onPage('.screens-host.case', (ctx) => {
       if (reduced()) return; // pas d'ouverture automatique : l'anneau s'ouvre au clic
       fill = arc.animate([{ strokeDashoffset: 339.3 }, { strokeDashoffset: 0 }], { duration: RING, easing: 'linear', fill: 'forwards' });
       if (document.hidden) fill.pause();
-      dispatchEvent(new CustomEvent('kk:sound', { detail: 'ring' }));
+      
       fill.onfinish = open;
     };
     host.addEventListener('screens:enter', (e) => { if ((e as CustomEvent).detail.index === last) start(); });
@@ -282,7 +281,7 @@ onPage('.screens-host.case', (ctx) => {
           const c = (g as SVGGElement).dataset.c!, x = +(g as SVGGElement).dataset.x!, href = use.getAttribute('href')!, font = g.closest<SVGElement>('svg')!.dataset.font!;
           const adv = ADV[font], pool = Object.keys(adv);
           busy.add(g);
-          dispatchEvent(new CustomEvent('kk:sound', { detail: 'key' }));
+          
           let t = 0, last = '';
           const tick = () => {
             if (t >= 300) { use.setAttribute('href', href); use.setAttribute('x', String(x)); ctx.timeout(() => busy.delete(g), 120); return; }

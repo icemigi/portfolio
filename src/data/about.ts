@@ -5,18 +5,14 @@ export type Vig = { src: string; label: { en: string; fr: string }; logo?: boole
 
 // Accueil, écran 2 : la phrase des services, sans vignette.
 export const homeServices = {
-  fr: 'Je dessine des lettres{m:beaucoup}, des\u00a0identités\u00a0et\u00a0des\u00a0visuels, et\u00a0je\u00a0code\u00a0le\u00a0reste{m:ce site, par exemple}, pour\u00a0des\u00a0artistes, des\u00a0marques et\u00a0des\u00a0studios{m:et pour moi, le dimanche}.',
-  en: 'I draw letters{m:a lot}, identities\u00a0and\u00a0visuals, and\u00a0I\u00a0code\u00a0the\u00a0rest{m:this site, for example}, for\u00a0artists, brands and\u00a0studios{m:and myself, on Sundays}.',
+  fr: 'Je dessine des lettres, des\u00a0identités\u00a0et\u00a0des\u00a0visuels, et\u00a0je\u00a0code\u00a0le\u00a0reste, pour\u00a0des\u00a0artistes, des\u00a0marques et\u00a0des\u00a0studios.',
+  en: 'I draw letters, identities\u00a0and\u00a0visuals, and\u00a0I\u00a0code\u00a0the\u00a0rest, for\u00a0artists, brands and\u00a0studios.',
 };
-// Anneau d'images autour du texte des services (accueil) : fichiers de /public/ring/ (16/9, écrits par tools/ring.mjs
-// depuis assets/roue ; .mp4 : boucles du Lab écrites par tools/lab-reel.mjs). null = emplacement à remplir (gris, numéroté).
-// Autant d'emplacements que d'entrées.
-export const homeRing: (string | null)[] = ['anim-simple.webp', null, 'bms.webp', 'lab-matrice.mp4', null, 'music.webp', null, 'sa.mp4', null, 'lab-lettres.mp4', 'bms2.webp', null];
 
 // À propos — 4 écrans
 export const aboutIntro = {
-  fr: "Designer et directeur\u00a0artistique à\u00a0Paris{m:et à distance}. Je\u00a0passe\u00a0mes\u00a0journées devant\u00a0un\u00a0écran{m:et quelques nuits}, mais\u00a0les\u00a0bonnes\u00a0idées viennent\u00a0d'ailleurs, des choses {door} que j'aime{m:vas-y, ouvre}.",
-  en: "Designer and art\u00a0director in\u00a0Paris{m:and remote}, I\u00a0spend\u00a0my\u00a0days in\u00a0front\u00a0of\u00a0a\u00a0screen{m:coffee helps}, and\u00a0the\u00a0good\u00a0ideas come\u00a0from\u00a0elsewhere: the things {door} I love{m:go on, open it}.",
+  fr: "Designer et directeur\u00a0artistique à\u00a0Paris. Je\u00a0passe\u00a0mes\u00a0journées devant\u00a0un\u00a0écran, mais\u00a0les\u00a0bonnes\u00a0idées viennent\u00a0d'ailleurs, des choses {door} que j'aime.",
+  en: "Designer and art\u00a0director in\u00a0Paris, I\u00a0spend\u00a0my\u00a0days in\u00a0front\u00a0of\u00a0a\u00a0screen, and\u00a0the\u00a0good\u00a0ideas come\u00a0from\u00a0elsewhere: the things {door} I love.",
 };
 
 export const services = {
@@ -39,8 +35,8 @@ export const services = {
 // Chaque fanion a sa longueur (tools/fanions.py écrit les dessins). Au survol : nom du logiciel, et dessous, ce à quoi il me sert.
 // Ordre : suite de couleurs (vert, noirs, bleus et blanc, rouges) ; deux voisins n'ont jamais la même forme ni le même motif.
 export const stack = {
-  fr: "Les armes que je dégaine le plus{m:et celles que j'aiguise encore}, de quoi tenir un siège{m:ou une deadline}.",
-  en: "The weapons I draw the most{m:and the ones I'm still sharpening}, enough to hold a siege{m:or a deadline}.",
+  fr: "Les armes que je dégaine le plus, de quoi tenir un siège.",
+  en: "The weapons I draw the most, enough to hold a siege.",
 };
 export const stackBanners = [
   { id: 'glyphs', name: 'Glyphs', mark: 'mk-glyphs.svg', note: { fr: 'je dessine mes caractères, du croquis au fichier de fonte', en: 'I draw my typefaces, from sketch to font file' } },

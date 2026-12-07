@@ -111,8 +111,6 @@ onPage('[data-likes]', (ctx) => {
   const mc = MouseConstraint.create(engine, { mouse, constraint: { stiffness: 0.1, damping: 0.06, render: { visible: false } } });
   Composite.add(engine.world, mc);
   let down = { x: 0, y: 0, t: 0 };
-  Events.on(mc, 'startdrag', () => dispatchEvent(new CustomEvent('kk:sound', { detail: 'pick' })));
-  Events.on(mc, 'enddrag', () => dispatchEvent(new CustomEvent('kk:sound', { detail: 'drop' })));
   stage.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
   stage.addEventListener('pointerup', (e) => {
     if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6 || performance.now() - down.t > 400) return;
@@ -127,7 +125,7 @@ onPage('[data-likes]', (ctx) => {
     cur.x = (e.clientX / W) * 2 - 1; cur.y = (e.clientY / H) * 2 - 1;
     const hit = Query.point(items.map((it) => it.body), { x: e.clientX, y: e.clientY })[0];
     const id = hit ? hit.kk : null;
-    if (id && id !== hovered) dispatchEvent(new CustomEvent('kk:sound', { detail: 'hover' }));
+    
     hovered = id; stage.style.cursor = id ? 'grab' : '';
   });
 

@@ -4,7 +4,8 @@
 // libérée (contexte WebGL rendu) seulement quand il quitte vraiment le document.
 import { onPage, scope, type Ctx } from '../page';
 import { reduced } from '../motion';
-import { FLAME } from '../torch';
+import { tick } from '../smooth';
+const FLAME = { x: 3, y: -14 };   // point de lumière, au-dessus de la pointe du curseur (px) — ex-flamme du mode nuit, retirée le 07/12
 
 const live = new Map<HTMLElement, ReturnType<typeof scope>>();
 document.addEventListener('astro:after-swap', () => live.forEach((s, fig) => { if (!fig.isConnected) { s.dispose(); live.delete(fig); } }));
@@ -34,7 +35,7 @@ onPage('[data-p3d]', (page) => {
   const INTRO = 1500, INTRO_AT = 380, YAW = 0.38, PITCH = -0.12;   // ms, ms après l'apparition de l'écran, radians (~22°, ~-7°)
 
   const KNIGHT_VS = `#version 300 es
-    in vec2 aUV; uniform mat4 uMVP; uniform highp sampler2D uGeo; uniform float uRelief, uAspect, uFocus;
+    in vec2 aUV; uniform mat4 uMVP; uniform highp sampler2D uGeo; uniform sampler2D uNrm; uniform float uRelief, uAspect, uFocus;
     out vec2 vUV; out float vZ;
     float dep(ivec2 p, ivec2 s) {
       vec4 g = texelFetch(uGeo, clamp(p, ivec2(0), s - 1), 0);
@@ -46,7 +47,10 @@ onPage('[data-p3d]', (page) => {
       return mix(mix(dep(i, s), dep(i + ivec2(1, 0), s), t.x), mix(dep(i + ivec2(0, 1), s), dep(i + ivec2(1, 1), s), t.x), t.y);
     }
     void main() {
-      vUV = aUV; vZ = (depthAt(aUV) - uFocus) * uRelief;
+      // visage, cheveux, sourcils (masque B de la carte des pentes) : presque plats. La profondeur est trop grossière
+      // (520 px) pour des traits : en relief, ils paraissaient moulés, « en plastique ». L'armure et le cadre gardent tout leur relief.
+      float face = textureLod(uNrm, aUV, 0.).b;
+      vUV = aUV; vZ = (depthAt(aUV) - uFocus) * uRelief * mix(1., .22, face);
       gl_Position = uMVP * vec4((aUV.x - .5) * uAspect, .5 - aUV.y, vZ, 1.);
     }`;
   const KNIGHT_FS = `#version 300 es
@@ -76,8 +80,10 @@ onPage('[data-p3d]', (page) => {
       float dif = max(dot(n, Lf), 0.), spf = pow(max(dot(n, normalize(Lf + vec3(0, 0, 1))), 0.), 48.) * metal;
       // pénombre de la pièce (le portrait reste lisible partout) + la flamme, qui porte assez loin pour éclairer tout le buste
       // la peau prend une lumière enveloppante (la forme reste, sans ombres dures dans les traits)
-      float difN = mix(dif, .55 + .45 * dif, face);
-      vec3 night = rgb * (vec3(.20, .19, .21) + warm * 1.5 * att * difN) + warm * uSpec * 2.2 * spf * att;
+      // sur la peau : lumière plus enveloppante et moins orangée (la teinte de la photo reste, elle ne vire pas à la cire)
+      float difN = mix(dif, .7 + .3 * dif, face);
+      vec3 tint = mix(warm, vec3(1., .88, .76), face);
+      vec3 night = rgb * (vec3(.20, .19, .21) + tint * 1.4 * att * difN) + warm * uSpec * 2.2 * spf * att;
       rgb = mix(day, min(night, 1.), uNight);
       o = vec4(rgb * c.a, c.a);
     }`;
@@ -221,7 +227,9 @@ onPage('[data-p3d]', (page) => {
     let flip: { t0: number; from: number; to: number; swapped: boolean } | null = null;
 
     const FOV = (20 * Math.PI) / 180, DIST = 0.5 / Math.tan(FOV / 2);
-    const kick = () => { if (!raf && ready) raf = ctx.raf(draw); };
+    // une image demandée = dessinée au prochain battement de l'horloge unique du site (smooth.ts)
+    const kick = () => { if (ready) raf = 1; };
+    ctx.cleanup(tick(() => { if (raf) { raf = 0; draw(performance.now()); } }));
     kickRef = kick;
     const draw = (t: number) => {
       raf = 0;
@@ -306,7 +314,7 @@ onPage('[data-p3d]', (page) => {
     addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch') return;
       const r = fig.getBoundingClientRect();
-      cand.tx = (e.clientX + FLAME.x - r.left) / r.width; cand.ty = (e.clientY + FLAME.y - r.top) / r.height;   // la flamme de la torche
+      cand.tx = (e.clientX + FLAME.x - r.left) / r.width; cand.ty = (e.clientY + FLAME.y - r.top) / r.height;   // la lumière suit le curseur
       tgt.x = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (innerWidth / 2)));
       tgt.y = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (innerHeight / 2)));
       lastMove = performance.now(); kick();
@@ -331,7 +339,7 @@ onPage('[data-p3d]', (page) => {
       const to = 1 - face;
       loadFace2().then(() => {
         flip = { t0: performance.now(), from: face, to, swapped: false }; face = to; kick();
-        dispatchEvent(new CustomEvent('kk:sound', { detail: 'flip' }));
+        
       });
     };
     // le portrait laisse passer la souris (les lettres dessous réagissent) : on teste sa zone au clic

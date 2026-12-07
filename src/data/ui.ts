@@ -22,6 +22,8 @@ export const ui = {
     cv: 'CV >_',
     top: 'Top',
     available: 'Roles & commissions — Paris & remote',
+    availShort: 'available — paris & remote',        // bas de l'écran, colonne de l'heure (barre)
+    sound: 'sound', light: 'light', dark: 'dark',
     scroll: 'Scroll',
     notFound: 'This page does not exist.',
     backHome: 'Back home',
@@ -53,6 +55,8 @@ export const ui = {
     cv: 'CV >_',
     top: 'Haut',
     available: 'Postes et missions — Paris et à distance',
+    availShort: 'disponible — paris et à distance', // bas de l'écran, colonne de l'heure (barre)
+    sound: 'son', light: 'clair', dark: 'sombre',
     scroll: 'Défiler',
     notFound: "Cette page n'existe pas.",
     backHome: "Retour à l'accueil",

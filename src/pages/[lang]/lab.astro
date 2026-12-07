@@ -34,7 +34,6 @@ const DESC = fr ? 'Le Lab de kerningkastle : expériences typographiques et gén
               <a class="row" href={x.href} data-own-sound data-astro-reload data-id={x.id} data-cover={av(`/lab/covers/${x.id}.webp`)} data-live={x.live} {...loop(x.id)}>
                 <span class="n mono mu">{pad(i + 1)}</span>
                 <span class="t t28">{x.title}</span>
-                {x.wip && <span class="wip">{t.wip}</span>}
                 <span class="c mono mu">{x.cat.toLowerCase()}</span>
               </a>
             </li>
@@ -48,17 +47,15 @@ const DESC = fr ? 'Le Lab de kerningkastle : expériences typographiques et gén
 </Base>
 
 <style>
-  .lb .in { min-height: 100%; align-content: center; padding-top: var(--head); }
+  .lb .in { min-height: 100%; align-content: center; padding-top: calc(var(--head) + 56px); }   /* la liste ne passe jamais sous le libellé « lab » */
   .lb .lab { position: absolute; left: var(--m); top: calc(var(--head) + 16px); margin: 0; }
   .ll { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; }
   .row { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gut); align-items: baseline; padding: 10px 0; }
-  .row .n { grid-column: 1 / 4; font-size: 11px; }
-  .row .t { grid-column: 4 / 10; }
-  /* pièce en travaux (style .wip global) : sa place dans la grille */
-  .row .wip { grid-column: 10 / 13; justify-self: start; }
-  .row .c { grid-column: 13 / 17; justify-self: end; font-size: 11px; }
-  .row :is(.t, .n, .c, .wip) { transition: opacity .3s var(--out), transform .35s var(--out); }
-  @media (hover: hover) { .ll:hover .row:not(:hover) :is(.t, .n, .c, .wip) { opacity: .35; } }
+  .row .n { grid-column: 1 / 6; }
+  .row .t { grid-column: 6 / 15; }
+  .row .c { grid-column: 19 / 25; justify-self: end; }
+  .row :is(.t, .n, .c) { transition: opacity .3s var(--out), transform .35s var(--out); }
+  @media (hover: hover) { .ll:hover .row:not(:hover) :is(.t, .n, .c) { opacity: .35; } }
   .row:focus-visible { outline: 1px solid var(--ac); outline-offset: 4px; }
 
   /* aperçu : un écran entier réduit (lab.ts le place et l'agrandit) */
@@ -79,7 +76,6 @@ const DESC = fr ? 'Le Lab de kerningkastle : expériences typographiques et gén
     .lb .in { padding-top: calc(var(--head) + 56px); }
     .row .n { grid-column: 1 / 2; }
     .row .t { grid-column: 2 / 5; }
-    .row .wip { grid-column: 2 / 5; }
     .row .c { grid-column: 2 / 5; justify-self: start; }
   }
 </style>

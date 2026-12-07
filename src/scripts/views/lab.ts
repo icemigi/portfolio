@@ -75,10 +75,10 @@ onPage('[data-lablist]', (ctx) => {
   list.addEventListener('click', (e) => {
     const row = (e.target as Element).closest<HTMLAnchorElement>('.row');
     if (!row) return;
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button || reduced() || !pv.classList.contains('on')) { dispatchEvent(new CustomEvent('kk:sound', { detail: 'nav' })); return; } // simple lien : le son d'un lien
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button || reduced() || !pv.classList.contains('on')) { return; } // simple lien : le son d'un lien
     e.preventDefault();
     opening = true; cancelAnimationFrame(raf); raf = 0;
-    dispatchEvent(new CustomEvent('kk:sound', { detail: 'zoom' }));
+    
     pv.animate([{ transform: pv.style.transform }, { transform: 'translate(0, 0) rotate(0deg) scale(1)' }], { duration: 650, easing: EASE_SLIDE, fill: 'forwards' })
       .finished.then(() => { location.href = row.href; });
   });

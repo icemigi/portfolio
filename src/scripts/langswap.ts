@@ -5,13 +5,12 @@
 // bloc dans le même ordre ; le même document sert ensuite à la navigation (pas de second téléchargement).
 import { navigate } from 'astro:transitions/client';
 import { reduced, settle, stopScrambles } from './motion';
-import { initParens } from './parens';
 import { initTie } from './tie';
 import { screens } from './screens';
 
 const BLOCK = 'h1, h2, h3, h4, p, dt, dd, li, figcaption, label';   // blocs de texte
 const INLINE = 'a, button';                                           // liens et boutons hors de tout bloc
-const SKIP = '.vi, .door, svg, canvas, .sr, script, style, .p3d, img, video, iframe, .more-arrow, [data-clock]';
+const SKIP = '.vi, .door, svg, canvas, .sr, script, style, .p3d, img, video, iframe, [data-clock-head]';
 const POOL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789&?!@#%*+=/§¶<>';
 const D = 620, W = 10, STAGGER = 35; // durée d'un bloc, largeur de la vague (caractères), décalage entre blocs
 
@@ -144,7 +143,6 @@ document.addEventListener('click', (e) => {
     settle(document.documentElement);
     document.getAnimations().forEach((an) => { const t = (an.effect as KeyframeEffect | null)?.target as Element | null; if (t?.closest?.('.ch, .note, .parenthesis-reveal, .bp, .mono, [data-screens]')) try { an.finish(); } catch { /* animation sans fin */ } });
     const doc = new DOMParser().parseFromString(html, 'text/html');
-    initParens(doc); // mêmes apartés isolés que sur la page affichée
     initTie(doc.body); // mêmes petits mots liés : les lignes se coupent déjà comme sur la page d'arrivée (rien ne saute)
     // même écran (même rang parmi les écrans de la page) et même menu
     const here = document.querySelectorAll('[data-screens] > .scr'), there = doc.querySelectorAll('[data-screens] > .scr');
@@ -156,7 +154,7 @@ document.addEventListener('click', (e) => {
       ...(idx >= 0 && there[idx] ? prepare(blocks(scr!), blocks(there[idx])) : []),
     ];
     if (!jobs.length) { go(html); return; }
-    dispatchEvent(new CustomEvent('kk:sound', { detail: { name: 'letters', at: 0, span: D / 1000 } }));
+    
     run(jobs, () => go(html));
   });
 }, { capture: true });

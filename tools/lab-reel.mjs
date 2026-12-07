@@ -82,17 +82,4 @@ await reel('lab-matrice', '/lab/ascii/index.html?lang=fr', { secs: 8, z: 1.8, in
   };
 });
 
-// Lettres qui poussent : « kern » déjà poussé, sur fond noir ; les cellules vivent, le rendu passe de la trame aux lignes puis aux pixels
-await reel('lab-lettres', '/lab/physarum/index.html?lang=fr', { secs: 9, z: 1, states: ['trame', 'lignes', 'pixels'] }, () => {
-  noLoop(); dispatchEvent(new CustomEvent('kk:theme', { detail: { night: true } }));
-  currentText = 'kern'; typedWord = true; updateMaskSource();
-  for (let i = 0; i < 500; i++) redraw();
-}, () => {
-  window.reel = {
-    tick: () => redraw(),
-    apply: (r) => { RENDER = r; },
-    again: () => renderToPixels(),                  // même instant, autre rendu
-  };
-});
-
 await b.close();

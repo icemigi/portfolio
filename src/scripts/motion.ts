@@ -5,12 +5,18 @@ export const EASE_OUT = 'cubic-bezier(.2,.7,.2,1)';
 
 // Texte non animé : vignettes, menus, médias, champs (essai huyml, 04/12 : « tout doit avoir la même anim de texte » — les
 // libellés Geist Mono et les boutons « (…) + » s'écrivent désormais lettre à lettre, comme le reste).
-const SKIP = '.vi, .door, .ph, .s1-late, header, nav, svg, canvas, iframe, input, textarea, [contenteditable], [data-still], .sr, script, style';
+// .t56 : les grands textes ont leur propre animation, mot à mot au défilement (words.ts) — jamais deux à la fois
+const SKIP = '.vi, .door, .ph, .s1-late, header, nav, svg, canvas, iframe, input, textarea, [contenteditable], [data-still], .sr, script, style, .t56';
+
+// Ménage du 07/12 : l'écriture lettre à lettre est réservée aux grands titres (28 px et plus) ; le texte courant, les
+// libellés et les boutons s'affichent tels quels (avec le fondu de leur écran)
+const BIG = 28;
+const big = (el: Element) => parseFloat(getComputedStyle(el).fontSize) >= BIG;
 
 function textNodes(root: Element, extraSkip?: string) {
   const skip = extraSkip ? `${SKIP}, ${extraSkip}` : SKIP;
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-    acceptNode: (n) => (n.nodeValue && n.nodeValue.trim() && !n.parentElement?.closest(skip) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
+    acceptNode: (n) => (n.nodeValue && n.nodeValue.trim() && !n.parentElement?.closest(skip) && big(n.parentElement!) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
   });
   const out: Text[] = [];
   while (w.nextNode()) out.push(w.currentNode as Text);
@@ -62,7 +68,6 @@ export function resetMotion() { stopScrambles(); pending.clear(); }
 // de partir seuls, et aucun son n'est joué ; ensuite, chaque mélange se rend à l'instant demandé (avant ou arrière).
 type Scr = { render: (t: number) => void; end: number };
 let SCRUB: Scr[] | null = null;
-let MUTE = false;
 // Mélange de lettres : chaque lettre passe par des signes tirés au hasard (calculés d'avance), puis se fixe. render(t) affiche
 // l'état à l'instant t (ms depuis le départ) : joué seul, une horloge l'appelle à chaque image ; piloté, le défilement l'appelle.
 function scramble(chars: HTMLElement[], delay: number, R: typeof SCR = SCR): () => void {
@@ -194,9 +199,6 @@ export function letters(root: Element, delay = 300, extraSkip?: string): number 
   const stopText = () => stops.forEach((f) => f());
   const stopScramble = named.length ? scramble(named, delay) : null;
   const written = Math.max(notesEnd, delay + k * step); // dernière lettre posée, apartés compris
-  // le son suit les lettres une à une (22/11) : chaque lettre, aparté ou lettre de titre a son instant exact, programmé sur
-  // l'horloge audio (sound.ts, « seq ») ; l'apparition pilotée par le défilement (revealScrub) joue les mêmes repères en direct
-  if (!MUTE) dispatchEvent(new CustomEvent('kk:sound', { detail: { name: 'seq', ev: letterCues(root) } }));
   const textEnd = written + 300;
   // les parenthèses du texte courant s'écrivent à leur place dans la cascade, comme le reste du texte
   const end = textEnd;
@@ -216,7 +218,7 @@ export function letters(root: Element, delay = 300, extraSkip?: string): number 
 // Ce que les lettres ne couvrent pas (cachet, heure de Paris réécrite par l'horloge) (essai huyml, 04/12) : chacun
 // entre dans la cascade à l'instant où s'écrit la lettre qui le précède dans la page — le libellé d'en-tête au départ, les
 // liens et le pied de page au fil du texte —, en fondu avec une légère montée. À appeler après letters() (lettres datées).
-const INLINE = '.seal-w, [data-clock] p';
+const INLINE = '.seal-w';
 function fadeInline(root: Element, start: number) {
   if (reduced()) return;
   const items = [...root.querySelectorAll<HTMLElement>(INLINE)];
@@ -287,45 +289,12 @@ export function reveal(frame: Element, delay = 300, extraSkip?: string) {
   return end;
 }
 
-// Repères sonores d'une apparition (22/11) : [instant ms, genre]. Lettres du texte (début de mot : « word », sinon « type »),
-// apartés (« note »), lettres du titre (« name ») ; et, lus sur les animations posées : vignettes (« pop »), images masquées
-// (« reveal », avec leur durée), libellés mono (« label »).
-type Cue = [number, string, number?];
-function letterCues(root: Element): Cue[] {
-  const out: Cue[] = [];
-  // début de mot : un blanc entre la lettre précédente et celle-ci (les lettres sont parfois découpées une à une ailleurs, hola.ts :
-  // on lit le texte qui les sépare plutôt que leur parent)
-  const r = document.createRange();
-  let prev: Element | null = null;
-  root.querySelectorAll<HTMLElement>('.ch[data-d], .ch[data-n]').forEach((c) => {
-    let w = !prev;
-    if (prev) { r.setStartAfter(prev); r.setEndBefore(c); w = /\s/.test(r.toString()); }
-    prev = c;
-    if (c.dataset.n) { out.push([+c.dataset.n, 'name']); return; }
-    out.push([+c.dataset.d!, c.closest('.note, .ap') ? 'note' : w ? 'word' : 'type']);
-  });
-  return out.sort((a, b) => a[0] - b[0]);
-}
-function animCues(anims: Animation[]): Cue[] {
-  const out: Cue[] = [];
-  for (const a of anims) {
-    const fx = a.effect as KeyframeEffect | null, el = fx?.target as Element | null;
-    if (!fx || !el || el.classList.contains('ch')) continue;
-    const { delay = 0, duration } = fx.getTiming(), d = Number(duration) || 0;
-    if (el.matches('.vi, .door')) out.push([+delay, 'pop']);
-    else if (el.matches('img.md')) out.push([+delay, 'reveal', d]);
-    else if (el.matches('.mono, .seal-w')) out.push([+delay, 'label']);
-  }
-  return out;
-}
-const cue = (name: string, o: object = {}) => dispatchEvent(new CustomEvent('kk:sound', { detail: { name, ...o } }));
-
 // Apparition pilotée par le défilement (14/11, comme le suivi de progression de Locomotive) : la même chorégraphie que
 // reveal(), préparée à l'arrêt ; set(t) la place à l'instant t (0 → total), dans un sens comme dans l'autre (rembobinage).
 export function revealScrub(frame: Element) {
-  const prev = SCRUB; SCRUB = []; MUTE = true;
+  const prev = SCRUB; SCRUB = [];
   let end = 0;
-  try { end = reveal(frame, 0); } finally { MUTE = false; }
+  end = reveal(frame, 0);
   const scr = SCRUB!; SCRUB = prev;
   // images (études de cas) : elles se découvrent de bas en haut sous leur masque, avec une légère échelle, l'une après l'autre ;
   // pilotées comme le texte, elles se recouvrent en remontant
@@ -337,22 +306,7 @@ export function revealScrub(frame: Element) {
   const anims = own(frame);
   anims.forEach((a) => a.pause());
   const total = Math.max(end, ...scr.map((x) => x.end), ...anims.map((a) => Number(a.effect?.getComputedTiming().endTime) || 0));
-  // son (22/11) : à chaque image, les repères franchis depuis l'image précédente sonnent — en avant, chacun le sien (au plus un
-  // de chaque genre par image) ; à l'envers (rembobinage), un frottement léger ; un saut (remise à zéro, retour à la fin) se tait
-  const cues = [...letterCues(frame), ...animCues(anims)].sort((a, b) => a[0] - b[0]);
-  let was = 0;
-  const sound = (v: number) => {
-    const from = was; was = v;
-    if (v === from || Math.abs(v - from) > 260 || !cues.length) return;
-    if (v < from) { if (cues.some(([t]) => t > v && t <= from)) cue('rewind'); return; }
-    const hit = new Map<string, Cue[]>();
-    for (const c of cues) { if (c[0] > v) break; if (c[0] > from || (from === 0 && c[0] === 0)) hit.set(c[1], [...(hit.get(c[1]) || []), c]); }
-    if (hit.has('word')) cue('word'); else if (hit.has('type')) cue('type');
-    for (const k of ['note', 'name', 'label']) if (hit.has(k)) cue(k);
-    hit.get('pop')?.slice(0, 2).forEach((_, i) => cue('pop', { at: i * 0.03 }));
-    const rv = hit.get('reveal'); if (rv) cue('reveal', { span: (rv[0][2] || 700) / 1000 });
-  };
-  const set = (t: number) => { const v = Math.max(0, Math.min(total, t)); anims.forEach((a) => { a.currentTime = v; }); scr.forEach((x) => x.render(v >= total ? Infinity : v)); sound(v); };
+  const set = (t: number) => { const v = Math.max(0, Math.min(total, t)); anims.forEach((a) => { a.currentTime = v; }); scr.forEach((x) => x.render(v >= total ? Infinity : v)); };
   set(0);
   // text : instant où la dernière lettre apparaît (sans les finitions du mélange) — le rembobinage part de là
   const last = Math.max(0, ...[...frame.querySelectorAll<HTMLElement>('.ch[data-d]')].map((c) => +c.dataset.d!));

@@ -1,0 +1,84 @@
+---
+// Projets (accueil et page Projets, 07/12) : projets et pièces du Lab ne font qu'une catégorie — leurs objets mêlés, en grille
+// simple (quatre par rangée, en attendant mieux) ; ils respirent un peu (views/pline.ts). Sous chacun : numéro, nom, catégorie.
+// Un clic ouvre l'étude ou la pièce. Téléphone : deux par rangée.
+import sharp from 'sharp';
+import ObjectShape from './ObjectShape.astro';
+import { pad, type Lang } from '../data/ui';
+import { projects } from '../data/projects';
+import { rooms, labApps } from '../data/lab';
+import { av } from '../data/avif';
+import { photos } from '../data/objects';
+interface Props { lang: Lang; id: string; heading?: 'h1' | 'h2' }
+const { lang, id, heading = 'h2' } = Astro.props;
+const H = heading;
+const fr = lang === 'fr';
+// gabarits harmonieux (07/12) : chaque objet montre la même surface (celle d'un disque de côté --S), quelle que
+// soit sa forme et le vide autour de lui dans sa photo détourée. La part réellement couverte de la photo (c, lue dans son
+// canal alpha) donne sa largeur : largeur = côté × √(π/4 × proportion / c)
+const cover = async (src: string) => {
+  const { data, info } = await sharp(`public${src}`).ensureAlpha().extractChannel(3).raw().toBuffer({ resolveWithObject: true });
+  let n = 0; for (let i = 0; i < data.length; i++) if (data[i] > 128) n++;
+  return n / (info.width * info.height);
+};
+const proj = await Promise.all(projects.map(async (p) => {
+  const ph = photos[p.object], r = ph ? ph[1] / ph[2] : 1, c = ph ? await cover(ph[0]) : .6;
+  return { title: p[lang].title, href: `/${lang}/work/${p.slug}/`, kind: p.object, sq: Math.sqrt((Math.PI / 4) * r / c), cat: p[lang].short.toLowerCase(), lab: false };
+}));
+const lab = [
+  ...rooms.map((r) => ({ id: r.id, cat: r[lang].cat.toLowerCase(), title: r[lang].title.replace(/ — .*$/, ''), href: r.kind === 'embed' && r.src ? `${r.src}?lang=${lang}` : `/${lang}/lab/${r.id}/` })),
+  ...labApps.map((a) => ({ id: a.id, cat: a[lang].cat.toLowerCase(), title: a[lang].title, href: `${a.src}?lang=${lang}` })),
+].filter((e) => !proj.some((p) => p.title === e.title));
+// mêlés, sans séparation (07/12) : un projet, une pièce du Lab, et ainsi de suite
+type It = { title: string; href: string; cat: string; lab: boolean; kind?: (typeof proj)[number]['kind']; sq: number; id?: string; src?: string; w?: number; h?: number };
+const all: It[] = [];
+// pièces du Lab : un objet chacune (public/lab/objects/, provisoires, générés le 07/12 en attendant ses propres photos ou
+// rendus), au même gabarit que les objets des projets
+const labObjs = await Promise.all(lab.map(async (e) => {
+  const src = `/lab/objects/${e.id}.webp`, m = await sharp(`public${src}`).metadata(), r = (m.width ?? 1) / (m.height ?? 1);
+  return { ...e, lab: true, src: av(src), w: m.width, h: m.height, sq: Math.sqrt((Math.PI / 4) * r / await cover(src)) };
+}));
+for (let i = 0; i < Math.max(proj.length, labObjs.length); i++) { if (proj[i]) all.push(proj[i]); if (labObjs[i]) all.push(labObjs[i]); }
+---
+<div class="pl" data-pline>
+  <div class="pl-in g">
+    <H class="pl-lab" id={id}><span class="mu">{fr ? 'projets' : 'work'}</span> {pad(all.length)}</H>
+    <ol class="pl-row" data-pl-row>
+      {all.map((e, i) => (
+        <li class="pl-it obj"><a href={e.href}>
+          <span class="pl-v" data-bob={i} style={`--sq:${e.sq.toFixed(4)}`}>
+            {e.kind ? <ObjectShape kind={e.kind} /> : <img class="shape" src={e.src} width={e.w} height={e.h} alt="" loading="lazy" decoding="async" draggable="false" />}
+          </span>
+          <span class="pl-c"><span class="n">{pad(i + 1)}</span><span class="tt">{e.title}</span></span>
+          <span class="pl-m">{e.cat}</span>
+        </a></li>
+      ))}
+    </ol>
+  </div>
+</div>
+
+<style>
+  /* layout simple (07/12, en attendant) : une grille régulière, quatre objets par rangée (six colonnes chacun), même gabarit
+     pour tous, légende dessous ; pas d'épinglage ni de défilement horizontal */
+  .pl-in { padding-top: var(--sec); padding-bottom: var(--sec); row-gap: 40px; }
+  :global(.screens-host > .scr:first-child) .pl-in { padding-top: calc(var(--head) + var(--sec) * .6); }   /* page Projets : sous le menu */
+  .pl-lab { grid-column: 1 / -1; margin: 0; font: 12px/16px var(--sans); letter-spacing: var(--track); font-weight: 400; font-variant-numeric: tabular-nums; }
+  .pl-row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gut); row-gap: 72px;
+    align-items: end; margin: 0; padding: 0; list-style: none; }
+  .pl-it a { display: flex; flex-direction: column; align-items: center; color: inherit; }
+  .pl-v { display: block; }
+  /* même gabarit pour tous : chaque objet montre la même surface (celle d'un disque de côté --S), quelle que soit sa forme ;
+     bornes : un objet très allongé (fanion, pin's) ne dépasse pas 1,45 × --S en largeur ni 1,25 × --S en hauteur */
+  .pl-row { --S: min(calc(3 * var(--col) + 2 * var(--gut)), 24vh); }
+  .obj .pl-v { width: min(calc(var(--S) * var(--sq, 1)), calc(var(--S) * 1.45)); display: flex; justify-content: center; }
+  .obj .pl-v :global(.shape) { width: auto !important; max-width: 100%; max-height: calc(var(--S) * 1.25); }
+  .pl-v :global(.shape) { display: block; width: 100%; height: auto; filter: drop-shadow(0 18px 22px rgba(0, 0, 0, .14)); }
+  /* légende dans le ton du site : numéro en gris, nom à l'encre, 12 px ; l'orange seulement au survol */
+  .pl-c { display: flex; gap: 10px; margin-top: 18px; font: 12px/16px var(--sans); letter-spacing: var(--track); white-space: nowrap; transition: color .2s; }
+  .pl-c .n { color: var(--mu); font-variant-numeric: tabular-nums; }
+  .pl-m { margin-top: 2px; font: 12px/16px var(--sans); letter-spacing: var(--track); color: var(--mu); white-space: nowrap; }
+  @media (hover: hover) { .pl-it a:hover .pl-c { color: var(--ac); } }
+  @media (max-width: 760px) {
+    .pl-row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 48px; --S: 30vw; }
+  }
+</style>

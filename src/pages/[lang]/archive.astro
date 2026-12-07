@@ -1,124 +1,90 @@
 ---
-// Archive. Ordinateur : une pile d'affiches jetées sur la table — chaque cran de molette (pavé, flèches) en jette une
-// de plus, à une place et un angle fixes (tirés au sort une fois pour toutes), sur toute la largeur de l'écran ;
-// remonter les reprend une à une ; barre de progression cliquable + compteur ;
-// Pièce ouverte en grand, adresse propre (#01).
-// Téléphone : la même pile, au doigt. Pas de pied de page.
+// Archive (06/12, comme la maquette) : une bande horizontale — les pièces à la même hauteur, dans leurs proportions, de la plus
+// récente à la plus ancienne, chacune avec sa légende (catégorie, année). La molette (verticale ou horizontale), le pavé et
+// les flèches la font défiler à l'horizontale, lissée ; les images se penchent selon la vitesse (views/archive.ts) ; une barre de progression discrète court tout en bas de la fenêtre et
+// le compteur se pose sur la ligne fixe du bas (colonne 1). Un clic ouvre la pièce en grand (← → pour feuilleter, Échap).
+// Téléphone : une colonne qui défile normalement. Pas de pied de page. Comportement : views/archive.ts.
 import Base from '../../layouts/Base.astro';
 import { ui, languages, getLangFromParam, pad } from '../../data/ui';
 import { pieces } from '../../data/archive';
 import { av } from '../../data/avif';
-// vignette légère de chaque pièce (public/archive/s/, en JPG), pour la pile de cartes
+// vignette légère de chaque pièce (public/archive/s/, en JPG, 800 px) ; le navigateur prend l'image entière dès que la bande
+// l'affiche plus grand (écran Retina : presque toujours) — 07/12, la vignette seule rendait tout flou
 const thumb = (src: string) => src.replace('/archive/', '/archive/s/').replace(/\.webp$/, '.jpg');
 
 export function getStaticPaths() { return languages.map((lang) => ({ params: { lang } })); }
 const lang = getLangFromParam(Astro.params.lang);
 const t = ui[lang];
-const cap = (i: number) => pieces[i].cat[lang] + (pieces[i].year ? ` (${pieces[i].year})` : ''); // catégorie (année)
-// téléphone : le paquet de cartes reprend les angles de la pile d'ordinateur (même tirage), resserrés pour rester dans l'écran ; le décalage vertical revient tous les 6
-const rnd = (n: number) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
-const tilt = (i: number) => ((i === 0 ? -2 : (rnd(i + 7) - 0.5) * 18) * 0.4).toFixed(2);
+const cap = (i: number) => pieces[i].cat[lang].toLowerCase() + (pieces[i].year ? `, ${pieces[i].year}` : '');
 ---
-<Base lang={lang} title={t.nav.archive} description={lang === 'fr' ? `Archive de kerningkastle, 2020 à 2026 : ${pieces.length} pièces de direction artistique musicale (pochettes), projets concepts, lettrages et logos, en pile à feuilleter.` : `kerningkastle archive, 2020 to 2026: ${pieces.length} pieces of music art direction (covers), concept projects, lettering and logos, in a pile to flip through.`} path="archive/" active="archive">
-  <div class="arc pile" data-arc data-own-wheel>
-    <section class="band">
-      <h1 class="ttl mono mu par">{t.archiveCount} {pad(pieces.length)}</h1>
-      <ol class="track" data-track>
-        {/* téléphone : repères de calage, fixes (le calage se trompe de cible sur un élément sticky) */}
-        {pieces.map((_, i) => <li class="sn" style={`--i:${i}`} aria-hidden="true"></li>)}
-        {pieces.map((p, i) => (
-          <li class="pc" id={pad(i + 1)} style={`--o:${i % 6};--a:${tilt(i)}deg`}>
-            <a href={`#${pad(i + 1)}`} data-open={i} aria-label={cap(i)}>
-              <span class="ph im" style={`--r:${p.w / p.h}`}></span>
-              <span class="mono mu c">{cap(i)}</span>
-            </a>
-          </li>
-        ))}
-      </ol>
-      <p class="intro t56" aria-hidden="true"><span>{lang === 'fr' ? 'Tout le reste.' : 'Everything else.'}</span></p>
-      <div class="pst" data-stage aria-hidden="true"><canvas class="cv-base"></canvas><canvas class="cv-fly"></canvas></div>
-      <span class="hint-r mono" data-hint aria-hidden="true"><span>→</span></span>
-      <div class="prog" data-prog role="slider" tabindex="0" aria-label={t.archiveCount} aria-valuemin="1" aria-valuemax={pieces.length} aria-valuenow="1">
-        <span class="bar" data-bar></span>{/* même texte que le script au départ (ordinateur : 00, aucune pièce ; téléphone : la première) : rien ne bouge à son arrivée */}<em class="mono mu" data-count><span class="c-d"><span class="ac">00</span> / {pad(pieces.length)}</span><span class="c-m"><span class="ac">01</span> / {pad(pieces.length)} — {cap(0)}</span></em>
-      </div>
-    </section>
+<Base lang={lang} title={t.nav.archive} description={lang === 'fr' ? `Archive de kerningkastle, 2020 à 2026 : ${pieces.length} pièces de direction artistique musicale (pochettes), projets concepts, lettrages et logos.` : `kerningkastle archive, 2020 to 2026: ${pieces.length} pieces of music art direction (covers), concept projects, lettering and logos.`} path="archive/" active="archive">
+  <div class="arc" data-arc data-own-wheel>
+    <h1 class="sr">{t.archiveCount}</h1>
+    <ol class="band" data-band>
+      {pieces.map((p, i) => (
+        <li class="pc" id={pad(i + 1)} style={`--r:${(p.w / p.h).toFixed(4)}`}>
+          <a href={`#${pad(i + 1)}`} data-open={i} aria-label={cap(i)}>
+            <span class="im"><img src={av(thumb(p.src))} srcset={`${av(thumb(p.src))} ${Math.min(800, p.w)}w, ${av(p.src)} ${p.w}w`} sizes={`(max-width: 760px) calc(100vw - 32px), calc(min(52vh, 560px) * ${(p.w / p.h).toFixed(4)})`} data-full={av(p.src)} alt="" loading={i < 8 ? 'eager' : 'lazy'} decoding="async" draggable="false" /></span>
+            <span class="c"><span class="n">{pad(i + 1)}</span>{cap(i)}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
   </div>
+  <div class="prog" aria-hidden="true"><span class="bar" data-bar></span></div>
+  <p class="count" data-count aria-live="polite">01 / {pad(pieces.length)}</p>
 
-  {/* données des pièces pour le script (catégories, proportions, images) */}
-  <script type="application/json" id="archive-data" set:html={JSON.stringify({ caps: pieces.map((p) => p.cat[lang] + (p.year ? ` (${p.year})` : '')), ratios: pieces.map((p) => p.w / p.h), srcs: pieces.map((p) => av(p.src)), thumbs: pieces.map((p) => p.src && av(thumb(p.src))) })} />
+  {/* images entières, pour la vue en grand */}
+  <script type="application/json" id="archive-data" set:html={JSON.stringify({ caps: pieces.map((_, i) => cap(i)), srcs: pieces.map((p) => av(p.src)) })} />
   <div class="lb" data-lb hidden role="dialog" aria-modal="true" aria-label={t.archiveCount}>
-    <button class="x bp bx hit" type="button" data-close>{t.close.toLowerCase()}</button>
-    <figure><span class="ph big" data-big></span><figcaption class="mono mu" data-cap></figcaption></figure>
-    <button class="arw bp ba" type="button" data-step="-1" aria-label={t.prev}>←</button>
-    <button class="arw bp ba" type="button" data-step="1" aria-label={t.nextShort}>→</button>
+    <button class="x hit" type="button" data-close>{t.close.toLowerCase()}</button>
+    <figure><img data-big alt="" /><figcaption data-cap></figcaption></figure>
+    <button class="arw hit" type="button" data-step="-1" aria-label={t.prev}>←</button>
+    <button class="arw hit" type="button" data-step="1" aria-label={t.nextShort}>→</button>
   </div>
 </Base>
 
-
-
 <style>
-  .arc { position: fixed; inset: 0; overflow: hidden; }
-  .band { position: relative; height: 100dvh; }
-  .ttl { position: absolute; left: var(--m); top: calc(var(--head) + 16px); }
-  .track { position: absolute; left: var(--m); top: calc(var(--head) + 72px); bottom: 96px; display: flex; gap: 40px; align-items: flex-end; will-change: transform; }
-  .pc { height: 100%; display: flex; align-items: flex-end; }
-  .pc a { display: block; }
-  .im { display: block; height: min(560px, calc(100dvh - var(--head) - 200px)); aspect-ratio: var(--r); }
-  .im img { width: 100%; height: 100%; object-fit: cover; }
-  /* année de création, en bas à droite de l'image */
-  .c { display: block; margin-top: 10px; white-space: nowrap; }
-  /* flèche discrète : la bande se fait défiler ; disparaît au premier geste */
-  .hint-r { position: absolute; right: var(--m); bottom: 26px; width: 44px; height: 44px; display: grid; place-items: center end; color: var(--mu); transition: opacity .3s; pointer-events: none; }
-  .hint-r.gone { opacity: 0; }
-  .hint-r span { animation: kk-nudge 2.4s var(--out) infinite; }
-  @keyframes kk-nudge { 0%, 60%, 100% { transform: none; } 30% { transform: translateX(5px); } }
-  @media (max-width: 760px) { .hint-r { display: none; } }
-  .prog { position: absolute; left: var(--m); right: var(--m); bottom: 40px; height: 24px; cursor: pointer; }
-  .prog::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--ln); }
-  .bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--ac); transform-origin: 0 50%; transform: scaleX(0); }
-  .prog em { position: absolute; right: 0; top: -8px; font-style: normal; }
-  .prog .c-m { display: none; }
-  @media (max-width: 760px) { .prog .c-d { display: none; } .prog .c-m { display: inline; } }
+  /* la bande : une rangée qui commence sur la marge gauche, hauteur commune, gouttières de la grille */
+  .arc { position: fixed; inset: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .arc::-webkit-scrollbar { display: none; }
+  .band { --h: min(52vh, 560px); display: flex; align-items: flex-end; gap: var(--gut); height: 100%; width: max-content; margin: 0;
+    padding: 0 var(--m) calc(50vh - var(--h) / 2 - 24px); list-style: none; }
+  .pc { flex: none; width: calc(var(--h) * var(--r)); }
+  .pc a { display: block; color: inherit; }
+  .im { display: block; height: var(--h); overflow: hidden; background: var(--ln); transform: skewX(var(--sk, 0deg)) scaleY(var(--sq, 1)); transform-origin: 50% 100%; }
+  .im img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale .6s var(--out); }
+  @media (hover: hover) { .pc a:hover .im img { scale: 1.03; } .pc a:hover .c { color: var(--fg); } }
+  .c { display: flex; gap: 10px; margin-top: 8px; font: 12px/16px var(--sans); letter-spacing: var(--track); color: var(--mu); white-space: nowrap; transition: color .2s; }
+  .c .n { font-variant-numeric: tabular-nums; }
+  /* apparition : chaque pièce se dévoile de bas en haut en entrant dans l'écran (une fois) */
+  :global(html.js) .pc:not(.in) .im { clip-path: inset(100% 0 0 0); }
+  .pc .im { transition: clip-path .9s cubic-bezier(.8, 0, .2, 1); }
+  /* WebGL actif (views/archive-gl.ts) : la toile dessine les pièces ; les images restent dessous, invisibles (clic, clavier) */
+  .arc:global(.gl) .im { background: none; clip-path: none; transform: none; }
+  .arc:global(.gl) .im img { opacity: 0; }
 
-  /* ---------- ordinateur : la pile, dessinée sur deux toiles (dessous figé + affiches en mouvement) ---------- */
-  .pst { display: none; }
-  /* arrivée (ordinateur) : la phrase au centre de la table, sous la pile ; les affiches jetées la recouvrent */
-  .intro { display: none; }
-  @media (min-width: 761px) {
-    .intro { display: grid; place-items: center; position: absolute; left: 0; right: 0; top: var(--head); bottom: 84px; margin: 0; font-weight: 500; text-align: center; pointer-events: none; }
-    /* « Tout le reste. » s'écrit à l'arrivée (views/archive.ts), comme « Ce que j'aime. » : caché jusqu'au départ de l'écriture */
-    :global(html.js) .arc:not(.said) .intro { visibility: hidden; }
-  }
+  /* barre de progression : un trait fin collé tout en bas de la fenêtre ; compteur sur la ligne fixe du bas, colonne 1 */
+  .prog { position: fixed; left: 0; right: 0; bottom: 0; height: 2px; z-index: 40; background: var(--ln); pointer-events: none; }
+  .bar { position: absolute; inset: 0; background: var(--fg); transform-origin: 0 50%; transform: scaleX(0); }
+  .count { position: fixed; left: var(--m); bottom: 18px; z-index: 40; margin: 0; font: 12px/16px var(--sans); letter-spacing: var(--track); font-variant-numeric: tabular-nums; color: var(--mu); }
 
-  @media all {
-    .track { display: none; }
-    .pst { display: block; position: absolute; left: 0; right: 0; top: var(--head); bottom: 84px; }
-    .pst canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
-    .cv-fly { touch-action: none; }
-  }
-
+  /* la pièce en grand */
   .lb { position: fixed; inset: 0; z-index: 80; background: var(--bg); display: grid; place-items: center; }
   .lb[hidden] { display: none; }
-  .lb figure { display: grid; justify-items: start; gap: 10px; }
-  .big { display: block; height: min(72dvh, 720px); max-width: calc(100vw - 2 * var(--m) - 120px); }
-  .x { position: absolute; right: var(--m); top: calc(var(--head) + 8px); }
-  /* flèches nues : un signe, rien autour */
-  .arw { position: absolute; bottom: 32px; padding: 12px 0; }
-  [data-step='-1'] { left: var(--m); } [data-step='1'] { right: var(--m); }
+  .lb figure { margin: 0; display: grid; justify-items: start; gap: 10px; }
+  .lb img { display: block; max-width: calc(100vw - 2 * var(--m) - 160px); max-height: calc(100svh - var(--head) - 120px); width: auto; height: auto; }
+  .lb figcaption { font: 12px/16px var(--sans); letter-spacing: var(--track); color: var(--mu); }
+  .lb .x { position: absolute; right: var(--m); top: calc(var(--head) / 2 - 8px); font: 12px/16px var(--sans); }
+  .lb .arw { position: absolute; top: 50%; translate: 0 -50%; font-size: 18px; padding: 12px; }
+  .lb .arw[data-step='-1'] { left: var(--m); } .lb .arw[data-step='1'] { right: var(--m); }
 
-
-  /* téléphone : paquet de cartes — chaque pièce vient se poser sur la précédente (sticky), un geste = exactement une carte */
+  /* téléphone : une colonne qui défile normalement, pas de barre */
   @media (max-width: 760px) {
-    .pst { display: none; }
-    .track { display: block; touch-action: none; left: 0; right: 0; top: calc(var(--head) + 40px); bottom: 72px; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; will-change: auto; }
-    .track::-webkit-scrollbar { display: none; }
-    .sn { position: absolute; left: 0; width: 1px; height: 100%; top: calc(var(--i) * 100%); scroll-snap-align: start; scroll-snap-stop: always; pointer-events: none; }
-    .pc { position: sticky; top: calc(var(--o) * 5px); height: 100%; padding-inline: var(--m); align-items: center; }
-    .pc a { width: 100%; transform: rotate(var(--a)); }
-    .c { display: none; } /* la légende de la carte du dessus est dans le compteur : les légendes ne s'empilent pas */
-    .im { height: auto; margin-inline: auto; width: min(calc(100% - 16px), calc((100dvh - var(--head) - 172px) * var(--r))); box-shadow: 0 10px 22px rgba(0, 0, 0, .14); }
-    .big { height: auto; width: calc(100vw - 2 * var(--m)); max-width: none; }
-    .arw { bottom: 20px; }
+    .arc { position: static; overflow: visible; }
+    .band { flex-direction: column; align-items: stretch; width: auto; height: auto; gap: 40px; padding: calc(var(--head) + 16px) var(--m) 96px; }
+    .pc { width: auto; } .im { height: auto; aspect-ratio: var(--r); }
+    .prog, .count { display: none; }
   }
+  @media (prefers-reduced-motion: reduce) { :global(html.js) .pc:not(.in) .im { clip-path: none; } .im img { transition: none; } }
 </style>
-

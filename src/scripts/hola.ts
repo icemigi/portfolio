@@ -6,7 +6,7 @@
 import { reduced } from './motion';
 import type { Ctx } from './page';
 const DEF = { A: 0.26, SPREAD: 0.06, SIGMA: 90 }; // poussée verticale (em), écart horizontal (em), rayon (px)
-const SKIP = '.note, .bp, .vi, .door, .mono, svg';
+const SKIP = '.note, .bp, .vi, .door, .mono, .ap, svg';   // .ap : apartés (petits textes entre parenthèses), immobiles
 const SOLID = '.vi, .door'; // images : bougent d'un bloc
 
 type It = { el: HTMLElement; k: number; cx: number; cy: number; y: number; x: number };
@@ -69,5 +69,6 @@ export function initHola(ctx: Ctx) {
     el.addEventListener('pointerleave', () => { inside = false; kick(); });
     // l'écran glisse : on remesure au prochain passage
     addEventListener('resize', () => inside && measure(), { signal: ctx.signal });
+    addEventListener('scroll', () => { if (inside) { measure(); kick(); } }, { passive: true, signal: ctx.signal });
   });
 }

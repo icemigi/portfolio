@@ -1,11 +1,9 @@
 ---
-// Projets. Ordinateur : 8 objets en lévitation (composition libre, dérive lente, réaction à la souris).
-// Téléphone : liste classique, une image au-dessus de chaque projet. Pied de page sous la scène.
-// Mouvement des objets : provisoire, à régler (étape 6).
+// Projets (07/12) : projets et pièces du Lab ne font qu'une catégorie — la ligne d'objets de l'accueil (ProjectLine), puis le
+// pied de page. Téléphone : la ligne devient une colonne.
 import Base from '../../../layouts/Base.astro';
 import Footer from '../../../components/Footer.astro';
-import ObjectShape from '../../../components/ObjectShape.astro';
-import ProjectStage from '../../../components/ProjectStage.astro';
+import ProjectLine from '../../../components/ProjectLine.astro';
 import { ui, languages, getLangFromParam, pad } from '../../../data/ui';
 import { projects } from '../../../data/projects';
 
@@ -15,21 +13,10 @@ const t = ui[lang];
 ---
 <Base lang={lang} title={t.nav.work} description={`${lang === 'fr' ? 'Études de cas de kerningkastle, type designer et créatif digital : identités, typographie, génératif, web' : 'Case studies by kerningkastle, type designer and digital creative: identities, type, generative, web'} — ${projects.map((p) => p[lang].title).join(' · ')}.`} path="work/" active="work">
   <div class="screens-host" data-screens>
-    <section class="scr" data-still aria-labelledby="pj-t">
-      <ProjectStage lang={lang} title={t.work} />
+    {/* projets et pièces du Lab, une seule catégorie (07/12) : la même ligne d'objets que l'accueil */}
+    <section class="scr pj" data-still aria-labelledby="pj-t">
+      <ProjectLine lang={lang} id="pj-t" heading="h1" />
     </section>
-    {/* téléphone : un écran par projet (masqués sur ordinateur, où la scène d'objets les remplace) */}
-    {projects.map((p, i) => (
-      <section class="scr mo" aria-labelledby={`mo-${i}`}>
-        <div class="in g">
-          <p class="lab mono mu par">{pad(i + 1)} / {pad(projects.length)}</p>
-          <a class="mo-v" href={`/${lang}/work/${p.slug}/`} tabindex="-1" aria-hidden="true"><ObjectShape kind={p.object} /></a>
-          <h2 class="mo-t t56" id={`mo-${i}`}><a href={`/${lang}/work/${p.slug}/`}>{p[lang].title}</a></h2>
-          <p class="mo-m mono mu">{p[lang].short} — {p.yearLabel}</p>
-          <p class="mo-b"><a class="bp hit" href={`/${lang}/work/${p.slug}/`}>{lang === 'fr' ? 'voir le projet' : 'view project'}</a></p>
-        </div>
-      </section>
-    ))}
     <section class="scr" data-peek data-still aria-label={lang === 'fr' ? 'Pied de page' : 'Footer'}>
       <Footer lang={lang} />
     </section>
@@ -37,16 +24,7 @@ const t = ui[lang];
 </Base>
 
 <style>
-  /* téléphone : un écran par projet (masqués sur ordinateur, où la scène d'objets les remplace) */
-  .mo { display: none; }
+  /* la ligne fixe elle-même sa hauteur (views/pline.ts) */
+  .pj { min-height: 0; }
   .ft { margin-top: auto; }
-  @media (max-width: 760px) {
-    .mo { display: block; }
-    .mo-v { grid-column: 1 / -1; justify-self: center; width: 58vw; margin-bottom: 40px; }
-    .mo-v :global(.shape) { display: block; width: 100%; height: auto; filter: drop-shadow(0 22px 20px rgba(0, 0, 0, .2)); }
-    .mo-t, .mo-m, .mo-b { grid-column: 1 / -1; }
-    .mo-t { font-weight: 500; }
-    .mo-m { margin-top: 8px; }
-    .mo-b { margin-top: 20px; }
-  }
 </style>

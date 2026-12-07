@@ -2,41 +2,46 @@
 // Accueil : trois écrans plein cadre (défilement forcé).
 import Base from '../../layouts/Base.astro';
 import ContactScreen from '../../components/ContactScreen.astro';
-import Affiche from '../../components/Affiche.astro';
-import ProjectStage from '../../components/ProjectStage.astro';
+import ProjectLine from '../../components/ProjectLine.astro';
 import Portrait3D from '../../components/Portrait3D.astro';
-import Ring from '../../components/Ring.astro';
 import { ui, languages, getLangFromParam } from '../../data/ui';
-import { homeServices, homeRing } from '../../data/about';
+import { homeServices } from '../../data/about';
 
 export function getStaticPaths() { return languages.map((lang) => ({ params: { lang } })); }
 const lang = getLangFromParam(Astro.params.lang);
 const t = ui[lang];
+// écran des services (06/12) : la phrase découpée en mots ; un aparté {m:…} reste collé au mot qu'il commente, avec la
+// ponctuation qui le suit (« lettres, (beaucoup) »)
+type Unit = { w: string; ap?: string };
+const units: Unit[] = [];
+for (const part of homeServices[lang].split(/(\{m:[^}]+\})/).filter(Boolean)) {
+  const m = part.match(/^\{m:([^}]+)\}$/);
+  if (m) { if (units.length) units[units.length - 1].ap = m[1]; continue; }
+  let rest = part;
+  const lead = rest.match(/^[.,;:!?…]+/);                       // ponctuation qui suit un aparté : au mot d'avant
+  if (lead && units.length) { units[units.length - 1].w += lead[0]; rest = rest.slice(lead[0].length); }
+  for (const w of rest.split(' ').filter(Boolean)) units.push({ w });
+}
 ---
 <Base lang={lang} title="kerningkastle" description={`${t.phrase}. ${homeServices[lang].replace(/\{[^}]*\}\s?/g, '')}`} path="">
   <div class="screens-host" data-screens>
     <section class="scr s1" aria-label="kerningkastle">
       <div class="hero g">
-        <div class="nw"><h1 class="name" id="name" aria-label="kerningkastle" data-hola="0.1 0.035 200" data-par="140"><span aria-hidden="true">kern</span><span class="l2" aria-hidden="true"><span>—ing</span><span>kast</span></span><span aria-hidden="true" data-le>le</span><span class="sr mono">kerningkastle</span></h1></div>
+        <div class="nw"><h1 class="name" id="name" aria-label="kerningkastle" data-par="140"><span aria-hidden="true">kerningkastle</span><span class="sr mono">kerningkastle</span></h1></div>
       </div>
       <Portrait3D lang={lang} id="pt3d" />
-      <p class="bub" id="bub" aria-live="polite"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="msg"></span></p>
-      <a class="phrase t28" href={`/${lang}/work/`} data-go="2" data-par="60" set:html={t.phrase.replace(' + ', ' <span class="ac">+</span> ')} />
     </section>
 
-    <section class="scr" id="services" aria-labelledby="sv-l">
-      <Ring items={homeRing} />
+    <section class="scr sv" id="services" data-pin data-still aria-labelledby="sv-l">
       <div class="in g">
-        <div class="big">
-          <h2 class="mono mu lab par" id="sv-l">{t.services}</h2>
-          <div class="bt"><Affiche text={homeServices[lang]} vigs={[]} lang={lang} /></div>
-          <p class="more"><a class="bp hit" href={`/${lang}/about/`}>{t.more.toLowerCase()}</a></p>
-        </div>
+        <h2 class="sr" id="sv-l">{t.services}</h2>
+        <p class="sv-t t56" id="sv-t" data-hola="0.42 0.16 58">{units.map((u) => u.w).join(' ')}</p>
+        <p class="more"><a class="bp hit" href={`/${lang}/about/`}>{t.more.toLowerCase()}</a></p>
       </div>
     </section>
 
     <section class="scr s3" id="work" data-still aria-labelledby="pj-l">
-      <ProjectStage lang={lang} title={t.work} id="pj-l" heading="h2" />
+      <ProjectLine lang={lang} id="pj-l" />
     </section>
 
     <ContactScreen lang={lang} id="ct-l" />
@@ -44,57 +49,33 @@ const t = ui[lang];
 </Base>
 
 <style>
-  /* le nom coupé sur trois lignes, la ligne du milieu remplit la largeur, la dernière déborde en bas */
+  /* « kerningkastle » en toutes lettres, sur une ligne et toute la largeur de la grille (taille calculée par le script),
+     centré dans la hauteur de l'écran ; le portrait est posé au centre, devant lui (06/12) */
   .s1 { overflow: hidden; }
-  .hero { padding-top: calc(var(--head) + 9vh); } /* recalculé par le script : le « e » coupé au tiers bas */
+  .hero { position: absolute; inset: 0; align-content: center; }
+  /* le nom va d'une marge à l'autre de la grille (pas jusqu'aux bords de la fenêtre), interlettrage −7 % (06/12) */
   .nw { grid-column: 1 / -1; }
-  .name { width: max-content; font-family: var(--display); font-weight: 500; letter-spacing: -0.075em; line-height: .76; white-space: nowrap; font-size: 18vw; margin-left: -.04em; }
+  .name { width: max-content; font-family: var(--display); font-weight: 500; letter-spacing: -0.07em; line-height: .8; white-space: nowrap; font-size: 12vw; }
   .name > span { display: block; }
-  .name > span:nth-child(2) { margin-left: -.06em; }
-  .name .l2 > span { display: inline; }
-  /* la phrase sur la même ligne que la flèche de défilement (centrée sur elle), juste à sa gauche */
-  .phrase { position: absolute; right: calc(var(--m) + var(--col) + var(--gut)); bottom: 30px; text-align: right; } /* finit sur le bord droit de la colonne 11 ; la flèche occupe la 12 */
-  /* la phrase mène aux projets (14/11) : soulignée en orange au survol */
-  .phrase { text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: 5px; transition: text-decoration-color .3s var(--out); }
-  @media (hover: hover) { .phrase:hover { text-decoration-color: var(--ac); } }
 
-  .big { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
-  .lab { grid-column: 1 / 5; margin-bottom: 24px; align-self: start; }
-  .bt, .more { grid-column: 5 / 15; }
-  .more { margin-top: 32px; }
-  /* anneau d'images : le texte au niveau 1, entre les images du fond (0) et celles de devant (2 à 42) ; le lien toujours au-dessus */
-  .lab, .bt { position: relative; z-index: 1; }
-  .more { position: relative; z-index: 100; }
+  /* Services (07/12) : section épinglée au milieu de la fenêtre le temps que ses mots passent du gris à l'encre (words.ts,
+     [data-pin] ; course proportionnelle au nombre de mots). Grille : un bloc symétrique (colonnes 4 à 21), lignes équilibrées,
+     calées à gauche sur la colonne 4 ; le lien aussi. */
+  /* Projets : la ligne des objets et des orbes fixe elle-même sa hauteur (views/pline.ts) */
+  .s3 { min-height: 0; }
+  .sv-t { grid-column: 4 / 22; text-wrap: balance; }   /* taille, graisse et couleur des mots : .t56 (global.css) */
+  .more { grid-column: 4 / 22; margin-top: 40px; }
 
 
-  /* portrait : en haut à droite, à cheval sur « kast » (position et taille calculées par le script, d'après le nom) */
+  /* portrait : au centre de la grille, devant le nom (position et taille calculées par le script) */
   .s1 :global(.p3d) { z-index: 3; left: 0; top: 0; width: 28vw; }
-  /* bulle de message : le chevalier écrit (trois points), puis son message arrive ; orange du site, texte blanc en Medium (choix assumé : contraste 2,4:1, phrases courtes), sur une ligne, queue vers lui */
-  .bub { position: absolute; z-index: 4; left: 0; top: 0; white-space: nowrap; padding: 10px 15px 11px; border-radius: 21px; text-wrap: balance; background: var(--ac); color: #fff; font-weight: 500;
-    font-size: 18px; line-height: 23px; letter-spacing: -.01em; pointer-events: none; opacity: 0; scale: .5; transform-origin: 100% 100%;
-    transition: opacity .18s var(--out), scale .32s cubic-bezier(.34, 1.5, .6, 1), width .25s var(--out); }
-  .bub::after { content: ''; position: absolute; right: -6px; bottom: 0; width: 18px; height: 16px; background: inherit;
-    clip-path: path('M0 0 C 2 9, 8 14, 18 16 C 10 16, 4 14, 0 11 Z'); }
-  .bub.on { opacity: 1; scale: 1; }
-  .bub .dots { display: none; gap: 4px; padding: 6px 2px; }
-  .bub.typing .dots { display: inline-flex; } .bub.typing .msg { display: none; }
-  .bub .dots i { width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: kk-dot 1.2s ease-in-out infinite; }
-  .bub .dots i:nth-child(2) { animation-delay: .15s; } .bub .dots i:nth-child(3) { animation-delay: .3s; }
-  @keyframes kk-dot { 0%, 60%, 100% { opacity: .35; translate: 0 0; } 30% { opacity: 1; translate: 0 -3px; } }
-  /* nuit : la bulle reste orange, texte blanc */
-  @media (hover: none), (max-width: 760px) { .bub { display: none; } }
   /* titre qui joue : la lettre survolée se remélange ; le signe tiré au hasard se pose par-dessus (la lettre devient
      transparente sans bouger), la mise en page ne change jamais */
   .name :global(.hc.sx) { color: transparent; }
   .name :global(.hc.sx)::after { content: attr(data-s); position: absolute; left: 50%; top: 0; translate: -50% 0; color: var(--fg); }
-  :global(html.js) .s1:not(.placed) .nw, :global(html.js) .s1:not(.placed) .phrase, :global(html.js) .s1:not(.placed) :global(.p3d) { visibility: hidden; }
+  :global(html.js) .s1:not(.placed) .nw, :global(html.js) .s1:not(.placed) :global(.p3d) { visibility: hidden; }
   @media (max-width: 760px) {
-    .hero { padding-top: calc(var(--head) + 6vh); }
-    /* téléphone : quatre lignes (kern / —ing / kast / le), le nom remplit l'écran */
-    .name .l2 > span { display: block; }
-    .name .l2 > span + span { margin-left: .06em; }
-    .phrase { left: var(--m); text-align: left; bottom: 72px; } /* à gauche du portrait */
-    .lab, .bt, .more { grid-column: 1 / -1; }
+    .sv-t, .more { grid-column: 1 / -1; }
   }
 </style>
 

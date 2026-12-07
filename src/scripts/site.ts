@@ -1,25 +1,19 @@
 // Point d'entrée unique du site. Le document n'est chargé qu'une fois (navigation sans rechargement, page.ts) :
-//  - services globaux, installés une fois : chargement d'entrée, son, changement de langue, thème, titre d'onglet, copie de
-//    l'adresse e-mail, flamme du mode nuit, mesure d'audience ;
-//  - socle de chaque page, monté à chaque arrivée : liaisons typographiques, médias ASCII, boutons, apartés, évitement du
-//    curseur, cartes, écrans ;
+//  - services globaux, installés une fois : chargement d'entrée, changement de langue, thème, titre d'onglet, copie de
+//    l'adresse e-mail, mesure d'audience ;
+//  - socle de chaque page, monté à chaque arrivée : liaisons typographiques, boutons, évitement du curseur, écrans ;
+//  (ménage du 07/12 : son, flamme du mode nuit, médias ASCII, apartés différés, cartes inclinées et carte de visite retirés)
 //  - scripts des pages et des composants (views/), tous inscrits ici dès le départ : une page vue pour la première fois
 //    se monte au même instant que les autres, avant son premier affichage.
+import './smooth';
 import './loader';
-import './sound';
 import './langswap';
-import './contactcard';
-import './coin';
 import './pagetransition';
-import { soundLabel } from './sound';
 import { onPage, start } from './page';
 import { initScreens } from './screens';
 import { reduced, resetMotion } from './motion';
-import { initCards } from './card';
 import { initHola } from './hola';
-import { initParens } from './parens';
-import { initAscii } from './ascii';
-import { initTorch } from './torch';
+import { initWords } from './words';
 import { initTie } from './tie';
 import './views';
 
@@ -54,13 +48,10 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   navigator.clipboard.writeText(a.href.slice(7)).then(() => {
     a.dataset.copied = root.lang === 'fr' ? '(copié)' : '(copied)';
-    dispatchEvent(new CustomEvent('kk:sound', { detail: 'copy' }));
+    
     clearTimeout(Number(a.dataset.ct)); a.dataset.ct = String(setTimeout(() => { delete a.dataset.copied; }, 1500));
   }, () => { location.href = a.href; });
 });
-
-// Mode nuit : une flamme au bout du curseur (souris)
-initTorch();
 
 // Mode nuit : le bouton lune bascule jour / nuit, le choix est mémorisé ; fondu des couleurs le temps de la bascule
 const themeSync = () => document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.setAttribute('aria-pressed', String(root.dataset.theme === 'nuit')));
@@ -95,11 +86,9 @@ document.addEventListener('click', (e) => {
 // ---------- socle de chaque page (monté avant les pages, qui s'en servent) ----------
 onPage(null, (ctx) => {
   ctx.cleanup(resetMotion);
-  soundLabel(); themeSync();
+  themeSync();
   // petits mots liés au suivant (pas de « Le » seul en fin de ligne) : avant toute découpe du texte en lettres
   initTie();
-  // médias : chargement en ASCII (trame de caractères, puis deux rendus ASCII de l'image, puis l'image)
-  initAscii(ctx);
   // Boutons « (mot) + » : le signe devient un élément à part (il tourne au survol, le + devient × en fermant)
   document.querySelectorAll<HTMLElement>('.bp:not(.d)').forEach((b) => {
     const label = b.textContent || '';
@@ -107,12 +96,10 @@ onPage(null, (ctx) => {
     b.querySelector('.bl')!.textContent = label;
     b.classList.add('d');
   });
-  // Parenthèses du texte courant : isolées avant toute découpe en lettres.
-  initParens();
+  // Grands textes (.t56) : découpés en mots, qui passent du gris à l'encre au défilement (comme les services de l'accueil).
+  initWords(ctx);
   // Évitement du curseur : découpe faite avant toute apparition, pour que les deux animations se cumulent.
   initHola(ctx);
-  // visuels [data-card] : au survol, ils s'inclinent vers le curseur comme une carte (card.ts)
-  initCards(ctx);
 
   // Pages en écrans : écran d'ouverture choisi et préparé au montage (avant le premier affichage), puis son apparition —
   // après le chargement d'entrée au premier affichage du document ; aussitôt en navigation. Arrivée par « Projet suivant » :

@@ -5,7 +5,7 @@
 // before / after : sorties de pic() avec leur texte alternatif ; labels : les deux mots affichés aux coins.
 interface Item { src: string; srcset?: string; sizes: string; w: number; h: number; alt: string }
 interface Props { label: string; before: Item; after: Item; labels: [string, string]; range: string; at?: string }
-const { label, before, after, labels, range, at = '4 / 14' } = Astro.props;
+const { label, before, after, labels, range, at = '6 / 21' } = Astro.props;
 ---
 <section class="scr mds" data-media>
   <div class="in g med sqg c1">
