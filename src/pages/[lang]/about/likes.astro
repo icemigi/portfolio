@@ -18,8 +18,8 @@ const data = likes.map((l) => ({ id: l.id, src: l.src, shape: l.shape, w: l.w, h
   <script type="application/json" id="likes-data" set:html={JSON.stringify(data)} />
   <div class="likes" data-likes data-own-wheel>
     <p class="ttl mono mu par">{fr ? 'ce que j\'aime' : 'things I love'}</p>
-    <p class="hint mono mu">{fr ? 'Attrapez, lancez, cliquez.' : 'Grab, throw, click.'}</p>
-    <p class="hint tap mono mu">{fr ? 'Attrapez, lancez, touchez.' : 'Grab, throw, tap.'}</p>
+    <p class="hint mono mu">{fr ? 'Attrape, lance, clique.' : 'Grab, throw, click.'}</p>
+    <p class="hint tap mono mu">{fr ? 'Attrape, lance, touche.' : 'Grab, throw, tap.'}</p>
     <h1 class="big" data-big data-no-words><span class="t56">{(fr ? 'Ce que j\'aime.' : 'Things I love.').split(' ').map((w, i) => <Fragment>{i > 0 && ' '}<span class="w">{w}</span></Fragment>)}</span></h1>
     <div class="stage" data-stage>
       {data.map((d) => (

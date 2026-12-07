@@ -29,7 +29,7 @@ const PRIZES = [
           <p class="mono">ticket n° 404 · série k</p>
         </header>
         <h1 class="tt">Page perdue<span>Lost page</span></h1>
-        <p class="mono ti">grattez la zone · scratch the zone</p>
+        <p class="mono ti">gratte la zone · scratch the zone</p>
         <div class="zone" data-zone>
           <p class="gl" data-gl><span class="mono" data-gk>une page</span><a data-gh href="/fr/"><span data-gt>kerningkastle</span></a></p>
           <p class="win" aria-live="polite"><span class="wg">GAGNÉ !</span><span class="mono" data-wl>(une visite)</span></p>
@@ -85,7 +85,7 @@ const PRIZES = [
       // impression sur la couche : « 404 » en quinconce, encre un peu passée
       x.fillStyle = 'rgba(70,70,70,.22)'; x.font = '700 20px "Instrument Sans", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
       for (let r = 0, yy = 18; yy < H + 10; r++, yy += 32) for (let xx = (r % 2) * 30 + 15; xx < W + 30; xx += 60) { x.save(); x.translate(xx, yy); x.rotate(-.06); x.fillText('404', 0, 0); x.restore(); }
-      x.fillStyle = 'rgba(30,30,30,.55)'; x.font = '600 13px "Geist Mono", monospace'; x.fillText('↓  grattez ici · scratch here  ↓', W / 2, H / 2);
+      x.fillStyle = 'rgba(30,30,30,.55)'; x.font = '600 13px "Geist Mono", monospace'; x.fillText('↓  gratte ici · scratch here  ↓', W / 2, H / 2);
     };
     const cleared = () => { const a = x.getImageData(0, 0, c.width, c.height).data; let z = 0; for (let i = 3; i < a.length; i += 80) if (a[i] < 60) z++; return z / (a.length / 80); };
 
@@ -120,7 +120,7 @@ const PRIZES = [
         src.connect(bp).connect(gain).connect(ac.destination); src.start();
       } catch { ac = null; }
     };
-    // gagné : trois notes qui montent (la page est à vous)
+    // gagné : trois notes qui montent (la page est à toi)
     const chime = () => { if (!ac) return; const t = ac.currentTime; [660, 990, 1320].forEach((f, i) => { const o = ac!.createOscillator(), g = ac!.createGain(), at = t + i * .09; o.frequency.value = f; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.05, at + .005); g.gain.exponentialRampToValueAtTime(.0001, at + .35); o.connect(g).connect(ac!.destination); o.start(at); o.stop(at + .4); }); };
     const hiss = (v: number) => { if (ac && gain) gain.gain.setTargetAtTime(Math.min(.22, v), ac.currentTime, .03); };
 
