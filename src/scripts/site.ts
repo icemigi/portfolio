@@ -102,6 +102,15 @@ onPage(null, (ctx) => {
     b.querySelector('.bl')!.textContent = label;
     b.classList.add('d');
   });
+  // Images de contenu : en fondu une fois chargées (pas celles que d'autres scripts gèrent : archive en WebGL, objets de
+  // « Ce que j'aime », portrait, fanions, visionneuse)
+  if (!reduced()) document.querySelectorAll<HTMLImageElement>('main img').forEach((im) => {
+    if (im.complete && im.naturalWidth) return;
+    if (im.closest('[data-band], [data-likes], .p3d, [data-fanions], [data-lb], .ld')) return;
+    im.classList.add('img-wait');
+    const done = () => { im.classList.add('img-in'); im.classList.remove('img-wait'); };
+    im.addEventListener('load', done, { once: true, signal: ctx.signal }); im.addEventListener('error', done, { once: true, signal: ctx.signal });
+  });
   // Grands textes (.t56) : découpés en mots, qui passent du gris à l'encre au défilement (comme les services de l'accueil).
   initWords(ctx);
   // Profondeur au défilement (data-speed, data-speed-in) : un seul système pour tout le site

@@ -101,6 +101,8 @@ ul, ol { list-style: none; }
 .mono { font-family: var(--sans); font-size: 12px; line-height: 16px; text-transform: lowercase; letter-spacing: var(--track); font-weight: 400; font-variant-numeric: tabular-nums; }
 .mu { color: var(--mu); }
 .t56, .t28, p, dd, li { text-wrap: pretty; } /* pas de mot seul en dernière ligne */
+/* ponctuation suspendue (Safari) : guillemets et ponctuation d'attaque débordent dans la marge, l'alignement optique reste juste */
+.t56, .t28 { hanging-punctuation: first allow-end; }
 .t28, .t56 { font-family: var(--display); }
 /* texte de lecture (fiches de « Ce que j'aime », accroches) : la voix des grands textes, à une taille de lecture */
 .t28 { font-weight: 500; font-size: clamp(24px, 5.1dvh, 42px); line-height: 1.08; letter-spacing: -0.035em; }
@@ -145,7 +147,10 @@ html.away .site-header { background: var(--bg); }
 /* le cavalier seul : c'est la signature */
 .site-header .home { grid-column: 1 / 7; justify-self: start; display: inline-flex; align-items: center; height: 44px; }
 .site-header .nn, .site-header .lang-m, .site-header .burger { display: none; }
-.site-header .logo-ic { display: block; width: 28px; height: 28px; }
+.site-header .logo-ic { display: block; width: 28px; height: 28px; transition: rotate .7s cubic-bezier(.3, 1.6, .5, 1); }
+/* le cavalier pivote un peu au survol (ou au clavier), puis revient, avec un léger rebond */
+@media (hover: hover) { .site-header .home:hover .logo-ic { rotate: -12deg; } }
+.site-header .home:focus-visible .logo-ic { rotate: -12deg; }
 html[data-theme='nuit'] .site-header .logo-ic { filter: invert(1); }
 .site-header .role, .site-header .clock { font: 12px/16px var(--sans); letter-spacing: var(--track); text-transform: lowercase; white-space: nowrap; }
 .site-header .role { grid-column: 9 / 15; }
@@ -154,6 +159,16 @@ html[data-theme='nuit'] .site-header .logo-ic { filter: invert(1); }
 /* hors du haut de la page (views/header.ts) : le métier et l'heure s'effacent, le contenu passe sous la barre sans s'y mêler */
 .site-header .role, .site-header .clock .tm { transition: opacity .3s var(--out); }
 html.away .site-header .role, html.away .site-header .clock .tm { opacity: 0; }
+/* ordinateur : la ligne fixe du bas (disponibilité, langue, affichage) aussi — tout ce qu'elle porte est au pied de page ; elle
+   ne passe plus sur les images ni les textes en défilant */
+@media (min-width: 761px) {
+  .site-header .r { transition: opacity .3s var(--out); }
+  html.away .site-header .clock .avail, html.away .site-header .r { opacity: 0; pointer-events: none; }
+  /* la ligne du bas n'existe que là où rien ne passe dessous au premier écran : pages à écran d'ouverture (accueil, études) et
+     archive ; ailleurs (« Ce que j'aime », Projets, À propos, Contact, mentions), langue et affichage sont au pied de page */
+  html:not(:has(.screens-host > .scr.s1:first-child, [data-band])) .site-header .clock .avail,
+  html:not(:has(.screens-host > .scr.s1:first-child, [data-band])) .site-header .r { display: none; }
+}
 /* bas de l'écran, fixe, en miroir de la barre : l'humeur sous le métier (colonne 9), la disponibilité sous l'heure (colonne 15) */
 .site-header .clock .avail { position: fixed; bottom: 18px; white-space: nowrap; }
 .site-header .clock .avail { left: calc(var(--m) + 14 * (var(--col) + var(--gut))); }
@@ -293,6 +308,10 @@ html:has(.screens-host.case) .site-header .clock .avail { display: none; }
 /* archive en WebGL (views/archive-gl.ts) : la toile, posée sur toute la fenêtre, sous la barre, cachée quand une pièce est ouverte */
 .arc-gl { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
 html.lb-on .arc-gl { visibility: hidden; }
+
+/* images de contenu : elles arrivent en fondu une fois chargées, au lieu de surgir (site.ts pose .img-wait tant qu'elles chargent) */
+img.img-wait { opacity: 0; }
+img.img-in { transition: opacity .7s var(--out); }
 
 /* ---------- réduire les animations ---------- */
 @media (prefers-reduced-motion: reduce) {

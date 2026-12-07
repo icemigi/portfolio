@@ -118,7 +118,8 @@ export function initWords(ctx: Ctx) {
   if (!ctx.info.next) document.querySelectorAll<HTMLElement>(TITLES).forEach((el) => {
     const li = lines(el);
     keep(gsap.fromTo(li, { yPercent: 105 }, { yPercent: 0, ease: 'expo.out', duration: 1.1, stagger: .08,
-      scrollTrigger: { trigger: el, start: 'top 85%', once: true } }));
+      // (haut du titre à 85 % de la fenêtre — ou le bas de la page, si le titre n'y monte jamais : sinon il resterait masqué)
+      scrollTrigger: { trigger: el, once: true, start: () => Math.min(el.getBoundingClientRect().top + scrollY - innerHeight * 0.85, ScrollTrigger.maxScroll(window) - 2) } }));
   });
 
   // visuels des études : dévoilés de bas en haut pendant leur entrée

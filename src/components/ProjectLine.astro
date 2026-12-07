@@ -77,7 +77,12 @@ for (let i = 0; i < Math.max(proj.length, labObjs.length); i++) { if (proj[i]) a
   .pl-c { display: flex; gap: 10px; margin-top: 18px; font: 12px/16px var(--sans); letter-spacing: var(--track); white-space: nowrap; transition: color .2s; }
   .pl-c .n { color: var(--mu); font-variant-numeric: tabular-nums; }
   .pl-m { margin-top: 2px; font: 12px/16px var(--sans); letter-spacing: var(--track); color: var(--mu); white-space: nowrap; }
-  @media (hover: hover) { .pl-it a:hover .pl-c { color: var(--ac); } }
+  /* l'objet survolé se soulève (même geste que « Ce que j'aime ») ; la légende passe à l'orange */
+  .pl-v :global(.shape) { transition: scale .45s var(--out), filter .45s var(--out); }
+  @media (hover: hover) {
+    .pl-it a:hover .pl-c { color: var(--ac); }
+    .pl-it a:hover .pl-v :global(.shape) { scale: 1.05; filter: drop-shadow(0 26px 26px rgba(0, 0, 0, .18)); }
+  }
   @media (max-width: 760px) {
     .pl-row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 48px; --S: 30vw; }
   }
