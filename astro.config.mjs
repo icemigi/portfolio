@@ -11,4 +11,6 @@ export default defineConfig({
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   // barre d'outils de développement d'Astro (pastille en bas, en local seulement) : coupée, elle faussait le regard sur les pages
   devToolbar: { enabled: false },
+  // le Lab n'a plus de page (07/12) : ses pièces sont des projets
+  redirects: { '/fr/lab/': '/fr/work/', '/en/lab/': '/en/work/' },
 });

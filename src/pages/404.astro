@@ -4,7 +4,6 @@ import { projects } from '../data/projects';
 // le lot : une page du site, tirée au hasard (études de cas et pages principales), dans les deux langues ; grattée, on y va
 const PRIZES = [
   ...projects.map((p) => ({ fr: { t: p.fr.title, k: 'une étude de cas', h: `/fr/work/${p.slug}/` }, en: { t: p.en.title, k: 'a case study', h: `/en/work/${p.slug}/` } })),
-  { fr: { t: 'Le Lab', k: 'une page', h: '/fr/lab/' }, en: { t: 'The Lab', k: 'a page', h: '/en/lab/' } },
   { fr: { t: "L'archive", k: 'une page', h: '/fr/archive/' }, en: { t: 'The archive', k: 'a page', h: '/en/archive/' } },
   { fr: { t: 'À propos', k: 'une page', h: '/fr/about/' }, en: { t: 'About', k: 'a page', h: '/en/about/' } },
   { fr: { t: "Ce que j'aime", k: 'une page', h: '/fr/about/likes/' }, en: { t: 'Things I love', k: 'a page', h: '/en/about/likes/' } },

@@ -76,10 +76,11 @@ export function initScreens(host: HTMLElement, ctx: Ctx): Screens {
     [cur - 1, cur + 1, cur + 2].forEach((i) => S[i]?.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((im) => { if (im.checkVisibility()) im.loading = 'eager'; }));
   };
 
-  // parallaxe : ordinateur seulement ; images (et data-par) décalées selon la distance de leur section au haut de la fenêtre.
-  // Pas dans les études (les visuels sont des documents) ni dans une section épinglée (son contenu tient en place).
-  const noPar = reduced() || phone() || host.classList.contains('case');
-  const PAR = '.vi, .door, [data-par]';
+  // Parallaxe — règle du site : les objets bougent, les documents (texte, images d'étude, vignettes dans le texte) restent
+  // fixes. Seuls les éléments marqués data-par (le nom de l'accueil) sont décalés selon la distance de leur section au haut de
+  // la fenêtre ; ordinateur seulement, jamais dans une section épinglée (son contenu tient en place).
+  const noPar = reduced() || phone();
+  const PAR = '[data-par]';
   const parEls = S.map((s) => (noPar || s.hasAttribute('data-pin') ? [] : [...s.querySelectorAll<HTMLElement>(PAR)].map((el) => ({ el, k: Number(el.dataset.par || 80) }))));
   const parallax = (y: number) => S.forEach((_, i) => {
     const d = T[i] - y, live = Math.abs(d) < H * 1.1 && Math.abs(d) > 0.5;

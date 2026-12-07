@@ -35,7 +35,7 @@ for (const part of homeServices[lang].split(/(\{m:[^}]+\})/).filter(Boolean)) {
     <section class="scr sv" id="services" data-pin data-still aria-labelledby="sv-l">
       <div class="in g">
         <h2 class="sr" id="sv-l">{t.services}</h2>
-        <p class="sv-t t56" id="sv-t" data-hola="0.42 0.16 58">{units.map((u) => u.w).join(' ')}</p>
+        <p class="sv-t t56" id="sv-t">{units.map((u) => u.w).join(' ')}</p>
         <p class="more"><a class="bp hit" href={`/${lang}/about/`}>{t.more.toLowerCase()}</a></p>
       </div>
     </section>
@@ -68,10 +68,6 @@ for (const part of homeServices[lang].split(/(\{m:[^}]+\})/).filter(Boolean)) {
 
   /* portrait : au centre de la grille, devant le nom (position et taille calculées par le script) */
   .s1 :global(.p3d) { z-index: 3; left: 0; top: 0; width: 28vw; }
-  /* titre qui joue : la lettre survolée se remélange ; le signe tiré au hasard se pose par-dessus (la lettre devient
-     transparente sans bouger), la mise en page ne change jamais */
-  .name :global(.hc.sx) { color: transparent; }
-  .name :global(.hc.sx)::after { content: attr(data-s); position: absolute; left: 50%; top: 0; translate: -50% 0; color: var(--fg); }
   :global(html.js) .s1:not(.placed) .nw, :global(html.js) .s1:not(.placed) :global(.p3d) { visibility: hidden; }
   @media (max-width: 760px) {
     .sv-t, .more { grid-column: 1 / -1; }

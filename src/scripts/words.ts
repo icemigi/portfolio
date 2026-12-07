@@ -2,7 +2,7 @@
 // arbitraire, aucun minuteur : chaque élément a un déclencheur lié à sa propre entrée dans la fenêtre.
 //  - grands textes (.t56) : chaque mot passe du gris à l'encre, en scrub, pendant que le bloc monte de 85 % à 35 % de la
 //    fenêtre (dans les deux sens) ;
-//  - section épinglée [data-pin] (services de l'accueil, textes de l'À propos) : elle s'arrête au milieu de la fenêtre le temps
+//  - section épinglée [data-pin] (une par page : services de l'accueil, intro de l'À propos) : elle s'arrête au milieu de la fenêtre le temps
 //    que ses mots passent à l'encre — course proportionnelle au nombre de mots, et rien après (la page repart au dernier mot) ;
 //  - grands titres (titre d'une étude, « projet suivant », adresse du contact) : révélation par ligne, chaque ligne monte
 //    sous son masque à l'entrée (haut du titre à 85 % de la fenêtre), et redescend si on remonte au-dessus ;
@@ -13,7 +13,7 @@ import { reduced } from './motion';
 import { gsap, ScrollTrigger, phone as isPhone, refresh } from './smooth';
 import type { Ctx } from './page';
 
-const SKIP = '.ap, .note, .vi, .door, .sr, .ph, svg, script, style, .hc, .wd';
+const SKIP = '.ap, .note, .vi, .door, .sr, .ph, svg, script, style, .wd';
 const TITLES = '.case-h1 .vt, .next-title .vt, .last .mail';
 
 function split(root: HTMLElement): HTMLElement[] {

@@ -82,7 +82,7 @@ if (di >= 0) {
   G.splice(0, 1, { glue: false, parts: head }, { glue: true, parts: run }, { glue: false, parts: rest });
 }
 ---
-<Tag class:list={['t56 affiche', cls]} data-hola>
+<Tag class:list={['t56 affiche', cls]}>
   {G.map((g) => { const inner = g.parts.map((p) =>
     p.kind === 'logo' ? (
       <span class="glue">{p.word}<img class="logo" src={av(`/logos/${p.name}.webp`)} alt="" aria-hidden="true" loading="lazy" decoding="async" onerror="this.remove()" />{p.punct}</span>

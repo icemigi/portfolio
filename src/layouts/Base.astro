@@ -12,7 +12,7 @@ interface Props {
   title: string;
   description: string;
   path: string;            // chemin sans la langue, ex. 'about/' ou '' pour l'accueil
-  active?: 'work' | 'lab' | 'archive' | 'about' | 'contact';
+  active?: 'work' | 'archive' | 'about' | 'contact';
   bare?: boolean;          // page plein cadre sans menu du site (bureau du Lab)
 }
 const { lang, title, description, path, active, bare = false } = Astro.props;
@@ -27,7 +27,7 @@ const alt = (l: string) => new URL(`/${l}/${path}`, site).href;
 // image d'aperçu au partage : /og/<langue>-<page>.png (générées, 1200 × 630)
 const seg = path.split('/').filter(Boolean);
 const ogRaw = !seg.length ? 'home' : seg[0] === 'work' && seg[1] ? `work-${seg[1]}` : seg[0];
-const ogKey = ['home', 'work', 'lab', 'archive', 'about'].includes(ogRaw) || ogRaw.startsWith('work-') ? ogRaw : 'home';
+const ogKey = ['home', 'work', 'archive', 'about'].includes(ogRaw) || ogRaw.startsWith('work-') ? ogRaw : 'home';
 const ogImage = new URL(`/og/${lang}-${ogKey}.png`, site).href;
 // données structurées (schema.org) : le site et la personne derrière, pour les moteurs de recherche
 const home = new URL('/en/', site).href;

@@ -6,7 +6,6 @@ import './header';
 onDemand('#name', () => import('./home'));
 onDemand('[data-p3d]', () => import('./portrait'));
 onDemand('.last .mail', () => import('./contact'));
-onDemand('[data-lablist]', () => import('./lab'));
 onDemand('.room', () => import('./labroom'));
 onDemand('[data-band]', () => import('./archive'));
 onDemand('[data-pline]', () => import('./pline'));

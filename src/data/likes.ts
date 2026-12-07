@@ -60,7 +60,7 @@ export const likes: Like[] = [
     hull: [[0.0,0.008],[0.037,0.0],[0.963,0.0],[1.0,0.008],[1.0,1.0],[0.0,1.0]],
     fr: { title: 'Musique', text: "Un album, ça s'écoute en entier, dans l'ordre, au casque. Je lis ses crédits jusqu'au bout (oui, tous les noms), ceux des clips aussi, et c'est comme ça que je trouve mes prochains coups de cœur. Et oui, j'ai vraiment un iPod (il a survécu à trois téléphones)." },
     en: { title: 'Music', text: "An album is meant to be heard in full, in order, on headphones. I read its credits to the very end (yes, every name), music videos too, and that's how I find my next favourites. And yes, I really do have an iPod (it has outlived three phones)." } },
-  { id: 'keyboard', link: '/lab/', src: '/likes/keyboard.webp', shape: 'rect', w: 520, h: 215,
+  { id: 'keyboard', link: '/work/', src: '/likes/keyboard.webp', shape: 'rect', w: 520, h: 215,
     hull: [[0.0,0.019],[0.008,0.0],[0.985,0.0],[1.0,0.038],[1.0,0.962],[0.985,1.0],[0.015,1.0],[0.0,0.981]],
     fr: { title: 'Code', text: "J'ouvre tout pour voir comment ça marche : un logiciel, un jeu à modder, un serveur à la maison qui fait tourner mes films (il fait plus de bruit que le frigo). Et je code des petits sites pour faire rire mes potes (y'en a dans le Lab si tu veux !)." },
     en: { title: 'Code', text: "I open everything up to see how it works: software, a game to mod, a home server that runs my films (it's louder than the fridge). And I code small sites to make my friends laugh (there are some in the Lab if you want!)." } },

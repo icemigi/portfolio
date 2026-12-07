@@ -26,8 +26,8 @@
   if (window.top !== window || document.querySelector('[data-own-back]')) return;
   const lang = new URLSearchParams(location.search).get('lang') || (/^fr/i.test(document.documentElement.lang || navigator.language) ? 'fr' : 'en');
   a = document.createElement('a');
-  a.href = `/${lang}/lab/`; a.textContent = '← lab'; a.setAttribute('aria-label', lang === 'fr' ? 'Retour au Lab' : 'Back to the Lab');
-  a.style.cssText = 'position:fixed;left:16px;top:14px;z-index:2147483647;padding:6px 10px;font:12px/1 "Geist Mono",ui-monospace,monospace;border-radius:3px;text-decoration:none';
+  a.href = `/${lang}/work/`; a.textContent = lang === 'fr' ? '← projets' : '← work'; a.setAttribute('aria-label', lang === 'fr' ? 'Retour aux projets' : 'Back to work');
+  a.style.cssText = 'position:fixed;left:16px;top:14px;z-index:2147483647;padding:6px 10px;font:12px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-0.02em;border-radius:3px;text-decoration:none';
   paint();
   a.onmouseenter = () => (a.style.color = '#FF8716'); a.onmouseleave = paint;
   (document.body ? Promise.resolve() : new Promise((r) => addEventListener('DOMContentLoaded', r))).then(() => document.body.appendChild(a));

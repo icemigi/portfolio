@@ -1,7 +1,7 @@
 // Point d'entrée unique du site. Le document n'est chargé qu'une fois (navigation sans rechargement, page.ts) :
 //  - services globaux, installés une fois : chargement d'entrée, changement de langue, thème, titre d'onglet, copie de
 //    l'adresse e-mail, mesure d'audience ;
-//  - socle de chaque page, monté à chaque arrivée : liaisons typographiques, boutons, apparitions, évitement du curseur, sections ;
+//  - socle de chaque page, monté à chaque arrivée : liaisons typographiques, boutons, apparitions, sections ;
 //  - scripts des pages et des composants (views/), tous inscrits ici dès le départ : une page vue pour la première fois
 //    se monte au même instant que les autres, avant son premier affichage.
 import './smooth';
@@ -11,7 +11,6 @@ import './pagetransition';
 import { onPage, start } from './page';
 import { initScreens } from './screens';
 import { reduced, resetMotion } from './motion';
-import { initHola } from './hola';
 import { initWords } from './words';
 import { initTie } from './tie';
 import { navigate } from 'astro:transitions/client';
@@ -104,8 +103,6 @@ onPage(null, (ctx) => {
   });
   // Grands textes (.t56) : découpés en mots, qui passent du gris à l'encre au défilement (comme les services de l'accueil).
   initWords(ctx);
-  // Évitement du curseur : découpe en lettres faite dans les mots déjà découpés (les deux effets se cumulent).
-  initHola(ctx);
 
   // Pages en écrans : écran d'ouverture choisi et préparé au montage (avant le premier affichage), puis son apparition —
   // après le chargement d'entrée au premier affichage du document ; aussitôt en navigation. Arrivée par « Projet suivant » :

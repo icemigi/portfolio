@@ -8,7 +8,7 @@ const { k, lead, cols } = Astro.props;
   <div class="in g cen">
     <div class="pin">
       <h2 class="lab mono mu par">{k}</h2>
-      <p class="phr t56" data-hola data-fit set:html={lead} />
+      <p class="phr t56" data-fit set:html={lead} />
     </div>
     <div class="bcols">
       {cols.map((c) => <div class="bc"><h3 class="mono mu par">{c.k}</h3><p set:html={c.p} /></div>)}

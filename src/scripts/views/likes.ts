@@ -172,7 +172,7 @@ onPage('[data-likes]', (ctx) => {
     // lien de l'objet (Letterboxd, kern.outdoor, Lab), sous le texte : sa destination en clair
     const lk = card.querySelector<HTMLAnchorElement>('[data-link]')!;
     card.querySelector<HTMLElement>('[data-linkline]')!.hidden = !d.link;
-    if (d.link) { const inner = d.link.startsWith('/'); lk.href = inner ? `/${document.documentElement.lang}${d.link}` : d.link; lk.target = inner ? '' : '_blank'; lk.textContent = inner ? 'lab →' : `${new URL(d.link).hostname.replace('www.', '')} ↗`; }
+    if (d.link) { const inner = d.link.startsWith('/'); lk.href = inner ? `/${document.documentElement.lang}${d.link}` : d.link; lk.target = inner ? '' : '_blank'; lk.textContent = inner ? (document.documentElement.lang === 'fr' ? 'projets →' : 'work →') : `${new URL(d.link).hostname.replace('www.', '')} ↗`; }
     const mount = () => { it.el.style.willChange = 'auto'; }; // un calque will-change garde la résolution de sa petite taille : sans lui, l'objet agrandi est redessiné net
     card.querySelector('[data-title]')!.textContent = `(${d.title.toLowerCase()})`;
     // texte d'affiche, comme sur le site : petits mots et ponctuation liés (tie), et ce qui est entre parenthèses devient un aparté

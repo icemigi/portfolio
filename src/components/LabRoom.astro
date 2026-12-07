@@ -27,7 +27,7 @@ const introTouch = f ? (fr ? `Touche le texte et écris : il s'écrit en ${r.tit
 const ver = (src: string) => `${src}?v=${createHash('sha1').update(readFileSync(`public${src}`)).digest('hex').slice(0, 8)}`;
 const faces = f ? [f, f.alt].filter(Boolean).map((x) => `@font-face { font-family: '${x!.family}'; src: url('${ver(x!.src)}') format('woff2'); font-display: block; }`).join('\n') : '';
 ---
-<Base lang={lang} title={`${r.title} — Lab`} description={r.note} path={`lab/${room.id}/`} active="lab">
+<Base lang={lang} title={`${r.title} — Lab`} description={r.note} path={`lab/${room.id}/`} active="work">
   {room.kind === 'embed' && <script is:inline define:vars={{ to: `${room.src}?lang=${lang}` }}>location.replace(to);</script>}
   {faces && <style is:inline set:html={faces} />}
   <link rel="stylesheet" href="/lab/ui.css" />
