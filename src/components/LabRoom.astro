@@ -13,15 +13,11 @@ const t = ui[lang];
 const room = rooms[index];
 const r = room[lang];
 const fr = lang === 'fr';
-// fonte : l'aide se compose d'après la fonte (son nom, son second style s'il y en a un, ce qu'elle cache au clavier)
+// pas d'aide écrite pour une fonte : le curseur de saisie (orange) clignote au bout du texte dès l'arrivée — on voit qu'on
+// peut écrire ; les boutons du bas (second style, télécharger) disent le reste. Les autres salles gardent leur note.
 const f = room.font;
-const tail = f?.alt
-  ? (fr ? ` Bascule entre le plein et le ${f.alt.label.fr}, puis télécharge la fonte.` : ` Switch between solid and ${f.alt.label.en}, then download the typeface.`)
-  : (fr ? ' Puis télécharge la fonte.' : ' Then download the typeface.');
-const tip = f?.tip ? ` ${f.tip[lang]}` : '';
-const intro = f ? (fr ? `Tape ton texte : il s'écrit en ${r.title}.` : `Type your text: it sets in ${r.title}.`) + tip + tail : r.note;
-// au doigt : on touche le texte pour l'écrire (back.js lit data-intro-touch)
-const introTouch = f ? (fr ? `Touche le texte et écris : il s'écrit en ${r.title}.` : `Tap the text and type: it sets in ${r.title}.`) + tip + tail : '';
+const intro = f ? '' : r.note;
+const introTouch = '';
 // @font-face de la fonte (et de son second style), écrits d'après les données de la salle
 // empreinte du contenu dans l'adresse : une fonte mise à jour change d'adresse, le cache du navigateur ne sert plus l'ancienne
 const ver = (src: string) => `${src}?v=${createHash('sha1').update(readFileSync(`public${src}`)).digest('hex').slice(0, 8)}`;
@@ -40,7 +36,7 @@ const faces = f ? [f, f.alt].filter(Boolean).map((x) => `@font-face { font-famil
     </div>
   </div>
   <div class="kk-bar">
-    <p class="hint">{room.kind === 'font' ? t.typeHere : ''}</p>
+    <p class="hint"></p>
     <p class="act">
       {f?.alt && <button type="button" data-fstyle aria-pressed="false">{f.alt.label[lang]}</button>}
       {room.kind === 'font' && (room.file ? <a href={ver(room.file)} download>{t.download.toLowerCase()}</a> : <span>{t.fileSoon.toLowerCase()}</span>)}
@@ -48,6 +44,13 @@ const faces = f ? [f, f.alt].filter(Boolean).map((x) => `@font-face { font-famil
   </div>
   <script is:inline define:vars={{ intro, introTouch }}>document.documentElement.dataset.intro = intro; if (introTouch) document.documentElement.dataset.introTouch = introTouch;</script>
   <script is:inline src="/lab/back.js"></script>
+  {f && <script is:inline>(() => {
+    // ordinateur : le testeur prend le focus à l'arrivée, curseur au bout du texte (il clignote : on peut écrire)
+    const t = document.querySelector('[data-tester]');
+    if (!t || matchMedia('(pointer: coarse)').matches || window.top !== window) return;
+    const go = () => { t.focus({ preventScroll: true }); const r = document.createRange(); r.selectNodeContents(t); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+    document.readyState === 'complete' ? go() : addEventListener('load', go);
+  })()</script>}
 </Base>
 
 <style>

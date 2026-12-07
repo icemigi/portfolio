@@ -25,8 +25,8 @@ function init(root: HTMLElement, ctx: Ctx) {
   // légende sous les fanions : au survol (ou au toucher) d'un fanion, son numéro, son nom et ce à quoi il sert, écrits comme
   // les autres textes du site (libellés en fondu, nom lettre à lettre) ; elle se cache quand on le quitte
   const fan = root;
-  const cap = fan.querySelector<HTMLElement>('.cap'), hint = fan.querySelector<HTMLElement>('.hint');
-  if (cap && hint) {
+  const cap = fan.querySelector<HTMLElement>('.cap');
+  if (cap) {
     const items = [...fan.querySelectorAll<HTMLElement>('li.fn')];
     let cur: HTMLElement | null = null;
     const show = (li: HTMLElement) => {
@@ -57,7 +57,6 @@ function init(root: HTMLElement, ctx: Ctx) {
         const n = nl[k]; if (!n) return;
         li.setAttribute('aria-label', n.getAttribute('aria-label') ?? ''); li.dataset.name = n.dataset.name; li.dataset.note = n.dataset.note;
       });
-      hint.textContent = next.querySelector('.hint')?.textContent ?? '';
       cur = null; fan.classList.remove('on');
     }, { signal: ctx.signal });
   }

@@ -1,20 +1,37 @@
 ---
-// Pied de page : une seule ligne, calée sur les colonnes de la barre (Header.astro) — l'adresse sur la marge gauche,
-// instagram · behance · cv sous le métier (colonne 9), mentions légales et année sous l'heure (colonne 15), la langue et
-// l'affichage sur la marge droite. Quand il arrive à l'écran, la ligne fixe du bas s'efface (views/header.ts).
+// Pied de page : quatre colonnes sur les départs du site (colonne 1, l'axe en colonne 7, 13, 19), chacune un libellé gris
+// puis ses lignes à l'encre — contact (l'adresse, la disponibilité), ailleurs (réseaux, cv), site (mentions, ©), réglages
+// (langue, affichage). Sous la grande adresse de l'écran Contact (contact), la première colonne ne redit pas l'adresse :
+// elle ne garde que la disponibilité. Quand il arrive à l'écran, la ligne fixe du bas s'efface (views/header.ts).
 import { ui, type Lang } from '../data/ui';
-import { contact } from '../data/about';
-interface Props { lang: Lang; class?: string }
-const { lang, class: cls = '' } = Astro.props;
+import { contact as C } from '../data/about';
+interface Props { lang: Lang; contact?: boolean }
+const { lang, contact = false } = Astro.props;
 const t = ui[lang];
 const other: Lang = lang === 'fr' ? 'en' : 'fr';
 const path = Astro.url.pathname.split('/').slice(2).join('/'); // page en cours, sans la langue
 const fr = lang === 'fr';
 ---
-<footer class:list={['ft g', cls]}>
-  <a class="em lk" href={`mailto:${contact.email}`}>{contact.email}</a>
-  <p class="so"><a class="lk" href={contact.instagram} rel="me noopener" target="_blank">instagram</a> · <a class="lk" href={contact.behance} rel="me noopener" target="_blank">behance</a> · <a class="lk" href={`/${lang}/cv/`} data-astro-reload>cv</a></p>
-  <p class="lg mu"><a class="lk" href={`/${lang}/legal/`}>{fr ? 'mentions légales' : 'legal notice'}</a> · © {new Date().getFullYear()}</p>
-  <p class="rt"><span class="lang"><a class="hit" href={`/${other}/${path}`} hreflang={other} lang={other} data-lang={other}>{other}<span class="sr">{other === 'en' ? ' — English version' : ' — version française'}</span></a></span><button class="thm hit" type="button" data-theme-toggle aria-pressed="false" aria-label={fr ? 'Affichage sombre' : 'Dark display'} title={fr ? 'Clair ou sombre' : 'Light or dark'}><span class="th-l">{t.light}</span><span class="th-d">{t.dark}</span></button></p>
+<footer class="ft g">
+  <div class="fc">
+    <p class="k">{contact ? (fr ? 'disponibilité' : 'availability') : 'contact'}</p>
+    {!contact && <p><a class="lk" href={`mailto:${C.email}`}>{C.email}</a></p>}
+    <p class:list={[!contact && 'mu']}>{t.available.toLowerCase()}</p>
+  </div>
+  <div class="fc">
+    <p class="k">{t.elsewhere.toLowerCase()}</p>
+    <p><a class="lk" href={C.instagram} rel="me noopener" target="_blank">instagram</a></p>
+    <p><a class="lk" href={C.behance} rel="me noopener" target="_blank">behance</a></p>
+    <p><a class="lk" href={`/${lang}/cv/`} data-astro-reload>cv</a></p>
+  </div>
+  <div class="fc">
+    <p class="k">site</p>
+    <p><a class="lk" href={`/${lang}/legal/`}>{fr ? 'mentions légales' : 'legal notice'}</a></p>
+    <p class="mu">© {new Date().getFullYear()} kerningkastle</p>
+  </div>
+  <div class="fc">
+    <p class="k">{fr ? 'réglages' : 'settings'}</p>
+    <p class="lang"><a class="hit" href={`/${other}/${path}`} hreflang={other} lang={other} data-lang={other}>{other === 'en' ? 'english' : 'français'}<span class="sr">{other === 'en' ? ' — English version' : ' — version française'}</span></a></p>
+    <p><button class="thm hit" type="button" data-theme-toggle aria-pressed="false" aria-label={fr ? 'Affichage sombre' : 'Dark display'} title={fr ? 'Clair ou sombre' : 'Light or dark'}><span class="th-l">{t.light}</span><span class="th-d">{t.dark}</span></button></p>
+  </div>
 </footer>
-

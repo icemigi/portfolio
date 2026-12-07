@@ -6,8 +6,8 @@
 // Sans WebGL, sur téléphone ou avec « Réduire les animations » : fanions fixes en HTML (même dessin, sans mouvement).
 import type { Lang } from '../data/ui';
 import heights from '../data/fanions.json'; // hauteur de chaque dessin (76 de large), écrite par tools/fanions.py
-interface Props { items: { id: string; name: string; mark: string; note: Record<Lang, string> }[]; lang: Lang; hint: string }
-const { items, lang, hint } = Astro.props;
+interface Props { items: { id: string; name: string; mark: string; note: Record<Lang, string> }[]; lang: Lang }
+const { items, lang } = Astro.props;
 ---
 <div class="fanions" data-fanions role="group" aria-label="Stack" transition:persist="fanions">
   <canvas class="gl" aria-hidden="true"></canvas>
@@ -22,7 +22,6 @@ const { items, lang, hint } = Astro.props;
     ))}
   </ul>
   <p class="cap" aria-hidden="true"></p>
-  <p class="hint mono mu" aria-hidden="true">{hint}</p>
 </div>
 
 <style>
@@ -39,15 +38,14 @@ const { items, lang, hint } = Astro.props;
   .mk { position: absolute; left: 20%; top: 200cqw; width: 60%; aspect-ratio: 1; height: auto; object-fit: contain; translate: 0 -100%; }
   .fanions.live .cloth { visibility: hidden; }
   /* légende : à un endroit fixe sous les fanions (aligné sur le texte), le fanion survolé ou touché (banners.ts l'écrit et l'anime) ;
-     sinon, l'invitation à survoler */
-  .cap, .hint { position: absolute; z-index: 3; left: 0; bottom: 0; transition: opacity .2s, translate .2s cubic-bezier(.2,.7,.2,1); }
+     pas d'invitation écrite : le tissu réagit au vent de la souris, c'est lui qui invite */
+  .cap { position: absolute; z-index: 3; left: 0; bottom: 0; transition: opacity .2s, translate .2s cubic-bezier(.2,.7,.2,1); }
   /* même écriture que l'index des services : numéro et description en mono gris 12 px, nom en t56 */
   .cap { display: grid; grid-template-columns: auto auto; column-gap: 14px; row-gap: 4px; align-items: baseline; justify-content: start; opacity: 0; translate: 0 4px; pointer-events: none; white-space: nowrap; }
   /* contenu écrit par banners.ts : hors du gabarit, d'où :global */
-  .cap :global(.n), .cap :global(.dl), .hint { font-size: 12px; }
+  .cap :global(.n), .cap :global(.dl) { font-size: 12px; }
   .cap :global(.dl) { grid-column: 3 / span 2; }
   .fanions.on .cap { opacity: 1; translate: 0 0; }
-  .fanions.on .hint { opacity: 0; }
   /* version fixe : simple fondu décalé */
   @media (prefers-reduced-motion: no-preference) {
     .fanions:not(.live) .fn .cloth { animation: kk-fade .5s ease-out backwards; animation-delay: calc(var(--n) * 60ms); }

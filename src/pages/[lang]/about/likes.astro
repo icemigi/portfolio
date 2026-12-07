@@ -18,8 +18,6 @@ const data = likes.map((l) => ({ id: l.id, src: l.src, shape: l.shape, w: l.w, h
   <script type="application/json" id="likes-data" set:html={JSON.stringify(data)} />
   <div class="likes" data-likes data-own-wheel>
     <p class="ttl mono mu par">{fr ? 'ce que j\'aime' : 'things I love'}</p>
-    <p class="hint mono mu">{fr ? 'Attrape, lance, clique.' : 'Grab, throw, click.'}</p>
-    <p class="hint tap mono mu">{fr ? 'Attrape, lance, touche.' : 'Grab, throw, tap.'}</p>
     <h1 class="big" data-big data-no-words><span class="t56">{(fr ? 'Ce que j\'aime.' : 'Things I love.').split(' ').map((w, i) => <Fragment>{i > 0 && ' '}<span class="w">{w}</span></Fragment>)}</span></h1>
     <div class="stage" data-stage>
       {data.map((d) => (
@@ -44,10 +42,6 @@ const data = likes.map((l) => ({ id: l.id, src: l.src, shape: l.shape, w: l.w, h
 <style>
   .likes { position: fixed; inset: 0; overflow: hidden; }
   .ttl { position: absolute; z-index: 5; left: var(--m); top: calc(var(--head) + 16px); }
-  .hint { position: absolute; z-index: 1; right: var(--m); top: calc(var(--head) + 16px); text-align: right; pointer-events: none; transition: opacity .3s; }
-  /* au doigt, on touche (on ne clique pas) : la consigne suit l'appareil */
-  .hint.tap { display: none; }
-  @media (pointer: coarse) { .hint:not(.tap) { display: none; } .hint.tap { display: block; } }
   .big { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none; padding: 0 var(--m); }
   .big > span { display: inline-block; text-align: center; }
   /* titre sur une seule ligne, partout ; sur téléphone il n'arrête pas les objets (décor derrière la pile) */
@@ -65,6 +59,12 @@ const data = likes.map((l) => ({ id: l.id, src: l.src, shape: l.shape, w: l.w, h
   /* une ombre qui suit la forme de l'objet (pas de rectangle) ; l'objet soulevé ou ouvert s'élève */
   .it img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .16)); transition: filter .3s; }
   .it.sel img { filter: drop-shadow(0 30px 34px rgba(0, 0, 0, .22)); }
+  /* pas de consigne : c'est l'objet qui invite — survolé, il se soulève (un peu plus grand, ombre plus portée), la main
+     s'ouvre pour le prendre */
+  @media (hover: hover) and (pointer: fine) {
+    .it img { transition: filter .3s, scale .35s var(--out); }
+    .it.hov:not(.sel) img { scale: 1.05; filter: drop-shadow(0 16px 20px rgba(0, 0, 0, .2)); }
+  }
   .it:has(img) { background: none; padding: 0; }
   /* écran de l'iPod : le lecteur Spotify y est posé dès l'arrivée (iframe 300 px réduite à la taille de l'écran), visible une
      fois chargé ; on ne s'en sert (clics) que l'objet ouvert, sinon on prend l'iPod */
@@ -88,7 +88,6 @@ const data = likes.map((l) => ({ id: l.id, src: l.src, shape: l.shape, w: l.w, h
   .veil { position: fixed; inset: 0; z-index: 50; background: radial-gradient(circle at 50% 60%, #fff, #f3f3f3 70%); pointer-events: none; }
   .it { transition: opacity .35s, filter .35s; }
   /* objet ouvert : le monde se fige et s'efface derrière l'objet choisi */
-  .likes.open .hint { opacity: 0; }
   /* les autres objets passent au flou, comme les vignettes du fond de la roue de l'accueil */
   .likes.open .it:not(.sel) { opacity: .35; filter: blur(10px); }
   /* téléphone : le texte s'ouvre en feuille au bas de l'écran */

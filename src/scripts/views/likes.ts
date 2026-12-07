@@ -148,7 +148,7 @@ onPage('[data-likes]', (ctx) => {
     cur.x = (e.clientX / W) * 2 - 1; cur.y = (e.clientY / H) * 2 - 1;
     const hit = Query.point(items.map((it) => it.body), { x: e.clientX, y: e.clientY })[0];
     const id = hit ? hit.kk : null;
-    
+    if (id !== hovered) items.forEach((it) => it.el.classList.toggle('hov', it.d.id === id));
     hovered = id; stage.style.cursor = id ? 'grab' : '';
   });
 

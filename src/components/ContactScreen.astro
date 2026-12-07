@@ -1,6 +1,7 @@
 ---
-// Écran « Contact » : l'adresse à toute largeur (clic : copiée sur ordinateur, messagerie sur téléphone), la disponibilité,
-// le pied de page. Partagé par l'accueil (dernier écran) et la page Contact.
+// Écran « Contact », fin de l'accueil et page Contact : un seul bloc final, posé en bas de l'écran — le libellé, l'adresse à
+// toute largeur (clic : copiée sur ordinateur, messagerie sur téléphone), et juste dessous le pied de page, dont la première
+// colonne porte la disponibilité (l'adresse n'est pas répétée).
 import Footer from './Footer.astro';
 import { ui, type Lang } from '../data/ui';
 import { aboutLabels, contact } from '../data/about';
@@ -14,35 +15,28 @@ const L = aboutLabels[lang];
   <div class="ct g">
     <h2 class="lab4 mono mu par" id={id}>{L.contact}</h2>
     <p class="mailp"><a class="mail uline" href={`mailto:${contact.email}`} data-fit>{contact.email}</a></p>
-    <div class="links mono">
-      <span class="mu">{t.available}</span>
-    </div>
     <div class="seal-w"><img class="seal" src={av('/seal-wax-280.webp')} srcset={avSet('/seal-wax-168.webp 168w, /seal-wax-280.webp 280w, /seal-wax.webp 420w')} sizes="(max-width: 760px) 100px, 15vw" alt="" width="160" height="152" /></div>
   </div>
-  <Footer lang={lang} />
+  <Footer lang={lang} contact />
 </section>
 
 <style>
-  /* Écran calé sur la grille : libellé en colonne 1, adresse sur toute la grille, la disponibilité dessous ; le bloc au
-     milieu de la hauteur. Le cachet de
-     cire n'est plus affiché au repos : il n'apparaît qu'au clic sur l'adresse (views/contact.ts en fait voler une copie depuis
-     sa place, au-dessus de l'adresse, jusqu'au point cliqué). */
-  .last { --seal: calc(5 * var(--col) + 4 * var(--gut)); display: flex; flex-direction: column; }
-  .ct { flex: 1; align-content: center; row-gap: 0; padding-top: var(--head); padding-bottom: 48px; position: relative; }
+  /* Un bloc final, à la hauteur de son contenu (même espacement que les autres sections) : libellé en colonne 1, l'adresse
+     sur toute la grille, puis le pied de page juste dessous. Le cachet de cire n'est pas affiché au repos : il n'apparaît
+     qu'au clic sur l'adresse (views/contact.ts en fait voler une copie depuis sa place jusqu'au point cliqué). */
+  .last { --seal: calc(5 * var(--col) + 4 * var(--gut)); }
+  .ct { row-gap: 0; padding-top: var(--sec); position: relative; }
+  /* page Contact : seul écran de la page — il occupe la fenêtre, l'adresse et le pied de page ancrés en bas */
+  :global(.screens-host) > .last:first-child { min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; }
   .lab4 { grid-column: 1 / 7; margin-bottom: 24px; }
   .mailp { grid-column: 1 / -1; } /* toute la largeur : l'adresse s'y ajuste (data-fit) */
   .mail { font-weight: 500; letter-spacing: -0.05em; white-space: nowrap; line-height: .85; font-size: calc((100vw - 2 * var(--m)) * .118); }
   .mail::after { height: 3px; bottom: -6px; }
-  .links { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; margin-top: 32px; }
-  .links > * { grid-column: 1 / 13; } /* la disponibilité, sous l'adresse ; Instagram est dans « ailleurs », au pied de page */
-  /* une info, un seul endroit : l'adresse et la disponibilité sont au-dessus, le pied de page ne les répète pas */
+  .last :global(.ft) { margin-top: clamp(40px, 7vh, 80px); }
   .seal-w { position: absolute; left: 50%; top: calc(var(--head) + 8px); translate: -50% 0; width: var(--seal); /* invisible : point de départ du vol */ visibility: hidden; pointer-events: none; }
   .seal-w .seal { display: block; width: 100%; height: auto; }
   @media (max-width: 760px) {
     .last { --seal: min(100px, 12dvh); }
-    .links { row-gap: 8px; margin-top: min(32px, 3.5dvh); }
-    .links > * { grid-column: 1 / -1; }
-    .ct { padding-bottom: min(48px, 4dvh); }
     .lab4 { margin-bottom: min(24px, 2.5dvh); }
   }
 </style>

@@ -91,6 +91,7 @@ export function initWords(ctx: Ctx) {
       lastLine.set(el, r.top + scrollY + Math.max(...pos.map((p) => p.y)));   // dernière ligne, dans le document
     };
     const read = () => {
+      if (pos.length !== words.length) measure();   // un déclencheur peut lire avant sa première mesure
       const top = el.getBoundingClientRect().top - overscroll(), L = innerHeight * READ, band = innerHeight * BAND;
       words.forEach((w, i) => {
         const t = (L + band / 2 - (top + pos[i].y)) / band;               // 0 : le mot arrive sur la bande ; 1 : il l'a passée

@@ -61,8 +61,8 @@ export const pathVigs: Vig[] = [
 ];
 
 export const aboutLabels = {
-  fr: { about: 'À propos', services: 'Services', stack: 'Stack', path: 'Parcours', contact: 'Contact', hover: '(survole un fanion)' },
-  en: { about: 'About', services: 'Services', stack: 'Stack', path: 'Background', contact: 'Contact', hover: '(hover a banner)' },
+  fr: { about: 'À propos', services: 'Services', stack: 'Stack', path: 'Parcours', contact: 'Contact' },
+  en: { about: 'About', services: 'Services', stack: 'Stack', path: 'Background', contact: 'Contact' },
 };
 
 // Coordonnées — À COMPLÉTER (adresse et CV provisoires)
