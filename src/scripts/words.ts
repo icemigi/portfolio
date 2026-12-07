@@ -5,7 +5,7 @@
 //  - section épinglée [data-pin] (UNE par page, son ouverture : services de l'accueil, intro de l'À propos) : elle s'arrête au milieu de la fenêtre le temps
 //    que ses mots passent à l'encre — course proportionnelle au nombre de mots, et rien après (la page repart au dernier mot) ;
 //  - grands titres (titre d'une étude, « projet suivant », adresse du contact) : révélation par ligne, chaque ligne monte
-//    sous son masque à l'entrée (haut du titre à 85 % de la fenêtre), et redescend si on remonte au-dessus ;
+//    sous son masque à l'entrée (haut du titre à 85 % de la fenêtre), une seule fois — jamais rejouée en remontant ;
 //  - visuels des études (img.md) : dévoilés de bas en haut, en scrub, pendant leur entrée.
 // Tout est créé au montage de la page et tué à son départ (ctx.cleanup). « Réduire les animations » ou changement de langue :
 // rien n'est découpé ni caché.
@@ -94,11 +94,11 @@ export function initWords(ctx: Ctx) {
     keep(ScrollTrigger.create({ trigger: el, start: 'top bottom', end: 'bottom top', onRefresh: () => { measure(); read(); }, onUpdate: read }));
   });
 
-  // grands titres : par ligne masquée (pas quand le titre arrive déjà posé : « projet suivant »)
+  // grands titres : par ligne masquée, une seule fois (pas quand le titre arrive déjà posé : « projet suivant »)
   if (!ctx.info.next) document.querySelectorAll<HTMLElement>(TITLES).forEach((el) => {
     const li = lines(el);
     keep(gsap.fromTo(li, { yPercent: 105 }, { yPercent: 0, ease: 'expo.out', duration: 1.1, stagger: .08,
-      scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none reverse' } }));
+      scrollTrigger: { trigger: el, start: 'top 85%', once: true } }));
   });
 
   // visuels des études : dévoilés de bas en haut pendant leur entrée

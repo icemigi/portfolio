@@ -212,16 +212,18 @@ onPage('.screens-host.case', (ctx) => {
       ctx.cleanup(() => { run = false; });
     });
 
-    // ---------- palette et typos (components/case/Palette.astro) : à chaque arrivée sur l'écran, les couleurs montent de bas en
+    // ---------- palette et typos (components/case/Palette.astro) : à la première arrivée sur l'écran, les couleurs montent de bas en
     // haut l'une après l'autre, puis les typos s'écrivent de gauche à droite ; rien de tout cela si « Réduire les animations »
     if (!reduced()) document.querySelectorAll<HTMLElement>('[data-k="charte"]').forEach((scr) => {
       const sws = [...scr.querySelectorAll<HTMLElement>('.sw')], type = [...scr.querySelectorAll<HTMLElement>('.tt, .abc')];
       const ease = 'cubic-bezier(.8, 0, .1, 1)';
-      ctx.observe(new IntersectionObserver(([e]) => {
+      const io = ctx.observe(new IntersectionObserver(([e]) => {
         if (!e.isIntersecting) return;
+        io.disconnect(); // une seule fois
         sws.forEach((s, i) => s.animate([{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 560, delay: 60 + i * 80, easing: ease, fill: 'backwards' }));
         type.forEach((t, i) => t.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 520, delay: 420 + i * 120, easing: ease, fill: 'backwards' }));
-      }, { rootMargin: '-25% 0px' })).observe(scr);
+      }, { rootMargin: '-25% 0px' }));
+      io.observe(scr);
       // au survol (souris), chaque lettre des typos se remélange comme le titre de l'accueil (views/home.ts) : quelques signes
       // de la même typo, centrés sur la lettre, puis elle revient ; une lettre en cours ne se relance pas
       if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;

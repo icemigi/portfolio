@@ -13,9 +13,11 @@ document.addEventListener('astro:after-swap', () => live.forEach((s, el) => { if
 onPage('[data-fanions]', (page) => {
   document.querySelectorAll<HTMLElement>('[data-fanions]').forEach((root) => {
     if (!live.has(root)) { const s = scope(page); live.set(root, s); init(root, s); } // (gardé d'une langue à l'autre : déjà là)
-    // visibilité du tissu : la simulation ne tourne qu'à l'écran
-    const v = ScrollTrigger.create({ trigger: root, start: 'top 85%', end: 'bottom top', onToggle: (s) => root.dispatchEvent(new CustomEvent('kk:vis', { detail: s.isActive })) });
-    page.cleanup(() => v.kill());
+    // le tissu ne tourne que tant qu'il est à l'écran (kk:vis) ; son apparition (fondu décalé) se joue une seule fois, à sa
+    // première entrée franche (kk:enter) — jamais rejouée en remontant puis redescendant
+    const v = ScrollTrigger.create({ trigger: root, start: 'top bottom', end: 'bottom top', onToggle: (s) => root.dispatchEvent(new CustomEvent('kk:vis', { detail: s.isActive })) });
+    const in1 = ScrollTrigger.create({ trigger: root, start: 'top 85%', once: true, onEnter: () => root.dispatchEvent(new CustomEvent('kk:enter')) });
+    page.cleanup(() => { v.kill(); in1.kill(); });
   });
 });
 
@@ -40,7 +42,8 @@ function init(root: HTMLElement, ctx: Ctx) {
     };
     const hide = (li: HTMLElement) => { if (li !== cur) return; cur = null; fan.classList.remove('on'); };
     for (const li of items) {
-      li.addEventListener('pointerenter', () => show(li), { signal: ctx.signal });
+      // un vrai geste de la souris (pas un fanion qui passe sous le pointeur immobile pendant le défilement)
+      li.addEventListener('pointermove', () => show(li), { signal: ctx.signal });
       li.addEventListener('focus', () => show(li), { signal: ctx.signal });
       li.addEventListener('pointerleave', (e) => { if ((e as PointerEvent).pointerType === 'mouse') hide(li); }, { signal: ctx.signal });
       li.addEventListener('blur', () => hide(li), { signal: ctx.signal });
@@ -136,15 +139,13 @@ function init(root: HTMLElement, ctx: Ctx) {
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         return b;
       });
-      const first = !banners.length;
       banners.forEach((b) => gl.deleteTexture(b.tex)); banners = next;
       for (let s = 0; s < 120; s++) step(); // le tissu est déjà posé quand il apparaît
-      if (first) t0 = performance.now();
       kick();
     };
 
     // ---------- simulation ----------
-    let mx = -1e4, my = -1e4, vx = 0, vy = 0, t = 0, on = false, t0 = 0, acc = 0, last = performance.now();
+    let mx = -1e4, my = -1e4, vx = 0, vy = 0, t = 0, on = false, t0 = -1, acc = 0, last = performance.now();
     const step = () => {
       t += 1;
       let bi = 0;
@@ -191,6 +192,7 @@ function init(root: HTMLElement, ctx: Ctx) {
     const draw = () => {
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform2f(uU, CW, CH);
       const now = performance.now();
+      if (t0 < 0) return; // pas encore entré
       for (const [i, b] of banners.entries()) {
         // apparition sobre : fondu + léger glissement, décalé de 60 ms d'un fanion à l'autre
         const e = Math.max(0, Math.min(1, (now - t0 - i * 60) / 500));
@@ -203,8 +205,9 @@ function init(root: HTMLElement, ctx: Ctx) {
         gl.bindTexture(gl.TEXTURE_2D, b.tex); gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
       }
     };
-    // visibilité : donnée par le déclencheur de la page (onPage, plus haut) ; chaque entrée relance le déroulé (fondu)
-    root.addEventListener('kk:vis', (e) => { on = (e as CustomEvent<boolean>).detail; if (on) t0 = performance.now(); }, { signal: ctx.signal });
+    // visibilité et apparition : données par les déclencheurs de la page (onPage, plus haut)
+    root.addEventListener('kk:vis', (e) => { on = (e as CustomEvent<boolean>).detail; }, { signal: ctx.signal });
+    root.addEventListener('kk:enter', () => { if (t0 < 0) t0 = performance.now(); }, { signal: ctx.signal });
     // boucle : l'horloge unique du site (smooth.ts), simulation à 120 pas par seconde quel que soit l'écran
     ctx.cleanup(tick(() => {
       const now = performance.now();
@@ -225,8 +228,6 @@ function init(root: HTMLElement, ctx: Ctx) {
       const x = p.clientX - r.left, y = p.clientY - r.top;
       vx = Math.max(-24, Math.min(24, x - lx)); vy = Math.max(-24, Math.min(24, y - ly)); lx = x; ly = y; mx = x; my = y;
     }, { signal: ctx.signal });
-    // la boucle ne tourne que quand la section est à l'écran
-    // à chaque retour sur la section, les fanions se déroulent de nouveau (comme les lettres réapparaissent)
     document.fonts.ready.then(() => { if (!ctx.signal.aborted) build(); });
     // la mise en page de la section peut bouger après coup (apparition, polices) : on reconstruit dès que sa taille change
     let rz = 0, lastW = root.clientWidth, lastH = root.clientHeight;
