@@ -192,18 +192,24 @@ function init(root: HTMLElement, ctx: Ctx) {
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform2f(uU, CW, CH);
       const now = performance.now();
       if (t0 < 0) return; // pas encore entré
+      { const r = cv.getBoundingClientRect(); dc = r.top + r.height / 2 - innerHeight / 2; }
       for (const [i, b] of banners.entries()) {
         // apparition sobre : fondu + léger glissement, décalé de 60 ms d'un fanion à l'autre
         const e = Math.max(0, Math.min(1, (now - t0 - i * 60) / 500));
         if (e <= 0) continue;
         const ez = 1 - (1 - e) ** 3, oy = -10 * (1 - ez);
-        gl.uniform1f(uA, ez); gl.uniform1f(uO, oy);
+        gl.uniform1f(uA, ez); gl.uniform1f(uO, oy + depth(i));
         for (let n = 0; n < C * R; n++) { xy[n * 2] = b.P[n * 3]; xy[n * 2 + 1] = b.P[n * 3 + 1]; }
         gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.bufferSubData(gl.ARRAY_BUFFER, 0, xy); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
                 gl.bindBuffer(gl.ARRAY_BUFFER, bL); gl.bufferSubData(gl.ARRAY_BUFFER, 0, b.sh); gl.enableVertexAttribArray(aL); gl.vertexAttribPointer(aL, 1, gl.FLOAT, false, 0, 0);
         gl.bindTexture(gl.TEXTURE_2D, b.tex); gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
       }
     };
+    // profondeur au défilement (comme data-speed, speed.ts) : chaque fanion a sa vitesse, très légèrement différente ; tous sont
+    // alignés quand la stack passe au centre de la fenêtre. Rien sur téléphone (pas de tissu) ni en « réduire les animations ».
+    const K = li.map((_, i) => ((i * 7) % 5) / 4 * 0.08 - 0.04);   // de −0,04 à +0,04, voisins jamais à la même vitesse
+    let dc = 0; // écart du centre de la stack au centre de la fenêtre, mesuré une fois par image (draw)
+    const depth = (i: number) => dc * K[i];
     // visibilité et apparition : données par les déclencheurs de la page (onPage, plus haut)
     root.addEventListener('kk:vis', (e) => { on = (e as CustomEvent<boolean>).detail; }, { signal: ctx.signal });
     root.addEventListener('kk:enter', () => { if (t0 < 0) t0 = performance.now(); }, { signal: ctx.signal });

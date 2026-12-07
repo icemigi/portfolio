@@ -80,8 +80,8 @@ const workLd = {
     <section class="scr nx" data-peek aria-labelledby="next-l">
       <div class="nxb g">
         <p class="lab mono par" id="next-l" data-cl><span class="vl">{t.next} {pad(((index + 1) % projects.length) + 1)}/{N}</span></p>
-        <h2 class="next-title"><span class="vt">{nc.title}</span></h2>
-        <p class="nfoot mono">{nc.short} — {next.yearLabel}</p>
+        <h2 class="next-title" data-speed="-0.12"><span class="vt">{nc.title}</span></h2>
+        <p class="nfoot mono" data-speed="-0.06">{nc.short} — {next.yearLabel}</p>
         <a class="ring" href={`/${lang}/work/${next.slug}/`} data-next aria-label={`${t.next} : ${nc.title}`}>
           <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" class="track0" /><circle cx="60" cy="60" r="54" class="arc" data-arc /></svg>
           <span class="mono" aria-hidden="true">{t.nextShort}</span>

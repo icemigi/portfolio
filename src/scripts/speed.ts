@@ -4,8 +4,9 @@
 //  - data-speed-in="k" : le cadre ne bouge pas, son contenu (premier enfant, une image) glisse dedans, au plus de k × la
 //    hauteur du cadre, légèrement agrandi (1 + 2k) pour ne jamais laisser de vide. Les cadres restent sur la grille ; seule la
 //    matière respire.
-// Ancrage : un élément plus bas dans la page est à sa place exacte quand il passe au centre de la fenêtre ; un élément du
-// premier écran l'est en haut de page (rien n'est décalé à l'arrivée — le titre d'une étude voyage d'une page à l'autre).
+// Ancrage : un élément est à sa place exacte quand il passe au centre de la fenêtre ; un élément du premier écran l'est en haut
+// de page (rien n'est décalé à l'arrivée — le titre d'une étude voyage d'une page à l'autre), un élément du dernier écran
+// l'est tout en bas (la composition finale est juste au repos).
 // Amplitude faible (k de 0,04 à 0,15) : si on le remarque, c'est trop. Lié au défilement, dans les deux sens, sur l'horloge
 // commune (smooth.ts) ; remesuré à chaque recalcul. Rien sur téléphone, ni avec « Réduire les animations », ni dans une section
 // épinglée (son contenu tient en place).
@@ -33,7 +34,8 @@ export function initSpeed(ctx: Ctx) {
     if (!it.inner) it.el.style.translate = '';
     const r = it.el.getBoundingClientRect();
     it.top = r.top + scrollY; it.h = r.height;
-    it.anchor = it.top < innerHeight ? 0 : it.top + r.height / 2 - innerHeight / 2;
+    const maxY = document.documentElement.scrollHeight - innerHeight;
+    it.anchor = it.top < innerHeight ? 0 : Math.min(maxY, it.top + r.height / 2 - innerHeight / 2);
   });
   let lastY = NaN;
   const apply = (force = false) => {
