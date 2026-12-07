@@ -10,7 +10,7 @@
 // Tout est créé au montage de la page et tué à son départ (ctx.cleanup). « Réduire les animations » ou changement de langue :
 // rien n'est découpé ni caché.
 import { reduced } from './motion';
-import { gsap, ScrollTrigger, phone as isPhone, refresh } from './smooth';
+import { gsap, ScrollTrigger, overscroll, phone as isPhone, refresh, setOverMax, tick } from './smooth';
 import type { Ctx } from './page';
 
 const SKIP = '.ap, .note, .vi, .door, .sr, .ph, svg, script, style, .wd';
@@ -57,6 +57,7 @@ export function initWords(ctx: Ctx) {
   if (reduced() || ctx.info.lang) return;
   const made: { kill: () => void }[] = [];
   const lastLine = new Map<HTMLElement, number>();
+  const reads: (() => void)[] = [];
   const keep = <T extends { kill: () => void }>(x: T) => { made.push(x); return x; };
   const phone = isPhone();
 
@@ -90,27 +91,27 @@ export function initWords(ctx: Ctx) {
       lastLine.set(el, r.top + scrollY + Math.max(...pos.map((p) => p.y)));   // dernière ligne, dans le document
     };
     const read = () => {
-      const top = el.getBoundingClientRect().top, L = innerHeight * READ, band = innerHeight * BAND;
+      const top = el.getBoundingClientRect().top - overscroll(), L = innerHeight * READ, band = innerHeight * BAND;
       words.forEach((w, i) => {
         const t = (L + band / 2 - (top + pos[i].y)) / band;               // 0 : le mot arrive sur la bande ; 1 : il l'a passée
         w.style.setProperty('--k', Math.min(1, Math.max(0, t * 1.6 - pos[i].x * 0.6)).toFixed(3));
       });
     };
+    reads.push(read);
     keep(ScrollTrigger.create({ trigger: el, start: 'top bottom', end: 'bottom top', onRefresh: () => { measure(); read(); }, onUpdate: read }));
   });
-  // Fin de page : le dernier texte doit pouvoir monter jusqu'à la ligne de lecture comme les autres. La page se prolonge
-  // donc juste assez (--tail, un espace posé avant le pied de page : .ft) pour que sa dernière ligne franchisse la bande
-  // quand on est tout en bas. Calculé après chaque recalcul, sans compter l'allongement déjà posé.
-  const root = document.documentElement;
+  // Fin de page : le dernier texte ne peut pas monter jusqu'à la ligne de lecture (la page s'arrête avant). Arrivé tout en
+  // bas, le geste continue donc d'avancer sa lecture sans faire bouger la page (smooth.ts, overscroll), juste assez pour que
+  // sa dernière ligne franchisse la bande. Longueur reprise après chaque recalcul.
   const tail = () => {
-    const cur = parseFloat(root.style.getPropertyValue('--tail')) || 0;
-    const maxY0 = root.scrollHeight - innerHeight - cur, line = innerHeight * (READ - BAND / 2);
-    let need = 0; lastLine.forEach((y) => { need = Math.max(need, y - line - maxY0); });
-    need = Math.ceil(need > 0 ? need + 8 : 0);
-    if (Math.abs(need - cur) > 1) { root.style.setProperty('--tail', `${need}px`); refresh(); }
+    const maxY = document.documentElement.scrollHeight - innerHeight, line = innerHeight * (READ - BAND / 2);
+    let need = 0; lastLine.forEach((y) => { need = Math.max(need, y - line - maxY); });
+    setOverMax(need > 0 ? Math.ceil(need + 8) : 0);
   };
   ScrollTrigger.addEventListener('refresh', tail);
-  ctx.cleanup(() => { ScrollTrigger.removeEventListener('refresh', tail); root.style.removeProperty('--tail'); });
+  let lastO = 0;
+  ctx.cleanup(tick(() => { const o = overscroll(); if (o !== lastO) { lastO = o; reads.forEach((r) => r()); } }));
+  ctx.cleanup(() => { ScrollTrigger.removeEventListener('refresh', tail); setOverMax(0); });
 
   // grands titres : par ligne masquée, une seule fois (pas quand le titre arrive déjà posé : « projet suivant »)
   if (!ctx.info.next) document.querySelectorAll<HTMLElement>(TITLES).forEach((el) => {

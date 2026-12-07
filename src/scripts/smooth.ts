@@ -20,7 +20,27 @@ export const lenis: Lenis | null = reduced() ? null : new Lenis({
   lerp: 0.1,
   autoRaf: false,                                 // c'est le ticker de GSAP qui le fait avancer
   prevent: (node: HTMLElement) => !!node.closest?.('[data-own-wheel], [data-own-touch], .track, .card, iframe'),
+  virtualScroll: (d) => beyondEnd(d.deltaY, d.event),
 });
+
+// ---------- au-delà du bas de page ----------
+// La page arrivée tout en bas, le geste continue d'avancer la lecture du dernier texte (words.ts) sans que la page bouge :
+// « over » (px) s'ajoute à la position, jusqu'à overMax ; en remontant, il recule d'abord, puis la page repart. Lissé comme
+// le défilement (même lissage que Lenis).
+let over = 0, overS = 0, overMax = 0;
+function beyondEnd(dy: number, e: WheelEvent | TouchEvent) {
+  if (!overMax || !lenis) return true;
+  const atEnd = lenis.scroll >= lenis.limit - 1;
+  const take = (dy > 0 && atEnd && over < overMax) || (dy < 0 && over > 0);
+  if (!take) return true;
+  over = Math.min(overMax, Math.max(0, over + dy));
+  if (e.cancelable && e.type === 'wheel') e.preventDefault();   // la page ne bouge pas pendant ce temps
+  return false;
+}
+/** Lecture au-delà du bas de page (px, lissée). */
+export const overscroll = () => overS;
+/** Longueur de lecture permise au-delà du bas de page (0 : aucune) ; remise à zéro à chaque nouvelle page. */
+export function setOverMax(px: number) { overMax = Math.max(0, px); over = Math.min(over, overMax); if (!overMax) over = overS = 0; }
 
 // horloge unique : Lenis d'abord, puis les abonnés (temps en s, écart depuis l'image précédente en s)
 type Tick = (t: number, dt: number) => void;
@@ -28,6 +48,7 @@ const subs = new Set<Tick>();
 let last = 0;
 gsap.ticker.add((t) => {
   lenis?.raf(t * 1000);
+  overS = Math.abs(over - overS) < 0.1 ? over : overS + (over - overS) * 0.1;
   const dt = last ? Math.min(0.05, t - last) : 0; last = t;
   subs.forEach((f) => f(t, dt));
 });
