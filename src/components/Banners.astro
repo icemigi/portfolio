@@ -6,13 +6,10 @@
 // Sans WebGL, sur téléphone ou avec « Réduire les animations » : fanions fixes en HTML (même dessin, sans mouvement).
 import type { Lang } from '../data/ui';
 import heights from '../data/fanions.json'; // hauteur de chaque dessin (76 de large), écrite par tools/fanions.py
-// solo (À propos) : un fanion à la fois, en grand sur la droite de la section épinglée. Tout suit le défilement : chaque fanion
-// se déroule depuis sa hampe, son numéro, son nom et son usage apparaissent à gauche, on reste dessus, puis il sort par le haut
-// et le suivant se déroule (views/banners.ts).
-interface Props { items: { id: string; name: string; mark: string; note: Record<Lang, string> }[]; lang: Lang; hint: string; solo?: boolean }
-const { items, lang, hint, solo = false } = Astro.props;
+interface Props { items: { id: string; name: string; mark: string; note: Record<Lang, string> }[]; lang: Lang; hint: string }
+const { items, lang, hint } = Astro.props;
 ---
-<div class:list={['fanions', solo && 'solo']} data-fanions role="group" aria-label="Stack" transition:persist="fanions">
+<div class="fanions" data-fanions role="group" aria-label="Stack" transition:persist="fanions">
   <canvas class="gl" aria-hidden="true"></canvas>
   <ul>
     {items.map((x, i) => (
@@ -21,7 +18,6 @@ const { items, lang, hint, solo = false } = Astro.props;
           <img class="dr" src={`/fanions/${x.id}.svg`} width="76" height={heights[x.id as keyof typeof heights]} alt="" decoding="async" />
           <img class="mk" src={`/stack/${x.mark}`} alt="" decoding="async" />
         </span>
-        {solo && <span class="fl" aria-hidden="true"><span class="mono mu n">{String(i + 1).padStart(2, '0')}</span><span class="nm">{x.name}</span><span class="mono mu dl">({x.note[lang].toLowerCase()})</span></span>}
       </li>
     ))}
   </ul>
@@ -51,17 +47,6 @@ const { items, lang, hint, solo = false } = Astro.props;
   .cap :global(.n), .cap :global(.dl), .hint { font-size: 12px; }
   .cap :global(.dl) { grid-column: 3 / span 2; }
   .fanions.on .cap { opacity: 1; translate: 0 0; }
-  /* passage en revue au défilement (épinglage) : le fanion du moment est net, les autres s'effacent un peu */
-  .fanions.cycle:not(.solo) .fn:not(.cur) { opacity: .35; transition: opacity .3s; }
-  /* ---------- solo : le conteneur s'efface (position statique) ; toile, fanion et légende se placent sur la section épinglée */
-  .solo { position: static; margin: 0; padding: 0; }
-  .solo .gl { left: 0; top: 0; width: 100%; height: 100%; }
-  .solo ul { position: absolute; top: calc(var(--head) + 8px); right: calc(var(--m) + 3 * (var(--col) + var(--gut))); display: block; padding: 0; }
-  /* même hauteur pour tous (74 % de l'écran) : la largeur suit les proportions de chaque dessin (--hr = hauteur / largeur) */
-  .solo .fn { position: absolute; top: 0; right: 0; width: calc(74svh / var(--hr)); }
-  .solo .cap { left: calc(var(--m) + 6 * (var(--col) + var(--gut))); bottom: var(--sec); opacity: 1; translate: none; }
-  .solo .hint { display: none; }
-  .solo:not(.live):has(.cur) .fn:not(.cur) { visibility: hidden; }
   .fanions.on .hint { opacity: 0; }
   /* version fixe : simple fondu décalé */
   @media (prefers-reduced-motion: no-preference) {
@@ -72,20 +57,5 @@ const { items, lang, hint, solo = false } = Astro.props;
   @media (max-width: 760px) {
     ul { flex-wrap: wrap; justify-content: center; row-gap: 48px; }
     .fn { flex: 0 0 calc((100% - 4 * var(--gap)) / 5); }
-  }
-  /* légende propre à chaque fanion : seulement sur téléphone (solo), où les fanions se suivent dans la page */
-  .fl { display: none; }
-  /* téléphone, solo : pas d'épinglage ; les fanions se suivent, un par rangée — le fanion sur la première moitié, son numéro,
-     son nom et son usage à côté, calés sur son bas. Chacun se déroule pendant son entrée dans l'écran, sa légende arrive
-     ensuite (views/banners.ts) : même lecture que sur ordinateur, au fil de la page. */
-  @media (max-width: 760px) {
-    .solo .cap { display: none; }
-    .solo { grid-column: 1 / -1; }
-    .solo ul { position: static; display: flex; flex-direction: column; align-items: stretch; gap: 56px; margin-top: 40px; }
-    .solo .fn { flex: none; position: static; width: auto; display: flex; align-items: flex-end; gap: var(--gut); }
-    .solo .cloth { flex: none; width: 34vw; } /* largeur définie (pas un pourcentage) : la hauteur du tissu se calcule juste */
-    .solo .fl { display: grid; row-gap: 4px; justify-items: start; }
-    .solo .fl .nm { font-family: var(--display); font-weight: 500; font-size: 8vw; line-height: 1; letter-spacing: -0.04em; }
-    .solo .fl .n, .solo .fl .dl { font-size: 12px; text-transform: none; }
   }
 </style>

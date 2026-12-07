@@ -224,12 +224,10 @@ html.away .site-header .role, html.away .site-header .clock .tm { opacity: 0; }
 .scr .in { display: grid; align-content: center; padding-top: var(--sec); padding-bottom: var(--sec); }
 .screens-host > .scr:first-child .in { padding-top: calc(var(--head) + var(--sec) * .6); }
 .scr[data-peek] .in { padding: 0; }
-/* plein écran : héros (.s1), sections [data-full] (stack de l'À propos), visuels des études (.mds) ; la grille des projets
+/* plein écran : héros (.s1), visuels des études (.mds) ; la grille des projets
    prend la hauteur de son contenu */
 .scr.s1, .screens-host.case .scr.mds { height: 100svh; }
 .scr.s1 .in, .screens-host.case .scr.mds .in { min-height: 100%; }
-/* [data-full] : scène épinglée (fanions) — plein écran sur ordinateur ; sur téléphone, sans épinglage, elle suit son contenu */
-@media (min-width: 761px) { .scr[data-full] { height: 100svh; } .scr[data-full] .in { min-height: 100%; } }
 @media (max-width: 760px) {
   /* téléphone : même logique, espacement resserré ; les scènes pleines gardent leur hauteur */
   :root { --sec: 72px; }

@@ -1,6 +1,7 @@
 ---
-// À propos : intro (épinglée le temps de sa lecture) · services · stack (scène des fanions, épinglée) · parcours · pied de page.
-// Rythme : un seul texte épinglé par page ; le reste se lit en défilant, mots gris → encre (words.ts). Libellé en colonne 1, contenu à partir de la colonne 7.
+// À propos : intro · services · stack · parcours · pied de page. L'intro, ouverture de la page, est épinglée le temps que ses
+// mots passent à l'encre (comme les services de l'accueil) ; les autres textes s'encrent pendant leur montée et sont noirs en
+// arrivant au centre de la fenêtre (words.ts). La stack occupe un écran entier : le temps de survoler les fanions. Libellé en colonne 1, contenu à partir de la colonne 7.
 import Base from '../../layouts/Base.astro';
 import Affiche from '../../components/Affiche.astro';
 import { ui, languages, getLangFromParam } from '../../data/ui';
@@ -42,10 +43,10 @@ const P = (slug: string) => projects.find((x) => x.slug === slug);
       </div>
     </section>
 
-    <section class="scr st" data-full data-cycle aria-labelledby="ab-st">
+    <section class="scr st" aria-labelledby="ab-st">
       <div class="in g">
         <h2 class="lab mono mu par" id="ab-st">{L.stack}</h2>
-        <div class="bd st-t"><Affiche text={stack[lang]} vigs={[]} lang={lang} /></div><Banners items={stackBanners} lang={lang} hint={L.hover} solo />
+        <div class="bd"><Affiche text={stack[lang]} vigs={[]} lang={lang} /><Banners items={stackBanners} lang={lang} hint={L.hover} /></div>
       </div>
     </section>
 
@@ -80,13 +81,8 @@ const P = (slug: string) => projects.find((x) => x.slug === slug);
   @media (hover: hover) { .svc .seen .lk:hover { transform: none; color: var(--ac); } }
   @media (hover: hover) { .svc > li:hover h3 { translate: 10px 0; } }
   .cvl { margin-top: 40px; }
-  /* stack (07/12) : section épinglée plein écran ; le texte en haut à gauche, un fanion à la fois en grand à droite, sa légende
-     en bas à gauche (Banners solo) */
-  .st .in { align-content: start; }
-  .st-t { grid-column: var(--axis) / 15; }
-  @media (max-width: 760px) { .st-t { grid-column: 1 / -1; } }
-
-
+  /* stack : un écran à elle, contenu centré — la place de survoler les dix fanions sans que la page s'arrête */
+  @media (min-width: 761px) { .st { min-height: 100svh; } .st .in { min-height: 100svh; } }
   @media (max-width: 760px) {
     .lab, .bd { grid-column: 1 / -1; }
     .lab { margin-bottom: 20px; }

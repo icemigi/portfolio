@@ -2,7 +2,7 @@
 // arbitraire, aucun minuteur : chaque élément a un déclencheur lié à sa propre entrée dans la fenêtre.
 //  - grands textes (.t56) : chaque mot passe du gris à l'encre, en scrub, pendant que le bloc monte de 85 % à 35 % de la
 //    fenêtre (dans les deux sens) ;
-//  - section épinglée [data-pin] (une par page : services de l'accueil, intro de l'À propos) : elle s'arrête au milieu de la fenêtre le temps
+//  - section épinglée [data-pin] (UNE par page, son ouverture : services de l'accueil, intro de l'À propos) : elle s'arrête au milieu de la fenêtre le temps
 //    que ses mots passent à l'encre — course proportionnelle au nombre de mots, et rien après (la page repart au dernier mot) ;
 //  - grands titres (titre d'une étude, « projet suivant », adresse du contact) : révélation par ligne, chaque ligne monte
 //    sous son masque à l'entrée (haut du titre à 85 % de la fenêtre), et redescend si on remonte au-dessus ;
@@ -71,12 +71,13 @@ export function initWords(ctx: Ctx) {
       onUpdate: (st) => paint(words, st.progress) }));
   });
 
-  // grands textes : à l'encre pendant leur montée dans la fenêtre
+  // grands textes : à l'encre pendant leur montée, entièrement noirs quand ils arrivent au centre de la fenêtre — l'effet de
+  // l'épinglage sans arrêter la page (un seul épinglage par page : au-delà, le défilement semble bloqué)
   document.querySelectorAll<HTMLElement>('.t56').forEach((el) => {
     if (pinned.has(el) || el.closest('[data-no-words]')) return;
     const words = split(el); if (!words.length) return;
     paint(words, 0);
-    keep(ScrollTrigger.create({ trigger: el, start: 'top 85%', end: 'top 35%', scrub: true, onUpdate: (st) => paint(words, st.progress) }));
+    keep(ScrollTrigger.create({ trigger: el, start: 'top 90%', end: 'center center', scrub: true, onUpdate: (st) => paint(words, st.progress) }));
   });
 
   // grands titres : par ligne masquée (pas quand le titre arrive déjà posé : « projet suivant »)
