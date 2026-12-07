@@ -31,7 +31,7 @@
   /* AXE : tout texte de lecture part de la même colonne, sur toutes les pages ; les libellés restent en colonne 1.
      --wide : fin du grand texte · --narrow : fin du texte de lecture (études, mentions) */
   --axis: 7; --wide: 22; --narrow: 19;
-  /* ÉCHELLE (une taille = un rôle) : 12 px pour les libellés, menus, légendes et boutons (--fs) · .t28 texte courant ·
+  /* ÉCHELLE (une taille = un rôle) : 12 px pour les libellés, menus, légendes et boutons (--fs) · .t28 texte de lecture ·
      .t56 grand texte (mots gris → encre) · signatures, à la largeur de la grille : le nom de l'accueil, l'adresse du contact,
      les titres des études, le nom de la page pendant la transition. Rien d'autre. */
   --fs: 12px; --lh: 16px;
@@ -102,7 +102,8 @@ ul, ol { list-style: none; }
 .mu { color: var(--mu); }
 .t56, .t28, p, dd, li { text-wrap: pretty; } /* pas de mot seul en dernière ligne */
 .t28, .t56 { font-family: var(--display); }
-.t28 { font-size: clamp(15px, 2.4dvh, 20px); line-height: 1.3; letter-spacing: -0.01em; }
+/* texte de lecture (fiches de « Ce que j'aime », accroches) : la voix des grands textes, à une taille de lecture */
+.t28 { font-weight: 500; font-size: clamp(24px, 5.1dvh, 42px); line-height: 1.08; letter-spacing: -0.035em; }
 /* grand texte (06/12) : le même que la phrase des services de l'accueil — Instrument Sans 500, interlettrage −4,5 %, corps
    proportionnel à la largeur ; ses mots passent du gris à l'encre au défilement (words.ts) */
 .t56 { font-weight: 500; font-size: clamp(30px, 4.6vw, 96px); line-height: 1.04; letter-spacing: -0.045em; }
@@ -115,7 +116,7 @@ html[data-theme='nuit'] .t56 .wd { color: color-mix(in srgb, var(--fg) calc(var(
 @media (max-width: 760px) {
   /* téléphone : échelle d'affiche, limitée par la largeur comme par la hauteur */
   .t28, .t56 { font-family: var(--display); }
-.t28 { font-size: min(4.6vw, 2.6dvh); line-height: 1.25; }
+.t28 { font-size: min(6vw, 3.2dvh); line-height: 1.12; }
   .t56 { font-size: min(6.8vw, 3.9dvh); line-height: 1.06; letter-spacing: -0.04em; }
 }
 .sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; user-select: none; }

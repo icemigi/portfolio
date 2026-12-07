@@ -20,7 +20,7 @@ const data = likes.map((l) => ({ id: l.id, src: l.src, shape: l.shape, w: l.w, h
     <p class="ttl mono mu par">{fr ? 'ce que j\'aime' : 'things I love'}</p>
     <p class="hint mono mu">{fr ? 'Attrapez, lancez, cliquez.' : 'Grab, throw, click.'}</p>
     <p class="hint tap mono mu">{fr ? 'Attrapez, lancez, touchez.' : 'Grab, throw, tap.'}</p>
-    <h1 class="big" data-big><span class="t56">{(fr ? 'Ce que j\'aime.' : 'Things I love.').split(' ').map((w, i) => <Fragment>{i > 0 && ' '}<span class="w">{w}</span></Fragment>)}</span></h1>
+    <h1 class="big" data-big data-no-words><span class="t56">{(fr ? 'Ce que j\'aime.' : 'Things I love.').split(' ').map((w, i) => <Fragment>{i > 0 && ' '}<span class="w">{w}</span></Fragment>)}</span></h1>
     <div class="stage" data-stage>
       {data.map((d) => (
         <button class:list={['it', d.shape]} type="button" data-id={d.id} style={`width:${d.w / 4}px;height:${d.h / 4}px`} aria-label={d.title}>
@@ -31,9 +31,9 @@ const data = likes.map((l) => ({ id: l.id, src: l.src, shape: l.shape, w: l.w, h
     </div>
     <div class="card g" data-like-card hidden role="dialog" aria-modal="false" aria-labelledby="like-t">
       <div class="in">
-        <h2 class="tt mono ac" id="like-t" data-title></h2>
+        <h2 class="tt mono mu" id="like-t" data-title></h2>
         <p class="txt t28" data-text></p>
-        <p class="lkl mono" data-linkline hidden><a class="lk ac" data-link target="_blank" rel="noopener"></a></p>
+        <p class="lkl mono" data-linkline hidden><a class="lk" data-link target="_blank" rel="noopener"></a></p>
         <button class="x bp bx hit" type="button" data-close>{t.close.toLowerCase()}</button>
       </div>
     </div>
@@ -75,15 +75,14 @@ const data = likes.map((l) => ({ id: l.id, src: l.src, shape: l.shape, w: l.w, h
   .card { position: absolute; inset: 0; z-index: 4; display: grid; align-content: center; pointer-events: none; }
   .card[hidden] { display: none; }
   .card .in { grid-column: 13 / -1; pointer-events: auto; }
-  /* comme les écrans du site : libellé en mono orange, texte d'affiche, apartés en mono gris en exposant */
+  /* comme les écrans du site : libellé gris, texte de lecture (.t28), apartés gris en exposant (.ap, global.css) */
   .card .tt { font-size: 12px; font-weight: 400; }
   .card .txt { margin-top: 20px; }
   /* aparté insécable, accolé à son mot ; le paragraphe équilibre ses lignes (balance) : ni ligne courte avant un long aparté,
      ni point final seul sur sa ligne */
   .card .txt { text-wrap: balance; }
-  .card :global(.note) { font-size: 12px; line-height: 0; letter-spacing: 0; vertical-align: super; margin-left: 2px; white-space: nowrap; }
-  .card :global(.note.long) { white-space: normal; }
   .card .lkl { margin-top: 12px; font-size: 12px; }
+  @media (hover: hover) { .card .lk:hover { color: var(--ac); } }
   .card .x { margin-top: 24px; }
   .it.sel { z-index: 3; }
   .veil { position: fixed; inset: 0; z-index: 50; background: radial-gradient(circle at 50% 60%, #fff, #f3f3f3 70%); pointer-events: none; }

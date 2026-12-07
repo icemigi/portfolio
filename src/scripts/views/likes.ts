@@ -2,7 +2,31 @@
 // un clic ouvre le texte au milieu de l'écran. matter.js (MIT) est chargé à la demande, depuis /vendor/ (même fichier que la
 // pièce « gravity » du Lab, mis en cache une fois).
 import { onPage } from '../page';
-import { fadeLabel, letters, reduced } from '../motion';
+import { reduced } from '../motion';
+import { rich } from '../../data/text';
+
+// apparition des textes, comme partout sur le site : les mots passent du gris à l'encre, l'un après l'autre (ici au temps,
+// la page ne défile pas) ; les apartés (.ap) restent tels quels
+function ink(root: Element, delay: number) {
+  const words: HTMLElement[] = [...root.querySelectorAll<HTMLElement>('.w')];
+  if (!words.length) {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.nodeValue?.trim() && !n.parentElement?.closest('.ap') ? 1 : 2) });
+    const nodes: Text[] = []; while (w.nextNode()) nodes.push(w.currentNode as Text);
+    for (const n of nodes) {
+      const f = document.createDocumentFragment();
+      for (const part of n.nodeValue!.split(/(\s+)/)) {
+        if (!part) continue;
+        if (/^\s+$/.test(part)) { f.appendChild(document.createTextNode(part)); continue; }
+        const sp = document.createElement('span'); sp.className = 'w'; sp.textContent = part; words.push(sp); f.appendChild(sp);
+      }
+      n.replaceWith(f);
+    }
+  }
+  const grey = document.documentElement.dataset.theme === 'nuit' ? '#3a3732' : '#c4c4c0';
+  const fg = getComputedStyle(root).color;
+  words.forEach((w, i) => w.animate([{ color: grey }, { color: fg }], { duration: 380, delay: delay + i * 28, easing: 'linear', fill: 'backwards' }));
+  return delay + words.length * 28 + 380;
+}
 import { tie } from '../tie';
 
 // matter.js : script partagé, chargé une seule fois
@@ -21,7 +45,6 @@ onPage('[data-likes]', (ctx) => {
   const card = root.querySelector<HTMLElement>('[data-like-card]')!; // pas [data-card] : réservé aux visuels qui s'inclinent (card.ts)
   const big = root.querySelector<HTMLElement>('[data-big]')!;
   // libellé « (ce que j'aime) » : caché dès l'arrivée, il apparaît avec le titre, comme les libellés des autres pages
-  const label = ctx.info.lang ? null : fadeLabel(root.querySelector('.ttl'), 60, true);
   const still = reduced();
   const small = matchMedia('(max-width: 760px)').matches;
   loadMatter().then((M) => {
@@ -88,12 +111,12 @@ onPage('[data-likes]', (ctx) => {
   // le titre s'écrit au centre, puis les objets pleuvent dessus ; il s'efface quand un objet est ouvert, mais l'étagère reste (rien ne tombe)
   const showTitle = (delay: number) => {
     big.hidden = false;
-    letters(big, delay);
+    ink(big, delay);
   };
   const hideTitle = () => {
     big.hidden = true;
   };
-  showTitle(150); label?.play();
+  showTitle(150);
   items.forEach((it, i) => ctx.timeout(() => Composite.add(engine.world, it.body), still ? 0 : 900 + i * 220));
   // le plafond se ferme quand tous les objets sont entrés : ensuite, rien ne sort de la boîte
   Events.on(engine, 'afterUpdate', () => {
@@ -155,13 +178,13 @@ onPage('[data-likes]', (ctx) => {
     tween(it, h.x, h.y, 1, h.a, land);
     ctx.timeout(land, still ? 0 : 760); // filet de sécurité si l'animation est suspendue (onglet en arrière-plan)
   };
-  // comme les écrans du site : le libellé en fondu, le texte lettre à lettre (ses apartés en léger décalé), puis lien et bouton
+  // comme les écrans du site : les mots du texte passent du gris à l'encre, puis libellé, lien et bouton en fondu
   const reveal = () => {
     if (still) return;
     // téléphone : une seule animation, une fois l'objet presque posé (lettres et blocs par-dessus sa fin le faisaient saccader)
     if (small) { card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 620, easing: 'ease-out', fill: 'backwards' }); return; }
-    fadeLabel(card.querySelector('[data-title]'), 150);
-    const end = letters(card.querySelector('[data-text]')!, 250);
+    const end = ink(card.querySelector('[data-text]')!, 250);
+    card.querySelector<HTMLElement>('[data-title]')!.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 150, easing: 'ease-out', fill: 'backwards' });
     card.querySelectorAll<HTMLElement>('.lkl, .x').forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: Math.max(400, end - 300) + i * 60, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }));
   };
   // kb : ouvert au clavier (Entrée sur l'objet) ; au doigt ou à la souris, le bouton « fermer » prend le focus sans son cadre
@@ -174,16 +197,12 @@ onPage('[data-likes]', (ctx) => {
     card.querySelector<HTMLElement>('[data-linkline]')!.hidden = !d.link;
     if (d.link) { const inner = d.link.startsWith('/'); lk.href = inner ? `/${document.documentElement.lang}${d.link}` : d.link; lk.target = inner ? '' : '_blank'; lk.textContent = inner ? (document.documentElement.lang === 'fr' ? 'projets →' : 'work →') : `${new URL(d.link).hostname.replace('www.', '')} ↗`; }
     const mount = () => { it.el.style.willChange = 'auto'; }; // un calque will-change garde la résolution de sa petite taille : sans lui, l'objet agrandi est redessiné net
-    card.querySelector('[data-title]')!.textContent = `(${d.title.toLowerCase()})`;
-    // texte d'affiche, comme sur le site : petits mots et ponctuation liés (tie), et ce qui est entre parenthèses devient un aparté
-    // (mono gris, en exposant), accolé au mot qu'il commente — sans espace entre eux, ils ne se séparent pas en fin de ligne ;
-    // l'aparté, en ligne, se coupe entre ses mots comme le reste du texte (un bloc insécable laissait des lignes trop courtes)
+    card.querySelector('[data-title]')!.textContent = d.title;
+    // texte : petits mots et ponctuation liés (tie)
     const lang = document.documentElement.lang.slice(0, 2);
-    card.querySelector('[data-text]')!.replaceChildren(...tie(d.text, lang).replace(/\s+\(/g, '(').split(/(\([^)]*\))/).filter(Boolean).map((part) => {
-      if (!part.startsWith('(')) return document.createTextNode(part);
-      // un aparté court reste d'un seul tenant ; un long (plus de 30 signes) se coupe entre ses mots, comme une phrase
-      const n = document.createElement('span'); n.className = `note mono mu${part.length > 30 ? ' long' : ''}`; n.textContent = part; return n;
-    }));
+    // apartés : ce qui est entre parenthèses devient un aparté accroché à son mot, avec le même balisage que l'À propos et
+    // les études (rich(), data/text.ts : mot, aparté et ponctuation insécables)
+    card.querySelector('[data-text]')!.innerHTML = rich(tie(d.text, lang).replace(/\s*\(([^)]*)\)/g, '{m:$1}'), 'mu');
     card.hidden = false;
     card.scrollTop = 0;
     const r = (small ? card : card.querySelector('.in')!).getBoundingClientRect();
