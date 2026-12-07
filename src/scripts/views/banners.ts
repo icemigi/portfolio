@@ -5,7 +5,7 @@
 // vraiment le document.
 import { onPage, scope, type Ctx } from '../page';
 import { reduced, reveal, settle } from '../motion';
-import { ScrollTrigger, tick, velocity } from '../smooth';
+import { ScrollTrigger, gsap, phone, tick, velocity } from '../smooth';
 
 const live = new Map<HTMLElement, ReturnType<typeof scope>>();
 document.addEventListener('astro:after-swap', () => live.forEach((s, el) => { if (!el.isConnected) { s.dispose(); live.delete(el); } }));
@@ -26,6 +26,17 @@ onPage('[data-fanions]', (page) => {
       const v = ScrollTrigger.create({ trigger: t, start: 'top 85%', end: pinEnd ?? 'bottom top', onToggle: (s) => root.dispatchEvent(new CustomEvent('kk:vis', { detail: s.isActive })) });
       page.cleanup(() => v.kill());
     };
+    // téléphone, solo : pas d'épinglage — chaque fanion se déroule pendant son entrée dans l'écran, puis sa légende arrive
+    if (sec && n && !reduced() && phone() && root.classList.contains('solo')) {
+      root.querySelectorAll<HTMLElement>('li.fn').forEach((li) => {
+        const tw = [
+          gsap.fromTo(li.querySelector('.cloth'), { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', ease: 'none', scrollTrigger: { trigger: li, start: 'top 90%', end: 'top 45%', scrub: true } }),
+          gsap.fromTo(li.querySelector('.fl'), { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, ease: 'none', scrollTrigger: { trigger: li, start: 'top 60%', end: 'top 45%', scrub: true } }),
+        ];
+        page.cleanup(() => tw.forEach((t) => { t.scrollTrigger?.kill(); t.kill(); }));
+      });
+      visible(); return;
+    }
     if (!sec || !n || reduced() || matchMedia('(max-width: 760px)').matches) { visible(); return; }
     let k = -1;
     const per = root.classList.contains('solo') ? 0.6 : 1 / 6;   // écran de défilement par fanion

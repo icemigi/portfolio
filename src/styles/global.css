@@ -137,6 +137,8 @@ input, textarea, [contenteditable] { cursor: text; }
 
 /* ---------- menu ---------- */
 .site-header { position: fixed; top: 0; left: 0; right: 0; z-index: 50; height: var(--head); align-items: center; transition: background-color .2s; }
+/* téléphone : hors du haut de la page, la barre prend le fond — le contenu passe dessous sans se mêler à « (menu) » */
+@media (max-width: 760px) { html.away .site-header { background: var(--bg); } }
 /* la barre reste transparente partout (06/12) : aucune démarcation, ce qui défile passe dessous sans être coupé */
 /* le cavalier seul : c'est la signature */
 .site-header .home { grid-column: 1 / 7; justify-self: start; display: inline-flex; align-items: center; height: 44px; }
@@ -224,8 +226,10 @@ html.away .site-header .role, html.away .site-header .clock .tm { opacity: 0; }
 .scr[data-peek] .in { padding: 0; }
 /* plein écran : héros (.s1), sections [data-full] (stack de l'À propos), visuels des études (.mds) ; la grille des projets
    prend la hauteur de son contenu */
-.scr.s1, .scr[data-full], .screens-host.case .scr.mds { height: 100svh; }
-.scr.s1 .in, .scr[data-full] .in, .screens-host.case .scr.mds .in { min-height: 100%; }
+.scr.s1, .screens-host.case .scr.mds { height: 100svh; }
+.scr.s1 .in, .screens-host.case .scr.mds .in { min-height: 100%; }
+/* [data-full] : scène épinglée (fanions) — plein écran sur ordinateur ; sur téléphone, sans épinglage, elle suit son contenu */
+@media (min-width: 761px) { .scr[data-full] { height: 100svh; } .scr[data-full] .in { min-height: 100%; } }
 @media (max-width: 760px) {
   /* téléphone : même logique, espacement resserré ; les scènes pleines gardent leur hauteur */
   :root { --sec: 72px; }

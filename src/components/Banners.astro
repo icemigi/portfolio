@@ -21,6 +21,7 @@ const { items, lang, hint, solo = false } = Astro.props;
           <img class="dr" src={`/fanions/${x.id}.svg`} width="76" height={heights[x.id as keyof typeof heights]} alt="" decoding="async" />
           <img class="mk" src={`/stack/${x.mark}`} alt="" decoding="async" />
         </span>
+        {solo && <span class="fl" aria-hidden="true"><span class="mono mu n">{String(i + 1).padStart(2, '0')}</span><span class="nm">{x.name}</span><span class="mono mu dl">({x.note[lang].toLowerCase()})</span></span>}
       </li>
     ))}
   </ul>
@@ -71,5 +72,20 @@ const { items, lang, hint, solo = false } = Astro.props;
   @media (max-width: 760px) {
     ul { flex-wrap: wrap; justify-content: center; row-gap: 48px; }
     .fn { flex: 0 0 calc((100% - 4 * var(--gap)) / 5); }
+  }
+  /* légende propre à chaque fanion : seulement sur téléphone (solo), où les fanions se suivent dans la page */
+  .fl { display: none; }
+  /* téléphone, solo : pas d'épinglage ; les fanions se suivent, un par rangée — le fanion sur la première moitié, son numéro,
+     son nom et son usage à côté, calés sur son bas. Chacun se déroule pendant son entrée dans l'écran, sa légende arrive
+     ensuite (views/banners.ts) : même lecture que sur ordinateur, au fil de la page. */
+  @media (max-width: 760px) {
+    .solo .cap { display: none; }
+    .solo { grid-column: 1 / -1; }
+    .solo ul { position: static; display: flex; flex-direction: column; align-items: stretch; gap: 56px; margin-top: 40px; }
+    .solo .fn { flex: none; position: static; width: auto; display: flex; align-items: flex-end; gap: var(--gut); }
+    .solo .cloth { flex: none; width: 34vw; } /* largeur définie (pas un pourcentage) : la hauteur du tissu se calcule juste */
+    .solo .fl { display: grid; row-gap: 4px; justify-items: start; }
+    .solo .fl .nm { font-family: var(--display); font-weight: 500; font-size: 8vw; line-height: 1; letter-spacing: -0.04em; }
+    .solo .fl .n, .solo .fl .dl { font-size: 12px; text-transform: none; }
   }
 </style>
