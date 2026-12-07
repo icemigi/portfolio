@@ -79,13 +79,18 @@ export function initWords(ctx: Ctx) {
     const words = split(el); if (!words.length) return;
     paint(words, 0);
     // position de chaque mot dans son bloc (hauteur, part de la largeur), reprise à chaque recalcul
-    let pos: { y: number; x: number }[] = [];
+    let pos: { y: number; x: number }[] = [], L = 0;
     const measure = () => {
       const r = el.getBoundingClientRect();
       pos = words.map((w) => { const b = w.getBoundingClientRect(); return { y: b.top - r.top + b.height / 2, x: (b.left - r.left) / (r.width || 1) }; });
+      // ligne de lecture à 60 % de la fenêtre ; un texte en bas de page ne peut pas monter jusque-là (la page s'arrête avant) :
+      // sa ligne descend alors juste assez pour que son dernier mot la franchisse quand la page est tout en bas
+      const band = innerHeight * 0.3, maxY = document.documentElement.scrollHeight - innerHeight;
+      const lastAtBottom = r.top + scrollY - maxY + Math.max(...pos.map((p) => p.y));
+      L = Math.max(innerHeight * 0.6, lastAtBottom + band / 2 + 2);
     };
     const read = () => {
-      const top = el.getBoundingClientRect().top, L = innerHeight * 0.6, band = innerHeight * 0.3;
+      const top = el.getBoundingClientRect().top, band = innerHeight * 0.3;
       words.forEach((w, i) => {
         const t = (L + band / 2 - (top + pos[i].y)) / band;               // 0 : le mot arrive sur la bande ; 1 : il l'a passée
         w.style.setProperty('--k', Math.min(1, Math.max(0, t * 1.6 - pos[i].x * 0.6)).toFixed(3));
