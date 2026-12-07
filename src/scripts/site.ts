@@ -1,8 +1,7 @@
 // Point d'entrée unique du site. Le document n'est chargé qu'une fois (navigation sans rechargement, page.ts) :
 //  - services globaux, installés une fois : chargement d'entrée, changement de langue, thème, titre d'onglet, copie de
 //    l'adresse e-mail, mesure d'audience ;
-//  - socle de chaque page, monté à chaque arrivée : liaisons typographiques, boutons, évitement du curseur, écrans ;
-//  (ménage du 07/12 : son, flamme du mode nuit, médias ASCII, apartés différés, cartes inclinées et carte de visite retirés)
+//  - socle de chaque page, monté à chaque arrivée : liaisons typographiques, boutons, apparitions, évitement du curseur, sections ;
 //  - scripts des pages et des composants (views/), tous inscrits ici dès le départ : une page vue pour la première fois
 //    se monte au même instant que les autres, avant son premier affichage.
 import './smooth';
@@ -15,6 +14,9 @@ import { reduced, resetMotion } from './motion';
 import { initHola } from './hola';
 import { initWords } from './words';
 import { initTie } from './tie';
+import { navigate } from 'astro:transitions/client';
+import { PHONE } from './smooth';
+import { screens } from './screens';
 import './views';
 
 const root = document.documentElement;
@@ -37,8 +39,12 @@ document.addEventListener('astro:page-load', () => {
   (window as unknown as { goatcounter?: { count?: (o: object) => void } }).goatcounter?.count?.({ path: location.pathname + location.search, title: document.title });
 });
 
-// écrans et mode téléphone sont décidés au chargement : on recharge si la rotation franchit le seuil (sauf dans une fenêtre du Lab, qui perdrait la pièce ouverte)
-if (!root.classList.contains('embed')) matchMedia('(max-width: 760px)').addEventListener('change', () => location.reload());
+// Seuil téléphone franchi (rotation, fenêtre redimensionnée) : épinglages, découpes et mises en page dépendent du mode ; la page
+// est redessinée par le routeur, à la même section, sans panneau ni rechargement (pas dans une fenêtre du Lab, qui perdrait la
+// pièce ouverte).
+if (!root.classList.contains('embed')) matchMedia(PHONE).addEventListener('change', () => {
+  navigate(location.href, { history: 'replace', info: { keep: { screen: screens()?.current() ?? 0 } } });
+});
 
 // Adresse e-mail : sur ordinateur, un clic la copie (« (copié) » à côté) au lieu d'ouvrir une messagerie qui n'est souvent
 // pas configurée ; ⌘/Ctrl-clic et téléphone gardent le lien mailto.
@@ -98,7 +104,7 @@ onPage(null, (ctx) => {
   });
   // Grands textes (.t56) : découpés en mots, qui passent du gris à l'encre au défilement (comme les services de l'accueil).
   initWords(ctx);
-  // Évitement du curseur : découpe faite avant toute apparition, pour que les deux animations se cumulent.
+  // Évitement du curseur : découpe en lettres faite dans les mots déjà découpés (les deux effets se cumulent).
   initHola(ctx);
 
   // Pages en écrans : écran d'ouverture choisi et préparé au montage (avant le premier affichage), puis son apparition —
@@ -109,8 +115,8 @@ onPage(null, (ctx) => {
   const api = initScreens(host, ctx);
   if (api.count < 2) document.querySelectorAll('[data-go="0"]').forEach((a) => a.remove());
   if (ctx.info.next) { root.classList.remove('rv-pre'); return; }
-  if (ctx.first) window.kkReady!.then(() => { if (!ctx.signal.aborted) api.start(150); });
-  else api.start(60);
+  if (ctx.first) window.kkReady!.then(() => { if (!ctx.signal.aborted) api.start(); });
+  else api.start();
 }, -10);
 
 start();

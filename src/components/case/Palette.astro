@@ -1,7 +1,7 @@
 ---
 // Écran « palette et typos » d'une étude (17/11) : les couleurs en carrés 2 × 2 (nom et code en bas à gauche, en clair sur
 // une couleur foncée), et à droite chaque typo sur la hauteur d'une rangée : son nom en grand, dans la typo, puis l'alphabet.
-// Couleurs : cartes discrètes (data-card, card.ts). Typos : lettres en tracés SVG (tools/specimen.mjs → src/data/specimens.json),
+// Couleurs : aplats fixes. Typos : lettres en tracés SVG (tools/specimen.mjs → src/data/specimens.json),
 // une <use> par lettre : au survol, chaque lettre se remélange comme le titre de l'accueil, avec des signes de la même typo
 // (views/case.ts). Entrée : les couleurs montent l'une après l'autre, puis les typos s'écrivent (views/case.ts).
 // Données : src/data/palettes.ts.
@@ -27,7 +27,7 @@ const SW = [['6 / 9', '3 / 9'], ['9 / 13', '9 / 15']], TY = ['13 / 21', '15 / 24
     <p class="lab mono mu par">{label}</p>
     {palette.colors.map(([hex, name], k) => (
       <figure class:list={['mi', `m${k}`]} style={`--s:${SW[k % 2][0]};--t:${SW[k % 2][1]};--r:${Math.floor(k / 2) + 1};`}>
-        <span class:list={['mf sw', { dk: dark(hex) }]} style={`--c:${hex}`} data-card="0.4"><i class="mono">{name[lang]} <span>{hex}</span></i></span>
+        <span class:list={['mf sw', { dk: dark(hex) }]} style={`--c:${hex}`}><i class="mono">{name[lang]} <span>{hex}</span></i></span>
       </figure>
     ))}
     {palette.fonts.map((key, k) => (

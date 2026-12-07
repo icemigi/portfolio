@@ -1,11 +1,14 @@
-// Sections (rework, 06/12/2026 : plus de défilement forcé) : le document défile librement, avec le défilement natif du
-// navigateur (inertie, vitesse du geste, clavier, barre d'adresse du téléphone, retour arrière). Chaque section fait au moins
-// la hauteur de la fenêtre et peut être plus haute. Le script ne fait jamais défiler lui-même, sauf sur demande (flèche,
-// liens « Haut ↑ », langue) : il suit la position pour la section courante (celle qui passe le milieu de la fenêtre),
-// l'apparition des textes, la parallaxe et les événements screens:leave / screens:enter / screens:beyond / screens:above.
+// Sections d'une page ([data-screens] > .scr). Le document défile librement, lissé par Lenis (smooth.ts) ; ce module ne fait
+// jamais défiler de lui-même, sauf sur demande (liens « Haut ↑ », ancres, section d'ouverture). Il suit :
+//  - la section courante (celle qui passe le milieu de la fenêtre ; tout en bas, la dernière) : classes .on / .before,
+//    html[data-screen], et l'événement screens:change { from, to } quand elle change ;
+//  - la parallaxe (ordinateur, hors études de cas et sections épinglées).
+// Une seule horloge (tick) et une seule mesure : les positions sont reprises à chaque recalcul de ScrollTrigger (refresh(),
+// smooth.ts), qui suit déjà la taille de la fenêtre, les polices, les images et les épinglages.
+// Les apparitions ne sont pas ici : chaque élément a son déclencheur ScrollTrigger (words.ts).
 // Monté à chaque arrivée sur une page (page.ts), démonté à son départ.
 import { reduced } from './motion';
-import { lenis, scrollToY } from './smooth';
+import { ScrollTrigger, lenis, phone, scrollToY, tick } from './smooth';
 import type { Ctx } from './page';
 
 export type Screens = {
@@ -14,7 +17,7 @@ export type Screens = {
   count: number;
   el: (i: number) => HTMLElement;
   host: HTMLElement;
-  start: (delay?: number) => void; // joue l'apparition de la section ouverte
+  start: () => void; // montre la page (fin de l'état masqué d'avant l'apparition)
 };
 
 let active: Screens | null = null;
@@ -23,14 +26,14 @@ export const screens = () => active;
 
 const PROJECT = /^\/(fr|en)\/work\/[^/]+\/$/;
 
-// Section d'ouverture : changement de langue → la section quittée ; retour / avance / rechargement → la position rendue par
-// le navigateur (-1 : on ne déplace rien) ;
-// arrivée depuis une étude de cas sur une page qui n'en est pas une (Projets, accueil) → la section qui mène à ce projet ;
-// ancre → sa section ; sinon la première.
+// Section d'ouverture : même page redessinée (langue, passage du seuil téléphone) → la section quittée ; retour / avance /
+// rechargement → la position rendue par le navigateur (-1 : on ne déplace rien) ; arrivée depuis une étude de cas sur une
+// page qui n'en est pas une (Projets, accueil) → la section qui mène à ce projet ; ancre → sa section ; sinon la première.
 function opening(ctx: Ctx, S: HTMLElement[]) {
   const clamp = (i: number) => Math.min(S.length - 1, Math.max(0, i));
   if (location.hash) { const i = S.findIndex((s) => s.id === location.hash.slice(1)); if (i >= 0) return i; }
-  if (ctx.info.lang) return clamp(ctx.info.lang.screen);
+  const keep = ctx.info.lang ?? ctx.info.keep;
+  if (keep) return clamp(keep.screen);
   const reload = ctx.first && (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'reload';
   if (ctx.type === 'traverse' || reload) return -1;
   if (ctx.from && PROJECT.test(ctx.from.pathname) && !PROJECT.test(location.pathname)) {
@@ -42,12 +45,12 @@ function opening(ctx: Ctx, S: HTMLElement[]) {
 
 export function initScreens(host: HTMLElement, ctx: Ctx): Screens {
   const { signal } = ctx;
-  // sections affichées seulement (certaines n'existent que sur téléphone, d'autres que sur ordinateur)
-  const S = [...host.querySelectorAll<HTMLElement>(':scope > .scr')].filter((s) => getComputedStyle(s).display !== 'none');
+  // sections affichées seulement (certaines n'existent que sur téléphone, d'autres que sur ordinateur) ; une section épinglée
+  // est enveloppée par ScrollTrigger (.pin-spacer) : c'est l'enveloppe qui occupe sa place dans la page, c'est elle qu'on mesure
+  const S = [...host.querySelectorAll<HTMLElement>(':scope > .scr, :scope > .pin-spacer > .scr')].filter((s) => getComputedStyle(s).display !== 'none');
+  const box = (s: HTMLElement) => (s.parentElement?.classList.contains('pin-spacer') ? s.parentElement : s);
   const open = opening(ctx, S);
   let cur = Math.max(0, open);
-
-  const emit = (name: string, detail: object) => host.dispatchEvent(new CustomEvent(name, { detail }));
 
   // haut de chaque section dans le document ; le pied de page (data-peek) se vise par le bas
   let T: number[] = [], B: number[] = [], H = 0, max = 0;
@@ -55,11 +58,10 @@ export function initScreens(host: HTMLElement, ctx: Ctx): Screens {
   const measure = () => {
     H = innerHeight;
     max = document.documentElement.scrollHeight - H;
-    T = S.map(top);
-    B = S.map((s, i) => T[i] + s.offsetHeight);
+    T = S.map((s) => top(box(s)));
+    B = S.map((s, i) => T[i] + box(s).offsetHeight);
   };
   const target = (i: number) => Math.max(0, Math.min(max, S[i].hasAttribute('data-peek') ? B[i] - H : T[i]));
-  // section courante : celle qui passe le milieu de la fenêtre ; tout en bas, la dernière
   const nearest = (y: number) => {
     if (y >= max - 2) return S.length - 1;
     const mid = y + H / 2;
@@ -74,91 +76,43 @@ export function initScreens(host: HTMLElement, ctx: Ctx): Screens {
     [cur - 1, cur + 1, cur + 2].forEach((i) => S[i]?.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((im) => { if (im.checkVisibility()) im.loading = 'eager'; }));
   };
 
-  // apparitions (07/12) : plus pilotées ici — chaque élément a son déclencheur GSAP ScrollTrigger calé sur sa propre entrée
-  // dans la fenêtre (scripts/reveal.ts) ; ce module ne fait plus que suivre la section courante, la parallaxe et la navigation
-  const fontsReady = document.fonts.status === 'loaded';
-
-  // parallaxe : ordinateur seulement ; images (et data-par) décalées selon la distance de leur section au haut de la fenêtre
-  const phone = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+  // parallaxe : ordinateur seulement ; images (et data-par) décalées selon la distance de leur section au haut de la fenêtre.
+  // Pas dans les études (les visuels sont des documents) ni dans une section épinglée (son contenu tient en place).
+  const noPar = reduced() || phone() || host.classList.contains('case');
   const PAR = '.vi, .door, [data-par]';
-  // études de cas : pas de profondeur sur les images (ménage du 07/12)
-  const noPar = phone || host.classList.contains('case');
-  // écran fixé ([data-pin]) : son contenu ne bouge pas pendant la course, donc pas de parallaxe (la porte glisserait sur le texte)
   const parEls = S.map((s) => (noPar || s.hasAttribute('data-pin') ? [] : [...s.querySelectorAll<HTMLElement>(PAR)].map((el) => ({ el, k: Number(el.dataset.par || 80) }))));
   const parallax = (y: number) => S.forEach((_, i) => {
     const d = T[i] - y, live = Math.abs(d) < H * 1.1 && Math.abs(d) > 0.5;
     parEls[i].forEach(({ el, k }) => (el.style.translate = live ? `0 ${((d / H) * k).toFixed(2)}px` : ''));
   });
 
-  // suivi du défilement : section courante (screens:leave dès qu'elle change), puis screens:enter à l'arrêt
-  let raf = 0, idle = 0, settled = true;
-  const onScroll = () => {
-    if (raf) return;
-    raf = ctx.raf(() => {
-      raf = 0;
-      const y = scrollY;
-      const n = nearest(y);
-      if (n !== cur) { emit('screens:leave', { from: cur, to: n }); cur = n; }
-      place(); parallax(y);
-      settled = false;
-      clearTimeout(idle);
-      idle = ctx.timeout(arrive, 140); // (scrollend n'existe pas partout : on attend 140 ms de calme)
-    });
+  // suivi, sur l'horloge commune (même image que Lenis et ScrollTrigger)
+  let lastY = NaN;
+  const follow = (force = false) => {
+    const y = scrollY;
+    if (!force && y === lastY) return;
+    lastY = y;
+    const n = nearest(y);
+    if (n !== cur) { const from = cur; cur = n; place(); host.dispatchEvent(new CustomEvent('screens:change', { detail: { from, to: n } })); }
+    parallax(y);
   };
-  const arrive = () => {
-    if (settled) return;
-    settled = true;
-    cur = nearest(scrollY); place();
-    emit('screens:enter', { index: cur });
-  };
-  addEventListener('scroll', onScroll, { passive: true, signal });
+  ctx.cleanup(tick(() => follow()));
+  // positions reprises après chaque recalcul (fenêtre, polices, images, épinglages)
+  const relayout = () => { measure(); follow(true); };
+  ScrollTrigger.addEventListener('refresh', relayout);
+  ctx.cleanup(() => ScrollTrigger.removeEventListener('refresh', relayout));
 
-  // aller à une section (flèche, liens « Haut ↑ ») : défilement doux du navigateur
-  function go(to: number) {
-    if (to >= S.length) { emit('screens:beyond', { from: cur }); return; }
-    if (to < 0) return;
-    scrollToY(target(to), !reduced());
-  }
-
-  // au-delà de la fin (études de cas : ouvrir le projet suivant) : un geste vers le bas alors qu'on est déjà tout en bas
-  let push = 0, pushT = 0, beyondT = 0;
-  const beyond = (d: number) => {
-    if (scrollY < max - 2 || d <= 0) { push = 0; return; }
-    const now = performance.now();
-    if (now - pushT > 300) push = 0;
-    pushT = now; push += d;
-    if (push > 140 && now - beyondT > 1200) { beyondT = now; push = 0; emit('screens:beyond', { from: cur }); }
-  };
-  // en deçà du début (études de cas : ouvrir le projet précédent) : un geste vers le haut alors qu'on est déjà tout en haut
-  let pull = 0, pullT = 0, aboveT = 0;
-  const above = (d: number) => {
-    if (scrollY > 2 || d >= 0) { pull = 0; return; }
-    const now = performance.now();
-    if (now - pullT > 300) pull = 0;
-    pullT = now; pull -= d;
-    if (pull > 140 && now - aboveT > 1200) { aboveT = now; pull = 0; emit('screens:above', { from: cur }); }
-  };
-  // gestes de bord désarmés à l'arrivée sur la page : l'élan du geste qui l'a ouverte ne doit pas en ouvrir une autre —
-  // ils s'arment après 0,9 s, une fois ce geste fini (250 ms sans molette) ou un nouveau doigt posé
-  const born = performance.now();
-  let armed = false, lastWheel = born;
-  const edge = (d: number) => { if (armed) { beyond(d); above(d); } };
-  addEventListener('wheel', (e) => {
-    const now = performance.now();
-    if (!armed && now - born > 900 && now - lastWheel > 250) armed = true;
-    lastWheel = now;
-    if (!(e.target as Element | null)?.closest?.('[data-own-wheel]')) edge(e.deltaY);
-  }, { passive: true, signal });
-  let ty = 0;
-  addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; if (performance.now() - born > 400) armed = true; }, { passive: true, signal });
-  addEventListener('touchmove', (e) => { const y = e.touches[0].clientY; if (!(e.target as Element | null)?.closest?.('[data-own-touch]')) edge(ty - y); ty = y; }, { passive: true, signal });
-
-  // une iframe du même site (générateur) ne doit pas bloquer le défilement : sa molette fait défiler la page
+  // une iframe du même site (générateur) ne retient pas la molette : elle fait défiler la page
   host.querySelectorAll('iframe').forEach((f) => f.addEventListener('load', () => {
     try { f.contentWindow?.addEventListener('wheel', (e) => lenis ? lenis.scrollTo(lenis.targetScroll + (e as WheelEvent).deltaY) : scrollBy({ top: (e as WheelEvent).deltaY }), { passive: true }); } catch { /* autre origine */ }
-  }));
+  }, { signal }));
 
-  // liens « Haut ↑ » et ancres internes (phase de capture : avant le routeur du site, qui ignore alors le lien)
+  // aller à une section (liens « Haut ↑ », ancres)
+  function go(to: number) {
+    if (to < 0 || to >= S.length) return;
+    scrollToY(target(to), !reduced());
+  }
+  // liens [data-go] (phase de capture : avant le routeur du site, qui ignore alors le lien)
   document.addEventListener('click', (e) => {
     const a = (e.target as Element).closest?.('[data-go]') as HTMLElement | null;
     if (!a) return;
@@ -166,26 +120,14 @@ export function initScreens(host: HTMLElement, ctx: Ctx): Screens {
     go(Number(a.dataset.go));
   }, { signal, capture: true });
 
-  // la fenêtre change de taille (y compris la barre d'adresse du téléphone) : on remesure, sans jamais déplacer la page ;
-  // de même quand le contenu change de hauteur (images, polices)
-  let rz = 0;
-  const relayout = () => { measure(); parallax(scrollY); };
-  const later = () => { cancelAnimationFrame(rz); rz = ctx.raf(relayout); };
-  addEventListener('resize', later, { signal });
-  ctx.observe(new ResizeObserver(later)).observe(host);
-
   document.documentElement.classList.add('screens');
   ctx.cleanup(() => { document.documentElement.classList.remove('screens'); delete document.documentElement.dataset.screen; });
-  measure();
-  if (open > 0) scrollToY(target(open), false);
-  cur = nearest(scrollY);
-  place();
-  // polices arrivées (premier chargement) : mesures refaites, sections préparées
-  if (!fontsReady) document.fonts.ready.then(() => { if (signal.aborted) return; measure(); if (open > 0) scrollToY(target(open), false); cur = nearest(scrollY); place(); });
+  const settle = () => { measure(); if (open > 0) scrollToY(target(open), false); cur = nearest(scrollY); place(); follow(true); };
+  settle();
+  // polices arrivées (premier chargement) : la section d'ouverture est reprise à sa vraie place
+  if (document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (!signal.aborted) settle(); });
 
-  // ouverture : la page est montrée (rv-pre retiré) ; ses apparitions partent de leurs déclencheurs (reveal.ts)
   const start = () => { document.documentElement.classList.remove('rv-pre'); };
-
   active = { go, current: () => cur, count: S.length, el: (i) => S[i], host, start };
   ctx.cleanup(() => { active = null; });
   return active;

@@ -1,5 +1,5 @@
 // Objets photographiés de la page Projets (ObjectShape.astro) : fichier détouré, largeur, hauteur. Les autres objets sont
-// dessinés en SVG (carrés). aspect() sert à la scène (Scene.astro) pour donner à chaque objet à peu près la même surface.
+// dessinés en SVG (carrés). aspect() sert à la page de garde des études pour donner à chaque objet à peu près la même surface.
 export const photos: Partial<Record<string, [string, number, number]>> = {
   book: ['/work/algorithmic-heraldry/object.webp', 1000, 1315],
   rock: ['/work/asaphr/object.webp', 800, 992],

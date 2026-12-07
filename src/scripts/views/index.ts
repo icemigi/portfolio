@@ -2,11 +2,9 @@
 // inscrits d'emblée ; les autres sont des morceaux chargés à la demande, seulement sur les pages qui les contiennent (page.ts).
 import { onDemand } from '../page';
 import './header';
-import './rows';
 
 onDemand('#name', () => import('./home'));
 onDemand('[data-p3d]', () => import('./portrait'));
-onDemand('[data-scene]', () => import('./stage'));
 onDemand('.last .mail', () => import('./contact'));
 onDemand('[data-lablist]', () => import('./lab'));
 onDemand('.room', () => import('./labroom'));

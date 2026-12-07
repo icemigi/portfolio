@@ -1,12 +1,9 @@
-/* kerningkastle — système validé (étapes 3 à 6)
-   Rework (06/12) : deux voix — Instrument Sans (--display) pour les titres et les grands textes ; Helvetica Neue resserrée
-   (--sans, --track) pour le texte et les libellés ; Geist Mono reste au code, au CV et aux trames
-   Monochrome : #f3f3f3 / #111 / #666 / filets 14 %
-   Échelle : 12 · corps (12 / 13 / 15 selon la largeur, --fs) · 20 · 42 · le nom sur toute la grille — une taille = un rôle
-   (essai huyml, 04/12 : « plus premium », un cran plus petit qu'avant, 28 → 20 et 56 → 42 ; les signatures restent grandes :
-   le nom de l'accueil, l'adresse du Contact, les titres des études de cas)
-   Grille : 16 col. / marges 20 / gouttières 20 · téléphone 4 col. / 16 / 12
-   (essai huyml, 04/12 : avant, 12 col. / 40 / 24 et corps 16 px ; placements reportés ligne à ligne, L → arrondi((L−1)×4/3)+1) */
+/* kerningkastle — le système (état du rework, 07/12). Ce fichier fait foi : toute règle qui n'y est pas n'existe pas.
+   Voix : Instrument Sans (--display) pour les titres et les grands textes ; Helvetica Neue resserrée (--sans, --track) pour
+   le texte et les libellés ; Geist Mono (--mono) réservé au code, au CV et aux trames.
+   Couleurs : fond #f3f3f3 / encre #111 / gris #666 / filets 14 % ; orange (--ac) sur ce qui réagit.
+   Grille : 24 colonnes, marges 20, gouttières 16 · téléphone (≤ 760 px) : 4 colonnes, marges 16, gouttières 12.
+   Défilement : Lenis + GSAP ScrollTrigger (scripts/smooth.ts) ; apparitions : scripts/words.ts. */
 
 /* Instrument Sans (variable, graisses 400 à 700, chasses 75 à 100) et Geist Mono, hébergées sur le site (licences OFL :
    /fonts/InstrumentSans-OFL.txt, /fonts/OFL.txt). Helvetica Neue est celle du système (Mac, iPhone) : elle ne peut pas être
@@ -47,8 +44,8 @@ html.lenis, html.lenis body { height: auto; }
 @media (max-width: 760px) {
   :root { --m: 16px; --gut: 12px; --cols: 4; --head: 68px; }
 }
-/* Mode nuit (« veillée », essai) : encre claire sur fond de nuit chaude ; l'orange reste l'accent. Réglé par le bouton lune du menu,
-   sinon par le réglage du système. Le portrait n'est plus éclairé que par une bougie qui suit la souris (voir Portrait3D). */
+/* Mode sombre : encre claire sur fond de nuit chaude ; l'orange reste l'accent. Réglé par « clair / sombre », sinon par le
+   réglage du système. */
 html[data-theme='nuit'] {
   --bg: #12110f; --fg: #ece5d8; --mu: #8b8476; --ln: rgba(255, 255, 255, .14); --accent: #ece5d8;
   color-scheme: dark;
@@ -58,19 +55,10 @@ html.theme-fade, html.theme-fade body, html.theme-fade .scr, html.theme-fade .si
 html[data-theme='nuit'] .logo-ic, html[data-theme='nuit'] .ld-fill { filter: invert(.92) sepia(.15); }
 /* le sceau de cire, la nuit : pris dans la pénombre (plus sombre, moins saturé, ombre plus profonde) */
 html[data-theme='nuit'] .seal { filter: brightness(.62) saturate(.82) sepia(.1) drop-shadow(0 8px 16px rgba(0, 0, 0, .55)); }
-/* « son » et « clair / sombre » (06/12) : des mots, comme les rubriques. Son : barré quand il est coupé. Affichage : un seul
-   mot, celui en cours (« clair » ou « sombre ») ; un clic passe à l'autre */
+/* « clair / sombre » : un mot, comme les rubriques — celui en cours ; un clic passe à l'autre */
 .thm, .site-header .r .lang a { font: 12px/16px var(--sans); letter-spacing: var(--track); text-transform: lowercase; color: var(--fg); transition: color .2s; }
 .thm .th-d, html[data-theme='nuit'] .thm .th-l { display: none; }
 html[data-theme='nuit'] .thm .th-d { display: inline; }
-/* mode nuit (souris) : le bout du doigt du gantelet s'enflamme ; le curseur système passe devant, la flamme monte au-dessus du doigt */
-.fire { position: fixed; inset: 0; z-index: 9999; pointer-events: none; }
-.torch-glow { position: fixed; inset: 0; z-index: 9998; pointer-events: none; transition: opacity .3s; --k: 1;
-  /* la flamme n'éclaire que ce qui la touche presque : une petite lueur, pas un halo sur la page */
-  background: radial-gradient(circle 110px at var(--tx, -999px) var(--ty, -999px),
-    rgba(255, 170, 90, calc(.16 * var(--k))) 0%, rgba(255, 140, 60, calc(.05 * var(--k))) 30%, transparent 100%);
-  mix-blend-mode: screen; }
-
 /* aparté {m:…} : une glose en exposant, accrochée au mot qu'elle commente (Affiche.astro et rich() de text.ts écrivent
    le même balisage). Règles :
    1. la ponctuation reste collée au mot (.ap-w) : jamais d'espace creusé par l'aparté, jamais de virgule ni de point en début
@@ -105,12 +93,10 @@ ul, ol { list-style: none; }
 
 
 /* ---------- typographie ---------- */
-/* libellés (classe .mono, nom historique) : Geist 12 px depuis l'essai huyml (04/12, « moins cheap ») — le mono reste au code
-   et au CV ; chiffres à chasse fixe pour que les numéros s'alignent */
+/* libellés (classe .mono, nom historique) : Helvetica 12 px, minuscules, chiffres à chasse fixe (les numéros s'alignent) */
 .mono { font-family: var(--sans); font-size: 12px; line-height: 16px; text-transform: lowercase; letter-spacing: var(--track); font-weight: 400; font-variant-numeric: tabular-nums; }
 .mu { color: var(--mu); }
 .t56, .t28, p, dd, li { text-wrap: pretty; } /* pas de mot seul en dernière ligne */
-/* les deux tailles suivent aussi la hauteur visible : un écran court ne fait jamais défiler son texte */
 .t28, .t56 { font-family: var(--display); }
 .t28 { font-size: clamp(15px, 2.4dvh, 20px); line-height: 1.3; letter-spacing: -0.01em; }
 /* grand texte (06/12) : le même que la phrase des services de l'accueil — Instrument Sans 500, interlettrage −4,5 %, corps
@@ -126,7 +112,6 @@ html[data-theme='nuit'] .t56 .wd { color: color-mix(in srgb, var(--fg) calc(var(
   /* téléphone : échelle d'affiche, limitée par la largeur comme par la hauteur */
   .t28, .t56 { font-family: var(--display); }
 .t28 { font-size: min(4.6vw, 2.6dvh); line-height: 1.25; }
-  /* 6,2vw : le plus long bout insécable (« des choses [porte] que j'aime », 11,2 em) tient largement sur tout téléphone */
   .t56 { font-size: min(6.8vw, 3.9dvh); line-height: 1.06; letter-spacing: -0.04em; }
 }
 .sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; user-select: none; }
@@ -136,12 +121,11 @@ html[data-theme='nuit'] .t56 .wd { color: color-mix(in srgb, var(--fg) calc(var(
 .full { grid-column: 1 / -1; }
 
 /* ---------- accessibilité ---------- */
-/* curseurs : ceux du système (essai huyml, 04/12 : le gantelet et sa flamme, « too much », retirés) ; la main pour ce qui se
-   prend (objets de la scène), fermée pendant qu'on le tient */
+/* curseurs : ceux du système ; la main fermée pendant qu'on tient quelque chose (html.grabbing) */
 html { cursor: default; } /* la flèche partout, même sur le texte (pas de curseur de texte, sauf dans les champs) */
 a[href], button, [role='button'], label, summary, select, [data-go], .prog, img[data-cap] { cursor: pointer; }
-.obj a, .stage, .pile .pc.on a { cursor: grab; }
-.obj.drag a, .stage:active, html.grabbing, html.grabbing * { cursor: grabbing !important; }
+.pile .pc.on a { cursor: grab; }
+html.grabbing, html.grabbing * { cursor: grabbing !important; }
 input, textarea, [contenteditable] { cursor: text; }
 :focus-visible { outline: 2px solid var(--ac); outline-offset: 3px; }
 .skip { position: fixed; left: var(--m); top: 8px; z-index: 200; background: var(--fg); color: var(--bg); padding: 12px 16px; transform: translateY(-200%); }
@@ -222,13 +206,12 @@ html[data-theme='nuit'] .site-header .logo-ic { filter: invert(1); }
 .uline::after { content: ''; position: absolute; left: 0; right: 0; bottom: .02em; height: max(1px, .05em); background: var(--ac); transform: scaleX(0); transform-origin: 100% 50%; transition: transform .45s var(--out); }
 @media (hover: hover) { .uline:hover::after { transform: scaleX(1); transform-origin: 0 50%; } }
 
-/* lignes de projets : décalage */
+/* lignes (liste du Lab) : numéro → flèche et titre qui glisse au survol */
 .row { display: grid; grid-template-columns: 1fr 5fr 2fr 1fr; column-gap: var(--gut); align-items: baseline; padding: 12px 0; }
 .row .n { position: relative; transition: color .2s; }
 .row .n::after { content: '→'; position: absolute; left: 0; top: 0; opacity: 0; transform: translateX(-8px); color: var(--ac); transition: opacity .2s, transform .35s var(--out); }
 .row .t { transition: transform .35s var(--out); }
 .row .y { text-align: right; }
-/* en travaux (projets, pièces du Lab) : un aplat rayé orange et jaune (bandes de chantier), puis la mention en mono */
 @media (hover: hover) {
   .row:hover .n { color: transparent; }
   .row:hover .n::after { opacity: 1; transform: none; }
@@ -240,7 +223,7 @@ html[data-theme='nuit'] .site-header .logo-ic { filter: invert(1); }
   .row .d { display: none; }
 }
 
-/* ---------- sections : défilement continu du document (07/12 : Lenis + GSAP ScrollTrigger, plus de scroll-snap) ----------
+/* ---------- sections : défilement continu du document (Lenis + GSAP ScrollTrigger) ----------
    une section prend la hauteur de son contenu, avec une seule échelle d'espacement (--sec) ; seules les scènes qui le
    justifient gardent l'écran plein : le héros de l'accueil, la scène des projets, la page de garde et les visuels des études */
 :root { --sec: clamp(96px, 15svh, 200px); }
@@ -308,9 +291,7 @@ html.lb-on .arc-gl { visibility: hidden; }
 
 /* ---------- parenthèses et signe + (signes de la marque) ---------- */
 .par::before { content: '('; }
-/* libellés de section : en orange */
-/* essai huyml (04/12, « moins cheap ») : les libellés sont gris et sans parenthèses ; les parenthèses restent aux boutons et à
-   la transition, l'orange à ce qui réagit (survol, page en cours, signe +) */
+/* libellés : gris, sans parenthèses ; les parenthèses restent aux boutons et à la transition */
 .par:not(button):not(.pt-l)::before, .par:not(button):not(.pt-l)::after { content: none; }
 .lab.par, .ttl.par, .lab4.par, .k.par { color: var(--mu); }
 .par::after { content: ')'; }
@@ -320,7 +301,7 @@ html.lb-on .arc-gl { visibility: hidden; }
 @media (hover: hover) { .site-header nav a.lk:hover { transform: none; } }
 .plus { display: inline-block; }
 .ac { color: var(--ac); }
-/* boutons : un mot entre parenthèses, en Geist noir (les libellés, eux, restent en Geist Mono gris) */
+/* boutons : un mot entre parenthèses, à l'encre (les libellés, eux, sont gris) */
 .bp { display: inline-block; font-family: var(--sans) !important; font-weight: 400; font-size: 12px; line-height: 16px; letter-spacing: var(--track); color: var(--fg) !important; text-transform: none; white-space: nowrap; background: none; }
 .bp::before, .hit.bp::before { content: '('; position: static; height: auto; transform: none; }
 /* le « + » signe ce qui se clique (les libellés, eux, n'en ont pas) ; « fermer » prend le × (le + tourné) */
@@ -362,8 +343,7 @@ a[href^='mailto:'], input, textarea, [contenteditable] { -webkit-user-select: te
 ::view-transition-new(root), ::view-transition-group(site-header), ::view-transition-new(site-header),
 ::view-transition-group(portrait), ::view-transition-new(portrait) { animation: none; }
 ::view-transition { background: var(--bg); }
-/* transition entre pages, d'après huyml.co, épurée (scripts/pagetransition.ts) : panneau orange, nom de la page au centre,
-   en grand (Instrument Sans), entre parenthèses, en blanc. Son propre calque de transition de vue : pendant l'échange, il reste devant le menu
+/* transition entre pages (scripts/pagetransition.ts) : panneau orange, nom de la page au centre, en grand, en blanc. Son propre calque de transition de vue : pendant l'échange, il reste devant le menu
    (qui a le sien) ; seule sa nouvelle image est montrée, comme pour le menu. */
 .pt { display: none; position: fixed; inset: 0; z-index: 500; pointer-events: none; overflow: hidden; view-transition-name: page-cover; }
 .pt.on { display: block; pointer-events: auto; }
@@ -386,23 +366,9 @@ a[data-copied]::after { content: attr(data-copied); position: absolute; left: 10
 /* le signe de passage, en gris : posé au-dessus de sa lettre, hors du texte (motion.ts) — la ligne ne bouge jamais */
 .scx { position: absolute; z-index: 1; translate: -50% 0; color: var(--mu); white-space: pre; pointer-events: none; user-select: none; }
 
-/* ---------- vie du site (13/11) : de petites animations partout, le texte, lui, ne bouge pas ---------- */
-/* le cavalier : immobile ; au survol (ou au clavier), la pièce pivote un peu, puis revient (15/11 : plus de tour en boucle) */
-/* boutons du menu (son, mode nuit) et autres icônes : une petite réaction au survol */
-.site-header .hit svg { transition: scale .3s var(--out), rotate .45s var(--out); }
-@media (hover: hover) {
-  /* au survol : le soleil tourne d'un rayon, la lune s'incline */
-}
 /* liens du texte (sans style propre) : passent en orange au survol */
 a:not([class]) { transition: color .2s; }
 @media (hover: hover) { main a:not([class]):hover, footer a:not([class]):hover { color: var(--ac); } }
-
-/* objets (Projets) : oscillation lente en 3D, partout où ils apparaissent hors de la scène principale */
-@keyframes kk-sway { 0%, 100% { transform: perspective(800px) rotateY(-16deg) rotateX(5deg); } 50% { transform: perspective(800px) rotateY(16deg) rotateX(-5deg); } }
-/* visuels-cartes (card.ts) : inclinaison 3D vers le curseur, soulèvement, ombre opposée, reflet de lumière */
-[data-card] { position: relative; will-change: transform; }
-[data-card]::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2; opacity: var(--go, 0); transition: opacity .3s;
-  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .42), rgba(255, 255, 255, 0) 58%); mix-blend-mode: soft-light; }
 
 /* mots soudés pendant l'écriture (motion.ts) : une lettre en cours de mélange ne coupe jamais un mot en fin de ligne */
 .sw { white-space: nowrap; }

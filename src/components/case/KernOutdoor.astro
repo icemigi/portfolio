@@ -45,7 +45,7 @@ const ANAT5 = ANAT_KEY.map((k) => ({ a: ANAT[k], k }));
     <p class="lab mono mu par">{fr ? 'les cinq formats — à valider' : 'the five formats — draft'}</p>
     {FMT.map((f, k) => (
       <figure class="mi kp car" data-car style={`--s: ${Math.floor((2 - 1 + 3 * k) * 1.5 + .5) + 1} / ${Math.floor((5 - 1 + 3 * k) * 1.5 + .5) + 1}; --r: 1`}>
-        <button type="button" class="vp mf" data-card aria-label={fr ? `Format ${k + 1}, ${f.t} : slide suivante` : `Format ${k + 1}, ${f.t}: next slide`}>
+        <button type="button" class="vp mf" aria-label={fr ? `Format ${k + 1}, ${f.t} : slide suivante` : `Format ${k + 1}, ${f.t}: next slide`}>
           <span class="track">{[1, 2, 3].map((j) => <img src={av(`/work/kern-outdoor/fmt/f${k + 1}-${j}.webp`)} width="720" height="960" alt={`kern.outdoor — ${f.t}, ${j}/3`} loading="lazy" decoding="async" />)}</span>
         </button>
         <figcaption class="mono mu"><b>{f.t}</b></figcaption>
@@ -59,7 +59,7 @@ const ANAT5 = ANAT_KEY.map((k) => ({ a: ANAT[k], k }));
     <p class="lab mono mu par">{fr ? 'trois carrousels, en entier' : 'three carousels, in full'}</p>
     {CAR.map((car, k) => (
       <figure class:list={['mi kp car', `m${k}`]} data-car>
-        <button type="button" class="vp mf" data-card aria-label={fr ? `Carrousel ${k + 1} : slide suivante` : `Carousel ${k + 1}: next slide`}>
+        <button type="button" class="vp mf" aria-label={fr ? `Carrousel ${k + 1} : slide suivante` : `Carousel ${k + 1}: next slide`}>
           <span class="track">{Array.from({ length: car.n }, (_, j) => <img src={av(`/work/kern-outdoor/car/p${k + 1}-${j + 1}.webp`)} width="720" height="960" alt={`kern.outdoor — ${car.t}, ${j + 1}/${car.n}`} loading={j ? 'lazy' : 'eager'} decoding="async" />)}</span>
         </button>
         <figcaption class="mono mu">{car.t}</figcaption>

@@ -12,6 +12,10 @@ import { reduced } from './motion';
 gsap.registerPlugin(ScrollTrigger);
 export { gsap, ScrollTrigger };
 
+/** Seuil unique du téléphone (même valeur que les @media (max-width: 760px) du CSS) : épinglages, parallaxe, mises en page. */
+export const PHONE = '(max-width: 760px)';
+export const phone = () => matchMedia(PHONE).matches;
+
 export const lenis: Lenis | null = reduced() ? null : new Lenis({
   lerp: 0.1,
   autoRaf: false,                                 // c'est le ticker de GSAP qui le fait avancer

@@ -1,40 +1,23 @@
-// Étude de cas ([lang]/work/[slug].astro) : registre des rubriques, ajustement du texte, anneau « projet
-// suivant », profondeur des images, légendes au survol, visionneuse. Les arrivées par un objet de la scène Projets et par
-// « projet suivant » sont des transitions nommées (case-object, case-title) : le navigateur fait voyager l'objet ou le titre
-// de sa place sur la page quittée jusqu'à sa place sur la page de garde.
+// Étude de cas ([lang]/work/[slug].astro) : registre des rubriques, ajustement du texte, anneau « projet suivant » (il se
+// remplit quand on arrive en bas, puis ouvre le projet suivant ; le titre voyage jusqu'à la page d'arrivée), captures qui
+// défilent en boucle, palette, avant / après. Section courante : screens.ts (screens:change).
 import { navigate } from 'astro:transitions/client';
 import { onPage } from '../page';
 import { screens } from '../screens';
 import { reduced } from '../motion';
 
-const CASE = /^\/(fr|en)\/work\/([^/]+)\/$/, STAGE = /^\/(fr|en)\/(work\/)?$/;
-// retour vers la scène (page Projets ou accueil) : l'objet de la page de garde repart à sa place sur la scène — le nom est posé
-// sur la page quittée avant le début de la transition (l'image de l'ancienne page est prise juste après la préparation)
-document.addEventListener('astro:before-preparation', (e) => {
-  const ev = e as Event & { to: URL };
-  if (reduced() || !CASE.test(location.pathname) || !STAGE.test(ev.to.pathname)) return;
-  const o = document.querySelector<HTMLElement>('[data-cobj] .shape'); if (o) o.style.viewTransitionName = 'case-object';
-});
-// noms de transition posés sur la page d'arrivée, le temps de l'échange (un seul élément par nom dans chaque page) ; retirés
-// une fois la transition finie (la page suivante pourra les reprendre). Pas au chargement de la page (astro:page-load) : Astro
-// l'envoie juste après l'échange, AVANT que le navigateur capture la page d'arrivée — le titre n'avait alors plus de nom et
-// apparaissait d'un coup au lieu de voyager.
-const clearNames = () => document.querySelectorAll<HTMLElement>('.case-h1 .vt, [data-cobj] .shape, .obj .shape').forEach((el) => (el.style.viewTransitionName = ''));
+// Arrivée par « projet suivant » : le titre de la page quittée devient celui de la page d'arrivée (transition nommée
+// case-title). Le nom est posé sur la page d'arrivée le temps de l'échange (un seul élément par nom dans chaque page), puis
+// retiré une fois la transition finie. Pas au chargement de la page (astro:page-load) : Astro l'envoie juste après l'échange,
+// AVANT que le navigateur capture la page d'arrivée — le titre n'aurait plus de nom et apparaîtrait d'un coup.
+const clearNames = () => document.querySelectorAll<HTMLElement>('.case-h1 .vt').forEach((el) => (el.style.viewTransitionName = ''));
 document.addEventListener('astro:before-swap', (e) => {
-  const ev = e as Event & { from: URL; to: URL; info?: { next?: boolean; object?: { slug: string } }; newDocument: Document; viewTransition?: { finished: Promise<unknown> } };
-  if (reduced()) return;
+  const ev = e as Event & { info?: { next?: boolean }; newDocument: Document; viewTransition?: { finished: Promise<unknown> } };
+  if (reduced() || !ev.info?.next) return;
   ev.viewTransition?.finished.finally(clearNames);
-  if (ev.info?.next) {
-    // le titre arrive tout écrit (il a voyagé) : aucune apparition ne le touche, ni celle des écrans ni celle de la page de garde
-    ev.newDocument.querySelector('.case-h1')?.setAttribute('data-still', '');
-    const v = ev.newDocument.querySelector<HTMLElement>('.case-h1 .vt'); if (v) v.style.viewTransitionName = 'case-title';
-  }
-  if (ev.info?.object) { const o = ev.newDocument.querySelector<HTMLElement>(`[data-cobj][data-slug="${ev.info.object.slug}"] .shape`); if (o) o.style.viewTransitionName = 'case-object'; }
-  // retour vers la scène : l'objet du projet quitté, sur la scène d'arrivée
-  if (CASE.test(ev.from.pathname) && STAGE.test(ev.to.pathname)) {
-    const o = ev.newDocument.querySelector<HTMLElement>(`[data-scene] .obj a[href="${ev.from.pathname}"]`)?.closest('.obj')?.querySelector<HTMLElement>('.shape');
-    if (o) o.style.viewTransitionName = 'case-object';
-  }
+  // le titre arrive tout écrit (il a voyagé) : aucune apparition ne le touche
+  ev.newDocument.querySelector('.case-h1')?.setAttribute('data-still', '');
+  const v = ev.newDocument.querySelector<HTMLElement>('.case-h1 .vt'); if (v) v.style.viewTransitionName = 'case-title';
 });
 
 onPage('.screens-host.case', (ctx) => {
@@ -47,7 +30,7 @@ onPage('.screens-host.case', (ctx) => {
   // écran. Masquée sur la page de garde et sur l'écran « projet suivant ».
   {
     const api = screens()!, host = api.host;
-    const scr = [...host.querySelectorAll<HTMLElement>(':scope > .scr')];
+    const scr = Array.from({ length: api.count }, (_, i) => api.el(i)); // mêmes sections, même ordre que screens.ts
     const name = (sc: HTMLElement) => { const l = sc.querySelector('.lab.par'); return (l?.textContent || '').split(' — ')[0].trim().toLowerCase(); };
     const rubs: { k: string; i: number }[] = [], of: number[] = [];
     scr.forEach((sc, i) => {
@@ -68,8 +51,7 @@ onPage('.screens-host.case', (ctx) => {
       links.forEach((a, j) => a.toggleAttribute('aria-current', j === k));
     };
     set(api.current());
-    host.addEventListener('screens:leave', (e) => set((e as CustomEvent).detail.to));
-    host.addEventListener('screens:enter', (e) => set((e as CustomEvent).detail.index));
+    host.addEventListener('screens:change', (e) => set((e as CustomEvent).detail.to));
     }
   }
 
@@ -82,27 +64,6 @@ onPage('.screens-host.case', (ctx) => {
     const RING = 3500;
     let fill: Animation | null = null;
     const arriving = !!ctx.info.next;
-
-    // arrivée par « Projet suivant » : le titre a voyagé jusqu'à sa place (transition nommée) ; le reste de la page de garde
-    // s'écrit derrière lui
-
-    // arrivée par la molette depuis le projet précédent : l'élan du geste qui a ouvert la page ne doit pas faire sauter
-    // la page de garde. La molette est ignorée tant que ce geste dure (au moins 0,9 s, puis jusqu'à 0,25 s de calme).
-    if (arriving) {
-      const t0 = performance.now();
-      let lastW = t0;
-      const root = document.documentElement;
-      root.style.overflow = 'hidden'; // défilement natif figé tant que dure l'élan du geste qui a ouvert la page
-      ctx.cleanup(() => { root.style.overflow = ''; });
-      const onW = () => { lastW = performance.now(); };
-      addEventListener('wheel', onW, { passive: true, capture: true, signal: ctx.signal });
-      const check = () => {
-        const now = performance.now();
-        if (now - t0 > 900 && now - lastW > 250) { root.style.overflow = ''; removeEventListener('wheel', onW, { capture: true }); return; }
-        ctx.timeout(check, 60);
-      };
-      check();
-    }
 
     // texte : s'il ne tient pas dans son écran (téléphone, fenêtre basse), il descend par paliers jusqu'à tenir
     const fit = () => document.querySelectorAll<HTMLElement>('[data-fit]').forEach((el) => {
@@ -153,12 +114,7 @@ onPage('.screens-host.case', (ctx) => {
       
       fill.onfinish = open;
     };
-    host.addEventListener('screens:enter', (e) => { if ((e as CustomEvent).detail.index === last) start(); });
-    host.addEventListener('screens:leave', (e) => { if ((e as CustomEvent).detail.from === last) stop(); });
-    host.addEventListener('screens:beyond', open);
-    // projet précédent : geste vers le haut tout en haut de la page de garde, ou la flèche du libellé
-    const prev = document.querySelector<HTMLAnchorElement>('[data-prev]');
-    host.addEventListener('screens:above', () => { if (prev && !leaving) { leaving = true; navigate(prev.href); } });
+    host.addEventListener('screens:change', (e) => { const { from, to } = (e as CustomEvent).detail; if (to === last) start(); else if (from === last) stop(); });
     // Échap : retour à la page Projets (l'objet repart à sa place sur la scène) — sauf menu ouvert
     addEventListener('keydown', (e) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return; // Échap déjà pris (menu, mode dev) : on reste
@@ -172,14 +128,12 @@ onPage('.screens-host.case', (ctx) => {
 
     // préchargement : les images de l'écran d'après, et la page du projet suivant à l'approche de la fin
     let pre = false;
-    host.addEventListener('screens:enter', (e) => {
-      const i = (e as CustomEvent).detail.index;
+    host.addEventListener('screens:change', (e) => {
+      const i = (e as CustomEvent).detail.to;
       api.el(i + 1)?.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((m) => { m.loading = 'eager'; });
       if (!pre && i >= last - 2) { pre = true; const l = document.createElement('link'); l.rel = 'prefetch'; l.href = ring.href; document.head.appendChild(l); }
     });
     api.el(1)?.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((m) => { m.loading = 'eager'; });
-
-    // (entrée des images : pilotée par le défilement, avec le texte — voir revealScrub dans motion.ts)
 
     // ---------- captures très hautes (pages web entières) : un plan de showreel qui parcourt la page, en boucle ----------
     // Un seul mouvement continu, jamais arrêté : de longs ralentis (la page glisse lentement) coupés de traversées rapides, et de

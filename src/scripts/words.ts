@@ -10,7 +10,7 @@
 // Tout est créé au montage de la page et tué à son départ (ctx.cleanup). « Réduire les animations » ou changement de langue :
 // rien n'est découpé ni caché.
 import { reduced } from './motion';
-import { gsap, ScrollTrigger, refresh } from './smooth';
+import { gsap, ScrollTrigger, phone as isPhone, refresh } from './smooth';
 import type { Ctx } from './page';
 
 const SKIP = '.ap, .note, .vi, .door, .sr, .ph, svg, script, style, .hc, .wd';
@@ -54,7 +54,7 @@ export function initWords(ctx: Ctx) {
   if (reduced() || ctx.info.lang) return;
   const made: { kill: () => void }[] = [];
   const keep = <T extends { kill: () => void }>(x: T) => { made.push(x); return x; };
-  const phone = matchMedia('(max-width: 760px)').matches;
+  const phone = isPhone();
 
   // section épinglée : ses grands textes passent à l'encre pendant l'épinglage (course : 26 px de défilement par mot,
   // entre 45 % et 110 % de la hauteur de la fenêtre)
@@ -79,8 +79,8 @@ export function initWords(ctx: Ctx) {
     keep(ScrollTrigger.create({ trigger: el, start: 'top 85%', end: 'top 35%', scrub: true, onUpdate: (st) => paint(words, st.progress) }));
   });
 
-  // grands titres : par ligne masquée (pas quand le titre arrive déjà posé : « projet suivant », objet de la scène)
-  if (!ctx.info.next && !ctx.info.object) document.querySelectorAll<HTMLElement>(TITLES).forEach((el) => {
+  // grands titres : par ligne masquée (pas quand le titre arrive déjà posé : « projet suivant »)
+  if (!ctx.info.next) document.querySelectorAll<HTMLElement>(TITLES).forEach((el) => {
     const li = lines(el);
     keep(gsap.fromTo(li, { yPercent: 105 }, { yPercent: 0, ease: 'expo.out', duration: 1.1, stagger: .08,
       scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none reverse' } }));

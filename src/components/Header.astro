@@ -1,10 +1,9 @@
 ---
-// Barre fixe (06/12, reprise de la nouvelle maquette) sur la grille de 24 colonnes : le cavalier (accueil) à gauche,
-// le métier en gris (colonne 9), l'heure de Paris (colonne 15) ; en bas de l'écran, fixes, l'humeur (colonne 9) et la
-// disponibilité (colonne 15), puis la langue, « son » (barré quand il est coupé) et « clair » / « sombre » sur la marge droite ; puis les quatre rubriques à droite (le Lab n'y est plus :
-// il rejoint les projets), le son et le mode nuit au bout ; la rubrique ouverte est marquée d'un point orange.
-// La langue est au pied de page (Footer.astro). Téléphone : « (menu) » ouvre un plein écran (rubriques en grand, numérotées,
-// langue en bas) ; Échap ou un lien le referme. Heure : views/header.ts.
+// Barre fixe sur la grille de 24 colonnes : le cavalier (accueil) à gauche, le métier en gris (colonne 9), l'heure de Paris
+// (colonne 15), les quatre rubriques sur la marge droite (le Lab a rejoint les projets ; la rubrique ouverte : un point orange).
+// En bas de l'écran, fixes : la disponibilité (colonne 15), la langue et « clair / sombre » sur la marge droite — le pied de
+// page prend le relais quand il arrive (views/header.ts). Téléphone : « (menu) » ouvre un plein écran (rubriques en grand,
+// numérotées, langue en bas) ; Échap ou un lien le referme.
 import { ui, pad, type Lang } from '../data/ui';
 interface Props { lang: Lang; path: string; active?: string }
 const { lang, path, active } = Astro.props;

@@ -1,8 +1,7 @@
 ---
 // Étude de cas : page de garde · accroche (en bref) · milieu propre à chaque étude (src/components/case/<Étude>.astro :
-// écrans de texte et de médias sur la grille) · projet suivant. Un seul libellé entre parenthèses par écran. Le défilement
-// reste celui du site (un geste = un écran). Fin : l'anneau se remplit en 3,5 s puis ouvre le projet suivant (le titre glisse
-// et grandit jusqu'au titre de la page suivante).
+// écrans de texte et de médias sur la grille) · projet suivant. Un seul libellé par écran. Défilement continu du site
+// (smooth.ts). Fin : l'anneau se remplit en 3,5 s puis ouvre le projet suivant (le titre glisse jusqu'à la page suivante).
 import Base from '../../../layouts/Base.astro';
 import { ui, languages, getLangFromParam, pad } from '../../../data/ui';
 import { projects } from '../../../data/projects';
@@ -93,12 +92,12 @@ const workLd = {
 </Base>
 
 <style is:global>
-  /* Voyages (transitions nommées, views/case.ts) : le titre « projet suivant » devient le titre de la page d'arrivée, l'objet
-     de la scène Projets se pose sur la page de garde. Même texte, même taille : seul le déplacement est animé. */
+  /* Voyage (transition nommée, views/case.ts) : le titre « projet suivant » devient le titre de la page d'arrivée. Même texte,
+     même taille : seul le déplacement est animé. */
   .vt { display: inline-block; white-space: nowrap; }
-  ::view-transition-group(case-title), ::view-transition-group(case-object) { animation-duration: .9s; animation-timing-function: cubic-bezier(.7, 0, .2, 1); }
-  ::view-transition-old(case-title), ::view-transition-old(case-object) { animation: none; opacity: 0; }
-  ::view-transition-new(case-title), ::view-transition-new(case-object) { animation: none; }
+  ::view-transition-group(case-title) { animation-duration: .9s; animation-timing-function: cubic-bezier(.7, 0, .2, 1); }
+  ::view-transition-old(case-title) { animation: none; opacity: 0; }
+  ::view-transition-new(case-title) { animation: none; }
   /* ouverture du projet suivant, sans fondu : le bandeau orange descend et sort par le bas, le dernier écran monte et sort par
      le haut ; la page d'arrivée apparaît entre les deux, pendant que le titre voyage (même durée, même courbe) */
   ::view-transition-group(case-band), ::view-transition-group(case-out) { animation: none; }

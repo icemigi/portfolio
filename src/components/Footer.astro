@@ -1,8 +1,7 @@
 ---
-// Pied de page (06/12) : une seule ligne, calée sur les colonnes de la barre (Header.astro) — l'adresse sur la marge gauche,
-// instagram · behance · cv sous le métier (colonne 9), mentions légales et année sous l'heure (colonne 15), et sur la marge
-// droite la langue, le son et l'affichage. Quand il arrive à l'écran, la ligne fixe du bas (humeur, disponibilité, son,
-// affichage) s'efface : il prend le relais (views/header.ts).
+// Pied de page : une seule ligne, calée sur les colonnes de la barre (Header.astro) — l'adresse sur la marge gauche,
+// instagram · behance · cv sous le métier (colonne 9), mentions légales et année sous l'heure (colonne 15), la langue et
+// l'affichage sur la marge droite. Quand il arrive à l'écran, la ligne fixe du bas s'efface (views/header.ts).
 import { ui, type Lang } from '../data/ui';
 import { contact } from '../data/about';
 interface Props { lang: Lang; class?: string }

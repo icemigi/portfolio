@@ -1,6 +1,5 @@
 ---
-// Avant / après d'un fil : deux iPhone, deux cartes très discrètes (data-card="0.2" : grandes, elles bougeraient trop et
-// couvriraient les légendes). Chaque téléphone est rogné en haut (crop, part de sa hauteur) pour s'afficher plus grand : on
+// Avant / après d'un fil : deux iPhone, fixes. Chaque téléphone est rogné en haut (crop, part de sa hauteur) pour s'afficher plus grand : on
 // garde le bas de l'écran et un morceau de l'en-tête du profil, qui reste fixe ; dessous, la grille défile en gestes de doigt
 // (data-shot, data-motion="swipe", views/case.ts), les deux grilles dans un seul mouvement (même groupe). Légende en gris
 // au-dessus de chaque téléphone. Immobile si « Réduire les animations ».
@@ -24,7 +23,7 @@ const vars = [
     {items.map((it, k) => (
       <figure class:list={['mi', `m${k}`]} style={`--s:${at[k]};--t:${atTall[k]};${vars}`}>
         <figcaption class="cap mono mu">{it.tag}</figcaption>
-        <div class="crop mf" data-card="0.2">
+        <div class="crop mf">
           <div class="body">
             <div class="screen">
               <div class="feed" data-shot="fil" data-motion="swipe"><img src={it.img.src} srcset={it.img.srcset} sizes={it.img.sizes} width={it.img.w} height={it.img.h} alt={it.img.alt} loading="lazy" decoding="async" /></div>

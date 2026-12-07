@@ -1,6 +1,6 @@
 ---
-// Dernier écran « Contact » : l'adresse à toute largeur (clic = ouvre la messagerie), liens, le cavalier, pied de page.
-// Partagé par l'À propos et l'accueil (même écran, à l'identique).
+// Écran « Contact » : l'adresse à toute largeur (clic : copiée sur ordinateur, messagerie sur téléphone), la disponibilité,
+// le pied de page. Partagé par l'accueil (dernier écran) et la page Contact.
 import Footer from './Footer.astro';
 import { ui, type Lang } from '../data/ui';
 import { aboutLabels, contact } from '../data/about';
@@ -23,8 +23,8 @@ const L = aboutLabels[lang];
 </section>
 
 <style>
-  /* Écran calé sur la grille (essai huyml, 04/12) : libellé en colonne 1, adresse sur toute la grille, dessous Instagram en
-     colonne 1 et la disponibilité en colonne 5 (les départs du pied de page) ; le bloc au milieu de la hauteur. Le cachet de
+  /* Écran calé sur la grille : libellé en colonne 1, adresse sur toute la grille, la disponibilité dessous ; le bloc au
+     milieu de la hauteur. Le cachet de
      cire n'est plus affiché au repos : il n'apparaît qu'au clic sur l'adresse (views/contact.ts en fait voler une copie depuis
      sa place, au-dessus de l'adresse, jusqu'au point cliqué). */
   .last { --seal: calc(5 * var(--col) + 4 * var(--gut)); display: flex; flex-direction: column; }

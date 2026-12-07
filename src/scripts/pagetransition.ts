@@ -6,14 +6,14 @@
 // panneau se replie vers le bas (0,55 s, scaleY, origine en bas) et le nom se découpe du haut vers le bas au même rythme.
 // Les apparitions de la page ont commencé dessous.
 // Il joue aussi quand on clique sur la page où l'on est déjà (elle se recharge derrière le panneau).
-// Pas de panneau pour les voyages nommés (objet de la scène vers son étude, titre du projet suivant), le changement de langue,
-// l'historique (retour / avance) ni avec « Réduire les animations ».
+// Pas de panneau pour le voyage du titre « projet suivant », le changement de langue, la page redessinée au passage du seuil
+// téléphone, l'historique (retour / avance) ni avec « Réduire les animations ».
 import { reduced } from './motion';
 
 const OUT_MS = 450, TEXT_MS = 200, HOLD_MS = 150, IN_MS = 550;
 const OUT_EASE = 'cubic-bezier(.42,0,.1,1)', IN_EASE = 'cubic-bezier(.9,0,.58,1)'; // courbes de huyml
 
-type Prep = Event & { to: URL; from: URL; navigationType: string; info?: { lang?: unknown; object?: unknown; next?: unknown }; sourceElement?: Element; loader: () => Promise<void> };
+type Prep = Event & { to: URL; from: URL; navigationType: string; info?: { lang?: unknown; keep?: unknown; next?: unknown }; sourceElement?: Element; loader: () => Promise<void> };
 
 let root: HTMLElement | null = null, covering = false, text = '';
 
@@ -43,7 +43,7 @@ const label = (ev: Prep) => {
 document.addEventListener('astro:before-preparation', (e) => {
   const ev = e as Prep;
   covering = false;
-  if (reduced() || ev.navigationType === 'traverse' || ev.info?.lang || ev.info?.object || ev.info?.next) return;
+  if (reduced() || ev.navigationType === 'traverse' || ev.info?.lang || ev.info?.keep || ev.info?.next) return;
   const r = root ?? make(), p = r.querySelector<HTMLElement>('.pt-p')!, l = r.querySelector<HTMLElement>('.pt-l')!;
   r.getAnimations({ subtree: true }).forEach((a) => a.cancel());
   text = label(ev); l.textContent = text; l.style.opacity = '0';

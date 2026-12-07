@@ -16,7 +16,7 @@ export type Nav = {
 };
 export type NavInfo = {
   lang?: { screen: number };      // changement de langue : la page s'ouvre telle quelle, au même écran, sans apparition
-  object?: { slug: string; x: number; y: number; w: number; h: number; r: number }; // objet de la scène Projets qui voyage
+  keep?: { screen: number };      // même page redessinée (passage du seuil téléphone) : à la même section, sans panneau
   next?: { x: number; y: number; w: number; h: number }; // « projet suivant » : titre posé à son ancienne place
 };
 
