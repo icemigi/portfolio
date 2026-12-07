@@ -13,8 +13,10 @@ document.addEventListener('astro:after-swap', () => live.forEach((s, el) => { if
 onPage('[data-fanions]', (page) => {
   document.querySelectorAll<HTMLElement>('[data-fanions]').forEach((root) => {
     if (!live.has(root)) { const s = scope(page); live.set(root, s); init(root, s); } // (gardé d'une langue à l'autre : déjà là)
-    // épinglage mesuré (07/12) : la section de la stack reste en place le temps de passer chaque fanion en revue (un tiers
-    // d'écran de défilement par fanion en solo, un sixième sinon) ; le fanion du moment donne la légende ; la page repart après le dernier
+    // Épinglage : la section de la stack reste en place le temps de passer chaque fanion en revue. En solo, chaque fanion a
+    // 0,6 écran de défilement, et tout y est piloté par le défilement (rien en temps fixe) : il se déroule depuis sa hampe,
+    // son nom et sa description apparaissent, on reste dessus (le focus), puis il sort par le haut ; en remontant, tout se
+    // rejoue à l'envers. kk:fanion { i } quand le fanion change, kk:scroll { i, f } à chaque image (f : avancée dans son tour).
     const sec = root.closest<HTMLElement>('[data-cycle]'), n = root.querySelectorAll('li.fn').length;
     // visibilité du tissu (la simulation ne tourne qu'à l'écran) : un déclencheur par page, créé APRÈS l'épinglage pour que
     // sa fin tienne compte de la durée de l'épinglage ; en solo le conteneur ne mesure rien, c'est la section qui compte
@@ -26,11 +28,16 @@ onPage('[data-fanions]', (page) => {
     };
     if (!sec || !n || reduced() || matchMedia('(max-width: 760px)').matches) { visible(); return; }
     let k = -1;
-    const per = root.classList.contains('solo') ? 3 : 6;   // un par un : un tiers d'écran de défilement par fanion
-    const st = ScrollTrigger.create({ trigger: sec, start: 'top top', end: () => `+=${Math.round(n * innerHeight / per)}`, pin: true, invalidateOnRefresh: true,
-      onUpdate: (s) => { const i = Math.min(n - 1, Math.floor(s.progress * n)); if (i !== k) { k = i; root.dispatchEvent(new CustomEvent('kk:fanion', { detail: i })); } } });
+    const per = root.classList.contains('solo') ? 0.6 : 1 / 6;   // écran de défilement par fanion
+    const emit = (p: number) => {
+      const x = Math.min(n - 1e-6, Math.max(0, p * n)), i = Math.floor(x), f = x - i;
+      if (i !== k) { k = i; root.dispatchEvent(new CustomEvent('kk:fanion', { detail: i })); }
+      root.dispatchEvent(new CustomEvent('kk:scroll', { detail: { i, f } }));
+    };
+    const st = ScrollTrigger.create({ trigger: sec, start: 'top top', end: () => `+=${Math.round(n * innerHeight * per)}`, pin: true, invalidateOnRefresh: true,
+      onUpdate: (s) => emit(s.progress) });
     page.cleanup(() => st.kill());
-    k = 0; root.dispatchEvent(new CustomEvent('kk:fanion', { detail: 0 }));   // le premier fanion est là dès l'arrivée
+    emit(st.progress);
     visible(() => st.end + innerHeight);
   });
 });
@@ -52,8 +59,15 @@ function init(root: HTMLElement, ctx: Ctx) {
       d.className = 'mono mu dl'; d.textContent = li.dataset.note!;
       cap.replaceChildren(n, t, d);
       fan.classList.add('on');
-      reveal(cap, 0);
+      if (!fan.classList.contains('solo')) reveal(cap, 0);
     };
+    // solo : la légende arrive quand le fanion est à moitié déroulé, tient pendant le focus, part avant sa sortie (sauf le dernier)
+    const cl = (x: number) => Math.max(0, Math.min(1, x));
+    if (fan.classList.contains('solo')) fan.addEventListener('kk:scroll', (e) => {
+      const { i, f } = (e as CustomEvent<{ i: number; f: number }>).detail;
+      const a = Math.min(cl((f - 0.2) / 0.25), i === items.length - 1 ? 1 : cl((0.85 - f) / 0.1));
+      cap.style.opacity = a.toFixed(3); cap.style.translate = `0 ${((1 - a) * 8).toFixed(1)}px`;
+    }, { signal: ctx.signal });
     const hide = (li: HTMLElement) => { if (li !== cur) return; cur = null; fan.classList.remove('on'); };
     // fanion choisi par le défilement (épinglage, plus haut) : légende et mise en avant
     fan.addEventListener('kk:fanion', (e) => {
@@ -93,10 +107,11 @@ function init(root: HTMLElement, ctx: Ctx) {
     const pr = gl.createProgram()!;
     gl.attachShader(pr, sh(gl.VERTEX_SHADER, `attribute vec2 p; attribute vec2 t; attribute float l; uniform vec2 u; uniform float oy; varying vec2 vt; varying float vl;
       void main(){ vt=t; vl=l; gl_Position=vec4(p.x/u.x*2.0-1.0, 1.0-(p.y+oy)/u.y*2.0, 0.0, 1.0); }`));
-    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `precision mediump float; uniform sampler2D s; uniform float al; varying vec2 vt; varying float vl;
-      void main(){ vec4 c=texture2D(s,vt); if(c.a<0.02) discard; vec3 col=c.rgb*(0.62+0.5*vl)+vec3(0.09)*pow(max(vl-0.55,0.0)*2.2,2.0)*c.a; gl_FragColor=vec4(col,c.a)*al; }`));
+    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `precision mediump float; uniform sampler2D s; uniform float al; uniform float cu; varying vec2 vt; varying float vl;
+      void main(){ if(vt.y>cu) discard; vec4 c=texture2D(s,vt); if(c.a<0.02) discard; vec3 col=c.rgb*(0.62+0.5*vl)+vec3(0.09)*pow(max(vl-0.55,0.0)*2.2,2.0)*c.a;
+        col*=1.0-0.38*step(cu,0.999)*smoothstep(cu-0.035,cu,vt.y); gl_FragColor=vec4(col,c.a)*al; }`));
     gl.linkProgram(pr); gl.useProgram(pr);
-    const aP = gl.getAttribLocation(pr, 'p'), aT = gl.getAttribLocation(pr, 't'), aL = gl.getAttribLocation(pr, 'l'), uU = gl.getUniformLocation(pr, 'u'), uA = gl.getUniformLocation(pr, 'al'), uO = gl.getUniformLocation(pr, 'oy');
+    const aP = gl.getAttribLocation(pr, 'p'), aT = gl.getAttribLocation(pr, 't'), aL = gl.getAttribLocation(pr, 'l'), uU = gl.getUniformLocation(pr, 'u'), uA = gl.getUniformLocation(pr, 'al'), uO = gl.getUniformLocation(pr, 'oy'), uC = gl.getUniformLocation(pr, 'cu');
     const bP = gl.createBuffer(), bT = gl.createBuffer(), bL = gl.createBuffer(), bI = gl.createBuffer();
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     // indices du maillage (deux triangles par case)
@@ -133,7 +148,7 @@ function init(root: HTMLElement, ctx: Ctx) {
 
     let banners: B[] = [], CW = 0, CH = 0, dpr = 1;
     const solo = root.classList.contains('solo');
-    let active = -1, prev = -1, swapAt = 0;
+    let cur = { i: 0, f: 0 }; // solo : fanion du moment et avancée dans son tour (kk:scroll)
     let gen = 0;
     const build = async () => {
       const my = ++gen; // une reconstruction plus récente annule celle-ci
@@ -215,21 +230,20 @@ function init(root: HTMLElement, ctx: Ctx) {
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform2f(uU, CW, CH);
       const now = performance.now();
       for (const [i, b] of banners.entries()) {
-        let ez: number, oy: number;
+        let ez: number, oy: number, cu = 1;
         if (solo) {
-          // un par un : le fanion choisi entre (fondu, 700 ms) pendant que son tissu se déroule ; le précédent sort en montant (400 ms)
-          const e = Math.max(0, Math.min(1, (now - swapAt) / (i === active ? 700 : 400)));
-          if (i === active) { ez = 1 - (1 - e) ** 3; oy = 0; }
-          else if (i === prev) { ez = 1 - e; oy = -60 * e * e; }
-          else continue;
-          if (ez <= 0) continue;
+          // un tour par fanion : déroulé de 0 à 0,45 (découpe du tissu depuis la hampe), focus jusqu'à 0,85, puis sortie par le haut
+          if (i !== cur.i) continue;
+          const u = Math.min(1, cur.f / 0.45), out = i === banners.length - 1 ? 0 : Math.max(0, (cur.f - 0.85) / 0.15);
+          cu = u * u * (3 - 2 * u); ez = Math.min(1, u * 5) * (1 - out); oy = -60 * out * out;
+          if (ez <= 0 || cu <= 0) continue;
         } else {
           // apparition sobre : fondu + léger glissement, décalé de 60 ms d'un fanion à l'autre
           const e = Math.max(0, Math.min(1, (now - t0 - i * 60) / 500));
           if (e <= 0) continue;
           ez = 1 - (1 - e) ** 3; oy = -10 * (1 - ez);
         }
-        gl.uniform1f(uA, ez * (solo || focus < 0 || focus === i ? 1 : .35)); gl.uniform1f(uO, oy);
+        gl.uniform1f(uA, ez * (solo || focus < 0 || focus === i ? 1 : .35)); gl.uniform1f(uO, oy); gl.uniform1f(uC, cu);
         for (let n = 0; n < C * R; n++) { xy[n * 2] = b.P[n * 3]; xy[n * 2 + 1] = b.P[n * 3 + 1]; }
         gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.bufferSubData(gl.ARRAY_BUFFER, 0, xy); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
                 gl.bindBuffer(gl.ARRAY_BUFFER, bL); gl.bufferSubData(gl.ARRAY_BUFFER, 0, b.sh); gl.enableVertexAttribArray(aL); gl.vertexAttribPointer(aL, 1, gl.FLOAT, false, 0, 0);
@@ -252,12 +266,8 @@ function init(root: HTMLElement, ctx: Ctx) {
     function kick() { /* l'horloge tourne déjà */ }
     // passage en revue (épinglage) : le fanion du moment reste net, les autres s'effacent un peu
     let focus = -1;
-    // le fanion qui arrive (solo) est d'abord roulé près de sa hampe : la gravité le déroule
-    const roll = (b: B) => { for (let n = C; n < C * R; n++) { const k = n * 3, y = b.y0 + (b.P[k + 1] - b.y0) * .12; b.P[k + 1] = y; b.Q[k + 1] = y - 1.5; b.P[k + 2] = b.Q[k + 2] = 0; } };
-    root.addEventListener('kk:fanion', (e) => {
-      const k = (e as CustomEvent<number>).detail; focus = k;
-      if (solo && k !== active) { prev = active; active = k; swapAt = performance.now(); if (banners[k]) roll(banners[k]); }
-    }, { signal: ctx.signal });
+    root.addEventListener('kk:fanion', (e) => { focus = (e as CustomEvent<number>).detail; }, { signal: ctx.signal });
+    root.addEventListener('kk:scroll', (e) => { cur = (e as CustomEvent<{ i: number; f: number }>).detail; }, { signal: ctx.signal });
     // la souris fait du vent : sa vitesse pousse le tissu à proximité
     let lx = 0, ly = 0;
     const host = root.closest('.scr') || document;

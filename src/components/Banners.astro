@@ -6,8 +6,9 @@
 // Sans WebGL, sur téléphone ou avec « Réduire les animations » : fanions fixes en HTML (même dessin, sans mouvement).
 import type { Lang } from '../data/ui';
 import heights from '../data/fanions.json'; // hauteur de chaque dessin (76 de large), écrite par tools/fanions.py
-// solo (07/12, À propos) : un fanion à la fois, en grand sur la droite de la section épinglée ; le défilement passe de l'un à
-// l'autre (le courant monte et s'efface, le suivant tombe roulé et se déroule) ; numéro, nom et usage s'écrivent à gauche
+// solo (À propos) : un fanion à la fois, en grand sur la droite de la section épinglée. Tout suit le défilement : chaque fanion
+// se déroule depuis sa hampe, son numéro, son nom et son usage apparaissent à gauche, on reste dessus, puis il sort par le haut
+// et le suivant se déroule (views/banners.ts).
 interface Props { items: { id: string; name: string; mark: string; note: Record<Lang, string> }[]; lang: Lang; hint: string; solo?: boolean }
 const { items, lang, hint, solo = false } = Astro.props;
 ---
