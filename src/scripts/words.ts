@@ -71,13 +71,27 @@ export function initWords(ctx: Ctx) {
       onUpdate: (st) => paint(words, st.progress) }));
   });
 
-  // grands textes : à l'encre pendant leur montée, entièrement noirs quand ils arrivent au centre de la fenêtre — l'effet de
-  // l'épinglage sans arrêter la page (un seul épinglage par page : au-delà, le défilement semble bloqué)
+  // grands textes (hors épinglage) : une ligne de lecture juste sous le centre de la fenêtre (60 % de sa hauteur) ; chaque mot
+  // passe du gris à l'encre en la franchissant, les mots d'une même ligne de gauche à droite. Le texte se révèle donc ligne à
+  // ligne, au centre de l'écran, quelle que soit sa longueur — sans arrêter la page (un seul épinglage par page).
   document.querySelectorAll<HTMLElement>('.t56').forEach((el) => {
     if (pinned.has(el) || el.closest('[data-no-words]')) return;
     const words = split(el); if (!words.length) return;
     paint(words, 0);
-    keep(ScrollTrigger.create({ trigger: el, start: 'top 90%', end: 'center center', scrub: true, onUpdate: (st) => paint(words, st.progress) }));
+    // position de chaque mot dans son bloc (hauteur, part de la largeur), reprise à chaque recalcul
+    let pos: { y: number; x: number }[] = [];
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      pos = words.map((w) => { const b = w.getBoundingClientRect(); return { y: b.top - r.top + b.height / 2, x: (b.left - r.left) / (r.width || 1) }; });
+    };
+    const read = () => {
+      const top = el.getBoundingClientRect().top, L = innerHeight * 0.6, band = innerHeight * 0.3;
+      words.forEach((w, i) => {
+        const t = (L + band / 2 - (top + pos[i].y)) / band;               // 0 : le mot arrive sur la bande ; 1 : il l'a passée
+        w.style.setProperty('--k', Math.min(1, Math.max(0, t * 1.6 - pos[i].x * 0.6)).toFixed(3));
+      });
+    };
+    keep(ScrollTrigger.create({ trigger: el, start: 'top bottom', end: 'bottom top', onRefresh: () => { measure(); read(); }, onUpdate: read }));
   });
 
   // grands titres : par ligne masquée (pas quand le titre arrive déjà posé : « projet suivant »)
