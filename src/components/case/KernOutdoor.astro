@@ -26,8 +26,8 @@ const feed = (n: string, ws: number[], h: number, alt: string) => {
 };
 const FEED = {
   before: feed('avant', [392], 1391, fr ? 'la grille du profil avant la direction artistique de février 2026' : 'the profile grid before the February 2026 art direction'),
-  after: feed('apres', [784, 1176], 1391, fr ? 'la grille du profil après la direction artistique' : 'the profile grid after the art direction'),
-  head: feed('entete', [784, 1176], 402, fr ? "l'en-tête du profil TikTok" : 'the TikTok profile header'),
+  after: feed('apres', [784, 1176, 1568], 1391, fr ? 'la grille du profil après la direction artistique' : 'the profile grid after the art direction'),
+  head: feed('entete', [784, 1176, 1568], 402, fr ? "l'en-tête du profil TikTok" : 'the TikTok profile header'),
 };
 // médias à fournir (emplacements gris) : la vidéo
 const VIDEO = ['reel', 'overlay'].map((key) => SLOT[key]);

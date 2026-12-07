@@ -11,6 +11,8 @@ import { av } from '../../data/avif';
 // vignette légère de chaque pièce (public/archive/s/, en JPG, 800 px) ; le navigateur prend l'image entière dès que la bande
 // l'affiche plus grand (écran Retina : presque toujours) — 07/12, la vignette seule rendait tout flou
 const thumb = (src: string) => src.replace('/archive/', '/archive/s/').replace(/\.webp$/, '.jpg');
+// largeur réelle de la vignette (réduite pour tenir dans 800 × 800) : annoncée juste, le navigateur sait quand prendre l'image entière
+const tw = (p: { w: number; h: number }) => Math.round(p.w * Math.min(1, 800 / Math.max(p.w, p.h)));
 
 export function getStaticPaths() { return languages.map((lang) => ({ params: { lang } })); }
 const lang = getLangFromParam(Astro.params.lang);
@@ -24,7 +26,7 @@ const cap = (i: number) => pieces[i].cat[lang].toLowerCase() + (pieces[i].year ?
       {pieces.map((p, i) => (
         <li class="pc" id={pad(i + 1)} style={`--r:${(p.w / p.h).toFixed(4)}`}>
           <a href={`#${pad(i + 1)}`} data-open={i} aria-label={cap(i)}>
-            <span class="im"><img src={av(thumb(p.src))} srcset={`${av(thumb(p.src))} ${Math.min(800, p.w)}w, ${av(p.src)} ${p.w}w`} sizes={`(max-width: 760px) calc(100vw - 32px), calc(min(52vh, 560px) * ${(p.w / p.h).toFixed(4)})`} data-full={av(p.src)} alt="" loading={i < 8 ? 'eager' : 'lazy'} decoding="async" draggable="false" /></span>
+            <span class="im"><img src={av(thumb(p.src))} srcset={`${av(thumb(p.src))} ${tw(p)}w, ${av(p.src)} ${p.w}w`} sizes={`(max-width: 760px) calc(100vw - 32px), calc(min(52vh, 560px) * ${(p.w / p.h).toFixed(4)})`} data-full={av(p.src)} alt="" loading={i < 8 ? 'eager' : 'lazy'} decoding="async" draggable="false" /></span>
             <span class="c"><span class="n">{pad(i + 1)}</span>{cap(i)}</span>
           </a>
         </li>

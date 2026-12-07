@@ -137,7 +137,9 @@ const workLd = {
      sa propre place (style --s, --t sur écran haut, --r pour la rangée) pour ne jamais dépasser de l'écran. */
   .case .med.sqg { grid-template-rows: none; grid-auto-rows: auto; align-content: center; row-gap: var(--gut); }
   .case .med.sqg .mi { grid-row: auto; align-self: start; margin: 0; display: block; }
-  .case .mf { display: block; width: 100%; }
+  /* (position relative : repère des éléments posés en absolu dedans — téléphones de kern.outdoor, palettes… ; elle venait de
+     l'ancien [data-card], retiré à l'étape 1 de l'unification, ce qui avait cassé ces mises en page) */
+  .case .mf { position: relative; display: block; width: 100%; }
   .case .mf > img { display: block; width: 100%; height: auto; }
   .case .mf.ph { aspect-ratio: 1; }
   .case .mf.shot { aspect-ratio: 16 / 10; overflow: hidden; background: color-mix(in srgb, var(--fg) 6%, var(--bg)); }

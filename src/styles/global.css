@@ -262,6 +262,11 @@ html.js.rv-pre [data-screens] > .scr:not([data-still]) { visibility: hidden; }
 .ph > i { position: absolute; left: 12px; bottom: 10px; font: 12px/16px var(--sans); letter-spacing: var(--track); text-transform: lowercase; font-style: normal; color: #fff; }
 
 /* ---------- pied de page ---------- */
+/* Bloc de fin de page (.fin) : sombre, d'un bord à l'autre, sans bordure ; ses couleurs sont celles du mode sombre du site
+   (en mode sombre, il s'éclaircit d'un cran pour rester distinct). L'orange reste au survol. Il se dévoile en parallaxe : son
+   contenu remonte moins vite que la page, comme posé dessous (views/header.ts). */
+.fin { --bg: #12110f; --fg: #ece5d8; --mu: #8b8476; --ln: rgba(255, 255, 255, .14); background: var(--bg); color: var(--fg); overflow: clip; }
+html[data-theme='nuit'] .fin { --bg: #1f1d1a; }
 .ft { padding-top: 32px; padding-bottom: 24px; background: var(--bg); font: 12px/16px var(--sans); letter-spacing: var(--track); align-items: start; }
 .ft p { margin: 0; white-space: nowrap; }
 .ft .k { color: var(--mu); margin-bottom: 8px; }

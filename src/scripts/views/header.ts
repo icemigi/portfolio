@@ -1,5 +1,7 @@
 // Menu fixe (Header.astro). Téléphone : « (menu) » ouvre un plein écran (rubriques en grand) ; Échap ou un lien le referme.
 import { onPage } from '../page';
+import { reduced } from '../motion';
+import { gsap } from '../smooth';
 
 onPage('[data-burger]', ({ signal }) => {
   const b = document.querySelector<HTMLButtonElement>('[data-burger]')!;
@@ -25,17 +27,28 @@ onPage(null, ({ signal }) => {
   signal.addEventListener('abort', () => root.classList.remove('away'));
 });
 
+// Bloc de fin de page (.fin) : dévoilé en parallaxe, lié au défilement (dans les deux sens) — son contenu part la moitié de sa
+// hauteur plus haut et rejoint sa place quand la page arrive en bas : il remonte moins vite que la page, comme posé dessous.
+onPage('.fin', (ctx) => {
+  if (reduced()) return;
+  document.querySelectorAll<HTMLElement>('.fin').forEach((fin) => {
+    const tw = gsap.fromTo([...fin.children], { y: () => -fin.offsetHeight * 0.5 }, { y: 0, ease: 'none',
+      scrollTrigger: { trigger: fin, start: 'top bottom', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true } });
+    ctx.cleanup(() => { tw.scrollTrigger?.kill(); tw.kill(); });
+  });
+});
+
 // le menu se referme à chaque changement de page
 document.addEventListener('astro:before-swap', () => document.documentElement.classList.remove('menu-open'));
 
 // Heure de Paris dans la barre (06/12) : heures et minutes, le deux-points bat à la seconde.
 const fmt = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
-onPage('[data-clock-head]', ({ signal }) => {
-  const el = document.querySelector<HTMLElement>('[data-clock-head]')!;
-  const hh = el.querySelector<HTMLElement>('.hh')!, mm = el.querySelector<HTMLElement>('.mm')!, cl = el.querySelector<HTMLElement>('.cl')!;
+// (la même heure dans le pied de page : [data-clock-foot])
+onPage('[data-clock-head], [data-clock-foot]', ({ signal }) => {
+  const els = [...document.querySelectorAll<HTMLElement>('[data-clock-head], [data-clock-foot]')];
   const tick = () => {
     const p = Object.fromEntries(fmt.formatToParts(new Date()).map((x) => [x.type, x.value]));
-    hh.textContent = p.hour; mm.textContent = p.minute; cl.style.opacity = +p.second % 2 ? '.3' : '1';
+    els.forEach((el) => { el.querySelector('.hh')!.textContent = p.hour; el.querySelector('.mm')!.textContent = p.minute; (el.querySelector('.cl') as HTMLElement).style.opacity = +p.second % 2 ? '.3' : '1'; });
   };
   tick();
   const id = setInterval(tick, 1000);

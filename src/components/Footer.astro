@@ -1,8 +1,10 @@
 ---
-// Pied de page : quatre colonnes sur les départs du site (colonne 1, l'axe en colonne 7, 13, 19), chacune un libellé gris
+// Pied de page, dans l'encart sombre de fin de page (.fin, global.css) : quatre colonnes sur les départs du site (colonne 1, l'axe en colonne 7, 13, 19), chacune un libellé gris
 // puis ses lignes à l'encre — contact (l'adresse, la disponibilité), ailleurs (réseaux, cv), site (mentions, ©), réglages
 // (langue, affichage). Sous la grande adresse de l'écran Contact (contact), la première colonne ne redit pas l'adresse :
-// elle ne garde que la disponibilité. Quand il arrive à l'écran, la ligne fixe du bas s'efface (views/header.ts).
+// elle ne garde que la disponibilité ; il est alors posé dans l'encart de l'écran Contact au lieu d'avoir le sien. L'heure de
+// Paris (views/header.ts) reprend ici celle de la barre, qui s'efface hors du haut de la page. Quand il arrive à l'écran, la
+// ligne fixe du bas s'efface (views/header.ts).
 import { ui, type Lang } from '../data/ui';
 import { contact as C } from '../data/about';
 interface Props { lang: Lang; contact?: boolean }
@@ -12,11 +14,12 @@ const other: Lang = lang === 'fr' ? 'en' : 'fr';
 const path = Astro.url.pathname.split('/').slice(2).join('/'); // page en cours, sans la langue
 const fr = lang === 'fr';
 ---
-<footer class="ft g">
+<footer class:list={['ft g', !contact && 'fin']}>
   <div class="fc">
     <p class="k">{contact ? (fr ? 'disponibilité' : 'availability') : 'contact'}</p>
     {!contact && <p><a class="lk" href={`mailto:${C.email}`}>{C.email}</a></p>}
     <p class:list={[!contact && 'mu']}>{t.available.toLowerCase()}</p>
+    <p class="mu" data-clock-foot>paris <span class="hh">--</span><span class="cl">:</span><span class="mm">--</span></p>
   </div>
   <div class="fc">
     <p class="k">{t.elsewhere.toLowerCase()}</p>
@@ -33,5 +36,6 @@ const fr = lang === 'fr';
     <p class="k">{fr ? 'réglages' : 'settings'}</p>
     <p class="lang"><a class="hit" href={`/${other}/${path}`} hreflang={other} lang={other} data-lang={other}>{other === 'en' ? 'english' : 'français'}<span class="sr">{other === 'en' ? ' — English version' : ' — version française'}</span></a></p>
     <p><button class="thm hit" type="button" data-theme-toggle aria-pressed="false" aria-label={fr ? 'Affichage sombre' : 'Dark display'} title={fr ? 'Clair ou sombre' : 'Light or dark'}><span class="th-l">{t.light}</span><span class="th-d">{t.dark}</span></button></p>
+    <p><a class="lk" href="#main" data-go="0">{t.top.toLowerCase()} ↑</a></p>
   </div>
 </footer>

@@ -12,12 +12,14 @@ const t = ui[lang];
 const L = aboutLabels[lang];
 ---
 <section class="scr last" aria-labelledby={id}>
+  <div class="fin">
   <div class="ct g">
     <h2 class="lab4 mono mu par" id={id}>{L.contact}</h2>
     <p class="mailp"><a class="mail uline" href={`mailto:${contact.email}`} data-fit>{contact.email}</a></p>
-    <div class="seal-w"><img class="seal" src={av('/seal-wax-280.webp')} srcset={avSet('/seal-wax-168.webp 168w, /seal-wax-280.webp 280w, /seal-wax.webp 420w')} sizes="(max-width: 760px) 100px, 15vw" alt="" width="160" height="152" /></div>
+    <div class="seal-w"><img class="seal" src={av('/seal-wax-280.webp')} srcset={avSet('/seal-wax-168.webp 168w, /seal-wax-280.webp 280w, /seal-wax.webp 420w, /seal-wax-900.webp 900w')} sizes="(max-width: 760px) 100px, 15vw" alt="" width="160" height="152" /></div>
   </div>
   <Footer lang={lang} contact />
+  </div>
 </section>
 
 <style>
@@ -25,7 +27,9 @@ const L = aboutLabels[lang];
      sur toute la grille, puis le pied de page juste dessous. Le cachet de cire n'est pas affiché au repos : il n'apparaît
      qu'au clic sur l'adresse (views/contact.ts en fait voler une copie depuis sa place jusqu'au point cliqué). */
   .last { --seal: calc(5 * var(--col) + 4 * var(--gut)); }
-  .ct { row-gap: 0; padding-top: var(--sec); position: relative; }
+  /* le bloc sombre de fin de page (.fin, global.css) porte tout : libellé, adresse, pied de page */
+  .last { padding-top: var(--sec); }
+  .ct { row-gap: 0; padding-top: clamp(32px, 6vh, 64px); position: relative; }
   /* page Contact : seul écran de la page — il occupe la fenêtre, l'adresse et le pied de page ancrés en bas */
   :global(.screens-host) > .last:first-child { min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; }
   .lab4 { grid-column: 1 / 7; margin-bottom: 24px; }
