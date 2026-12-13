@@ -1,89 +1,90 @@
 ---
-// Projets (accueil et page Projets, 07/12) : projets et pièces du Lab ne font qu'une catégorie — leurs objets mêlés, en grille
-// simple (quatre par rangée, en attendant mieux) ; ils respirent un peu (views/pline.ts). Sous chacun : numéro, nom, catégorie.
-// Un clic ouvre l'étude ou la pièce. Téléphone : deux par rangée.
-import sharp from 'sharp';
-import ObjectShape from './ObjectShape.astro';
+// Projets (accueil et page Projets, 14/12) : un index simple en attendant mieux. Une ligne par projet ou pièce du Lab
+// (numéro, nom, catégorie, année) ; au survol, le visuel du projet apparaît et suit le pointeur. Téléphone : une vignette
+// en bout de ligne à la place du survol.
 import { pad, type Lang } from '../data/ui';
 import { projects } from '../data/projects';
 import { rooms, labApps } from '../data/lab';
-import { av } from '../data/avif';
-import { photos } from '../data/objects';
+import { media } from '../data/media';
+import { existsSync } from 'node:fs';
 interface Props { lang: Lang; id: string; heading?: 'h1' | 'h2' }
 const { lang, id, heading = 'h2' } = Astro.props;
 const H = heading;
 const fr = lang === 'fr';
-// gabarits harmonieux (07/12) : chaque objet montre la même surface (celle d'un disque de côté --S), quelle que
-// soit sa forme et le vide autour de lui dans sa photo détourée. La part réellement couverte de la photo (c, lue dans son
-// canal alpha) donne sa largeur : largeur = côté × √(π/4 × proportion / c)
-const cover = async (src: string) => {
-  const { data, info } = await sharp(`public${src}`).ensureAlpha().extractChannel(3).raw().toBuffer({ resolveWithObject: true });
-  let n = 0; for (let i = 0; i < data.length; i++) if (data[i] > 128) n++;
-  return n / (info.width * info.height);
-};
-const proj = await Promise.all(projects.map(async (p) => {
-  const ph = photos[p.object], r = ph ? ph[1] / ph[2] : 1, c = ph ? await cover(ph[0]) : .6;
-  return { title: p[lang].title, href: `/${lang}/work/${p.slug}/`, kind: p.object, sq: Math.sqrt((Math.PI / 4) * r / c), cat: p[lang].short.toLowerCase(), lab: false };
-}));
-const lab = [
-  ...rooms.map((r) => ({ id: r.id, cat: r[lang].cat.toLowerCase(), title: r[lang].title.replace(/ — .*$/, ''), href: r.kind === 'embed' && r.src ? `${r.src}?lang=${lang}` : `/${lang}/lab/${r.id}/` })),
-  ...labApps.map((a) => ({ id: a.id, cat: a[lang].cat.toLowerCase(), title: a[lang].title, href: `${a.src}?lang=${lang}` })),
-].filter((e) => !proj.some((p) => p.title === e.title));
-// mêlés, sans séparation (07/12) : un projet, une pièce du Lab, et ainsi de suite
-type It = { title: string; href: string; cat: string; lab: boolean; kind?: (typeof proj)[number]['kind']; sq: number; id?: string; src?: string; w?: number; h?: number };
-const all: It[] = [];
-// pièces du Lab : un objet chacune (public/lab/objects/, provisoires, générés le 07/12 en attendant ses propres photos ou
-// rendus), au même gabarit que les objets des projets
-const labObjs = await Promise.all(lab.map(async (e) => {
-  const src = `/lab/objects/${e.id}.webp`, m = await sharp(`public${src}`).metadata(), r = (m.width ?? 1) / (m.height ?? 1);
-  return { ...e, lab: true, src: av(src), w: m.width, h: m.height, sq: Math.sqrt((Math.PI / 4) * r / await cover(src)) };
-}));
-for (let i = 0; i < Math.max(proj.length, labObjs.length); i++) { if (proj[i]) all.push(proj[i]); if (labObjs[i]) all.push(labObjs[i]); }
+const pic = (s?: string) => (s && existsSync(`public${s}`) ? s : undefined);
+type It = { title: string; href: string; cat: string; year: string; img?: string };
+const proj: It[] = projects.map((p) => {
+  const m = media[p.slug];
+  return { title: p[lang].title, href: `/${lang}/work/${p.slug}/`, cat: p[lang].short.toLowerCase(), year: p.yearLabel,
+    img: pic(m?.cover?.src) ?? pic(m?.gal?.[0]?.[0]?.src) ?? pic(`/work/${p.slug}/object.webp`) };
+});
+const lab: It[] = [
+  ...rooms.map((r) => ({ id: r.id, year: r.year, cat: r[lang].cat.toLowerCase(), title: r[lang].title.replace(/^\[|\]$/g, '').replace(/ — .*$/, ''), href: r.kind === 'embed' && r.src ? `${r.src}?lang=${lang}` : `/${lang}/lab/${r.id}/` })),
+  ...labApps.map((a) => ({ id: a.id, year: a.year, cat: a[lang].cat.toLowerCase(), title: a[lang].title, href: `${a.src}?lang=${lang}` })),
+].filter((e) => !proj.some((p) => p.title === e.title))
+  .map((e) => ({ ...e, img: pic(`/lab/covers/${e.id}.webp`) ?? pic(`/lab/objects/${e.id}.webp`) }));
+const all: It[] = [...proj, ...lab];
 ---
-<div class="pl" data-pline>
+<div class="pl" data-pindex>
   <div class="pl-in g">
     <H class="pl-lab" id={id}><span class="mu">{fr ? 'projets' : 'work'}</span> {pad(all.length)}</H>
-    <ol class="pl-row" data-pl-row>
+    <ol class="pl-list">
       {all.map((e, i) => (
-        <li class="pl-it obj" data-speed={i % 2 ? '-0.05' : undefined}><a href={e.href}>
-          <span class="pl-v" data-bob={i} style={`--sq:${e.sq.toFixed(4)}`}>
-            {e.kind ? <ObjectShape kind={e.kind} /> : <img class="shape" src={e.src} width={e.w} height={e.h} alt="" loading="lazy" decoding="async" draggable="false" />}
-          </span>
-          <span class="pl-c"><span class="n">{pad(i + 1)}</span><span class="tt">{e.title}</span></span>
-          <span class="pl-m">{e.cat}</span>
+        <li><a href={e.href} data-img={e.img}>
+          <span class="n">{pad(i + 1)}</span>
+          <span class="tt">{e.title}</span>
+          <span class="ct">{e.cat}</span>
+          <span class="yr">{e.year}</span>
+          {e.img && <img class="th" src={e.img} alt="" loading="lazy" decoding="async" />}
         </a></li>
       ))}
     </ol>
   </div>
+  <div class="pl-pv" aria-hidden="true"><img alt="" decoding="async" /></div>
 </div>
 
 <style>
-  /* layout simple (07/12, en attendant) : une grille régulière, quatre objets par rangée (six colonnes chacun), même gabarit
-     pour tous, légende dessous ; pas d'épinglage ni de défilement horizontal */
-  .pl-in { padding-top: var(--sec); padding-bottom: var(--sec); row-gap: 40px; }
-  :global(.screens-host > .scr:first-child) .pl-in { padding-top: calc(var(--head) + var(--sec) * .6); }   /* page Projets : sous le menu */
+  .pl-in { padding-top: var(--sec); padding-bottom: var(--sec); row-gap: 28px; }
+  :global(.screens-host > .scr:first-child) .pl-in { padding-top: calc(var(--head) + var(--sec) * .6); }
   .pl-lab { grid-column: 1 / -1; margin: 0; font: 12px/16px var(--sans); letter-spacing: var(--track); font-weight: 400; font-variant-numeric: tabular-nums; }
-  .pl-row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gut); row-gap: 72px;
-    align-items: end; margin: 0; padding: 0; list-style: none; }
-  .pl-it a { display: flex; flex-direction: column; align-items: center; color: inherit; }
-  .pl-v { display: block; }
-  /* même gabarit pour tous : chaque objet montre la même surface (celle d'un disque de côté --S), quelle que soit sa forme ;
-     bornes : un objet très allongé (fanion, pin's) ne dépasse pas 1,45 × --S en largeur ni 1,25 × --S en hauteur */
-  .pl-row { --S: min(calc(3 * var(--col) + 2 * var(--gut)), 24vh); }
-  .obj .pl-v { width: min(calc(var(--S) * var(--sq, 1)), calc(var(--S) * 1.45)); display: flex; justify-content: center; }
-  .obj .pl-v :global(.shape) { width: auto !important; max-width: 100%; max-height: calc(var(--S) * 1.25); }
-  .pl-v :global(.shape) { display: block; width: 100%; height: auto; filter: drop-shadow(0 18px 22px rgba(0, 0, 0, .14)); }
-  /* légende dans le ton du site : numéro en gris, nom à l'encre, 12 px ; l'orange seulement au survol */
-  .pl-c { display: flex; gap: 10px; margin-top: 18px; font: 12px/16px var(--sans); letter-spacing: var(--track); white-space: nowrap; transition: color .2s; }
-  .pl-c .n { color: var(--mu); font-variant-numeric: tabular-nums; }
-  .pl-m { margin-top: 2px; font: 12px/16px var(--sans); letter-spacing: var(--track); color: var(--mu); white-space: nowrap; }
-  /* l'objet survolé se soulève (même geste que « Ce que j'aime ») ; la légende passe à l'orange */
-  .pl-v :global(.shape) { transition: scale .45s var(--out), filter .45s var(--out); }
+  .pl-list { grid-column: 1 / -1; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line, rgba(0,0,0,.12)); }
+  .pl-list li { border-bottom: 1px solid var(--line, rgba(0,0,0,.12)); }
+  .pl-list a { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gut); align-items: baseline; padding: 14px 0; color: inherit; text-decoration: none; }
+  .n { grid-column: span 1; color: var(--mu); font: 12px/16px var(--sans); font-variant-numeric: tabular-nums; }
+  .tt { grid-column: 2 / span 8; font-size: clamp(22px, 2.6vw, 40px); line-height: 1.05; letter-spacing: -.03em; transition: color .2s, translate .35s var(--out); }
+  .ct { grid-column: 11 / span 4; color: var(--mu); font: 12px/16px var(--sans); letter-spacing: var(--track); }
+  .yr { grid-column: -3 / -1; white-space: nowrap; text-align: right; color: var(--mu); font: 12px/16px var(--sans); font-variant-numeric: tabular-nums; }
+  .th { display: none; }
   @media (hover: hover) {
-    .pl-it a:hover .pl-c { color: var(--ac); }
-    .pl-it a:hover .pl-v :global(.shape) { scale: 1.05; filter: drop-shadow(0 26px 26px rgba(0, 0, 0, .18)); }
+    .pl-list a:hover .tt { color: var(--ac); translate: 8px 0; }
+    .pl-list:hover a:not(:hover) .tt { color: var(--mu); }
   }
+  /* aperçu qui suit le pointeur */
+  .pl-pv { position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none; width: min(26vw, 380px); opacity: 0; transition: opacity .25s; will-change: transform; }
+  .pl-pv img { display: block; width: 100%; height: auto; max-height: 60vh; object-fit: contain; }
+  .pl-pv.on { opacity: 1; }
   @media (max-width: 760px) {
-    .pl-row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 48px; --S: 30vw; }
+    .pl-list a { grid-template-columns: 2ch minmax(0, 1fr) 56px; column-gap: 12px; align-items: center; }
+    .tt { grid-column: 2; font-size: 22px; } .ct, .yr { display: none; }
+    .th { display: block; grid-column: 3; width: 56px; height: 56px; object-fit: cover; }
+    .pl-pv { display: none; }
   }
 </style>
+
+<script>
+  // aperçu au survol : l'image du projet survolé suit le pointeur, avec un léger retard
+  import { onPage } from '../scripts/page';
+  onPage('[data-pindex]', (ctx) => {
+    const root = document.querySelector<HTMLElement>('[data-pindex]')!;
+    const pv = root.querySelector<HTMLElement>('.pl-pv')!, im = pv.querySelector('img')!;
+    if (!matchMedia('(hover: hover)').matches) return;
+    let x = innerWidth / 2, y = innerHeight / 2, tx = x, ty = y, raf = 0;
+    const loop = () => { x += (tx - x) * .18; y += (ty - y) * .18; pv.style.transform = `translate(${x + 24}px, ${y - pv.offsetHeight / 2}px)`; raf = requestAnimationFrame(loop); };
+    const move = (e: PointerEvent) => { tx = e.clientX; ty = e.clientY; };
+    const over = (e: Event) => { const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-img]'); if (!a) return; if (im.getAttribute('src') !== a.dataset.img) im.src = a.dataset.img!; pv.classList.add('on'); };
+    const out = (e: PointerEvent) => { if (!(e.relatedTarget as HTMLElement | null)?.closest?.('a[data-img]')) pv.classList.remove('on'); };
+    root.addEventListener('pointermove', move); root.addEventListener('pointerover', over); root.addEventListener('pointerout', out);
+    raf = requestAnimationFrame(loop);
+    ctx.cleanup(() => { cancelAnimationFrame(raf); root.removeEventListener('pointermove', move); root.removeEventListener('pointerover', over); root.removeEventListener('pointerout', out); });
+  });
+</script>
