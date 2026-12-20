@@ -578,6 +578,9 @@
         /* le disque : un vrai DVD (photo) qui glisse hors du boîtier au survol */
         .vhs .disc { background: url(textures/disque.webp) center/100% 100% no-repeat !important; box-shadow: 0 6px 14px rgba(0, 0, 0, .45) !important; border: 0 !important; }
         .vhs .disc::before, .vhs .disc::after { content: none !important; } .vhs .disc span { display: none !important; }
+        .aff-pre { position: absolute; left: 36px; right: 36px; top: 22px; margin: 0; padding-bottom: 8px; border-bottom: 1.5px solid rgba(22, 18, 14, .35); font: 700 11px/1 Oswald, sans-serif; letter-spacing: .2em; text-transform: uppercase; text-align: center; }
+        .aff-in { top: 52px !important; }
+        .aff-sc em { display: block; margin: 0 0 6px; font: 700 9px/1 Oswald, sans-serif; letter-spacing: .18em; text-transform: uppercase; font-style: normal; }
     </style>
 </head>
 <body>
@@ -824,12 +827,13 @@
             const P = LR.persona(F, A, lang), accents = ['#ff8000', '#00e054', '#40bcf4'], ac = accents[num % 3];
             const leaf = '<g><path d="M80 160c-34-20-54-56-52-98 3 34 21 68 55 92z"/><ellipse cx="44" cy="128" rx="13" ry="5.5" transform="rotate(-50 44 128)"/><ellipse cx="33" cy="104" rx="13" ry="5.5" transform="rotate(-70 33 104)"/><ellipse cx="29" cy="79" rx="13" ry="5.5" transform="rotate(-90 29 79)"/><ellipse cx="33" cy="54" rx="12" ry="5" transform="rotate(-110 33 54)"/><ellipse cx="62" cy="142" rx="13" ry="5.5" transform="rotate(-25 62 142)"/></g>';
             const aff = `<div class="aff" style="--ac:${ac}">
+                <p class="aff-pre">${L('Ton Letterboxd, version film', 'Your Letterboxd, the movie')}</p>
                 <p class="aff-in"><b>${esc(who)}</b> ${t('in')}</p>
                 <h2 class="aff-t" data-fp-title data-t2="${esc(P.name)}">${esc(P.name)}</h2>
                 <p class="aff-l">${esc(P.line)}</p>
-                <div class="aff-sc"><svg viewBox="0 0 1246 1009" aria-hidden="true" fill="#16120e"><path d="${LAUREL}"/></svg><div><b>${R.total}/100</b><small>${esc(R.rank)}</small></div></div>
+                <div class="aff-sc"><svg viewBox="0 0 1246 1009" aria-hidden="true" fill="#16120e"><path d="${LAUREL}"/></svg><div><em>${L('Note de cinéphile', 'Film-buff score')}</em><b>${R.total}/100</b><small>${esc(R.rank)}</small></div></div>
                 <p class="aff-bill">${L('D\'après une histoire vraie', 'Based on a true story')} : <b>${esc(P.proof)}</b> · ${L('un film de', 'a film by')} <b>Letteroastd</b> · ${L('une production', 'a')} <b>kerningkastle</b>${L('', ' production')}</p>
-                <div class="aff-ft"><span><i>!</i>${L(`Déconseillé<br>aux moins de ${nf(F.total)} films`, `Not suitable<br>under ${nf(F.total)} films`)}</span><b>kerningkastle.com/lab/letteroastd</b></div>
+                <div class="aff-ft"><span><i>!</i>${L(`Déconseillé<br>aux moins de ${nf(F.total)} films`, `Not suitable<br>under ${nf(F.total)} films`)}</span><b>${L('Fais le tien', 'Make yours')} → kerningkastle.com/lab/letteroastd</b></div>
             </div>`;
             // les autres images du carrousel : même cadre (fond Letterboxd, en-tête et pied fixes, filets)
             const slides = [aff];
