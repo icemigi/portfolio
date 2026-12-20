@@ -575,6 +575,9 @@
         .cs-rep { position: absolute; left: 40px; right: 40px; top: 640px; padding-top: 18px; border-top: 1px solid #2c3440; display: grid; grid-template-columns: 40px 1fr; gap: 14px; }
         .cs-rep i { width: 40px; height: 40px; border-radius: 50%; background: #ff8000; display: grid; place-items: center; font: 700 18px Geist, sans-serif; font-style: normal; color: #14181c; }
         .cs-ans { margin: 10px 0 0; font: 400 52px/1 Anton, sans-serif; color: #ff8000; text-transform: uppercase; }
+        /* le disque : un vrai DVD (photo) qui glisse hors du boîtier au survol */
+        .vhs .disc { background: url(textures/disque.webp) center/100% 100% no-repeat !important; box-shadow: 0 6px 14px rgba(0, 0, 0, .45) !important; border: 0 !important; }
+        .vhs .disc::before, .vhs .disc::after { content: none !important; } .vhs .disc span { display: none !important; }
     </style>
 </head>
 <body>
