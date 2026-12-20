@@ -525,6 +525,15 @@
         .main-dialogue-text.xlong { font-size: clamp(24px, 2.9vw, 40px); max-width: 21em; }
         /* duel : rien que l'affiche dans le boîtier, en attendant le vrai boîtier photographié */
         .vhs .dvdbar, .vhs .specs, .vhs .code, .vhs .price, .vhs .rew { display: none !important; }
+        /* duel : un vrai boîtier DVD photographié ; l'affiche est « imprimée » dessous (produit), les reflets du plastique passent par-dessus (écran) */
+        .vhs { width: 230px; height: 318px; filter: drop-shadow(0 18px 16px rgba(0, 0, 0, .6)) drop-shadow(0 3px 3px rgba(0, 0, 0, .5)); }
+        .vhs > :not(.real) { display: none !important; }
+        .vhs .real { position: absolute; inset: 0; background: url(textures/boitier.webp) center/100% 100% no-repeat; isolation: isolate; }
+        .vhs .rp, .vhs .rr { -webkit-mask: url(textures/boitier.webp) center/100% 100% no-repeat; mask: url(textures/boitier.webp) center/100% 100% no-repeat; }
+        .vhs .rp { position: absolute; top: 1.2%; right: 1.6%; bottom: 1.2%; left: 4.6%; width: auto; height: auto; object-fit: cover; -webkit-mask: none; mask: none; mix-blend-mode: multiply; filter: saturate(.92) contrast(1.02); }
+        .vhs .rr { position: absolute; inset: 0; background: url(textures/reflet.webp) center/100% 100% no-repeat; mix-blend-mode: screen; opacity: .45; pointer-events: none; transition: opacity .3s; }
+        .vhs:hover .rr { opacity: .6; }
+        .duel-wrap .dcap { display: block; }
     </style>
 </head>
 <body>
@@ -709,6 +718,9 @@
         }
         function step() {
             if (i >= S.length) return finish();
+            if (S[i].kind === 'duel' && !S[i].checked) { const s0 = S[i]; s0.checked = true;
+                return Promise.all(s0.films.map((f) => Promise.race([LR.poster(f.title, f.year), new Promise((ok) => setTimeout(() => ok(null), 3000))])))
+                    .then((u) => { if (u.some((x) => !x)) S.splice(i, 1); step(); }); }
             const s = S[i], k = asks().indexOf(s);
             count.innerHTML = k >= 0 ? `${t('step')} <b>${String(k + 1).padStart(2, '0')}</b> / ${String(asks().length).padStart(2, '0')}` : '';
             area.style.opacity = '0'; area.innerHTML = '';
@@ -717,8 +729,8 @@
                 if (s.kind === 'say') return cont(() => { i++; step(); });
                 if (s.kind === 'choice') area.innerHTML = s.options.map((o, n) => `<button class="btn-choice-large fade-in-up" data-v="${n}"><span class="choice-key">${n + 1}</span>${o.label}</button>`).join('');
                 if (s.kind === 'slider') area.innerHTML = `<div class="slider-container-raw fade-in-up"><div class="slider-value-display" data-sv>3 / 10</div><input type="range" min="0" max="10" value="3" class="slider-input-large" data-sl aria-label="${s.text}"><button class="btn-slider-validate" data-ok>${t('ok')}</button></div>`;
-                if (s.kind === 'duel') area.innerHTML = `<div class="poster-duel-container fade-in-up">${s.films.map((f, n) => `<div class="duel-wrap"><button class="vhs" data-v="${n}" style="--c:var(${['--or', '--bl'][n]});--r:${n ? 1.6 : -2.2}deg" aria-label="${f.title} ${f.year || ''}"><span class="disc"><span>${f.title}</span></span><span class="spine"><span>${f.title}</span><i></i></span><span class="case"><span class="win"><span class="paper"><span class="dt">${f.title}</span><span class="dy">${f.year || ''}</span></span><img class="dp" alt="" hidden><span class="dvdbar"><b>DVD</b><i>VIDEO</i><em>Édition simple</em></span><span class="specs"><i>16/9</i><i>Dolby Digital</i><i>PAL · Zone 2</i></span><span class="gloss"></span></span><span class="code"><span></span>N° ${String(1000 + ((f.title.length * 977) % 9000))}</span><span class="price">Vidéoclub<br>Kern<b>3,50 €</b>la nuit</span><span class="rew">Nouveauté</span></span></button><span class="dcap">${f.title} <span>${f.year || ''}</span></span></div>`).join('')}</div>`;
-                if (s.kind === 'duel') area.querySelectorAll('.vhs').forEach((c, n) => LR.poster(s.films[n].title, s.films[n].year).then((u) => { if (!u) return; const im = c.querySelector('.dp'); im.onload = () => { im.hidden = false; c.classList.add('has-p'); c.parentElement.classList.add('has-p'); }; im.src = u; }));
+                if (s.kind === 'duel') area.innerHTML = `<div class="poster-duel-container fade-in-up">${s.films.map((f, n) => `<div class="duel-wrap"><button class="vhs" data-v="${n}" style="--c:var(${['--or', '--bl'][n]});--r:${n ? 1.6 : -2.2}deg" aria-label="${f.title} ${f.year || ''}"><span class="real"><img class="rp" alt="" hidden><span class="rr"></span></span><span class="disc"><span>${f.title}</span></span><span class="spine"><span>${f.title}</span><i></i></span><span class="case"><span class="win"><span class="paper"><span class="dt">${f.title}</span><span class="dy">${f.year || ''}</span></span><img class="dp" alt="" hidden><span class="dvdbar"><b>DVD</b><i>VIDEO</i><em>Édition simple</em></span><span class="specs"><i>16/9</i><i>Dolby Digital</i><i>PAL · Zone 2</i></span><span class="gloss"></span></span><span class="code"><span></span>N° ${String(1000 + ((f.title.length * 977) % 9000))}</span><span class="price">Vidéoclub<br>Kern<b>3,50 €</b>la nuit</span><span class="rew">Nouveauté</span></span></button><span class="dcap">${f.title} <span>${f.year || ''}</span></span></div>`).join('')}</div>`;
+                if (s.kind === 'duel') area.querySelectorAll('.vhs').forEach((c, n) => LR.poster(s.films[n].title, s.films[n].year).then((u) => { if (!u) return; const im = c.querySelector('.rp'); im.onload = () => { im.hidden = false; c.classList.add('has-p'); c.parentElement.classList.add('has-p'); }; im.src = u; }));
                 area.style.opacity = '1';
                 const pickV = (v, extra = {}) => { answer(s, v, extra); };
                 area.querySelectorAll('[data-v]').forEach((b) => (b.onclick = () => {
