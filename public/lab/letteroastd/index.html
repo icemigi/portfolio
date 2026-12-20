@@ -453,6 +453,34 @@
         .fp-stats b { display: block; margin-bottom: 4px; font-size: 40px; font-weight: 700; line-height: .9; letter-spacing: -0.045em; text-transform: none; color: #f3e7d0; }
         .fp-stats b small { margin-left: 2px; font-size: .5em; color: var(--or); vertical-align: .55em; }
         .fp-url { margin: 22px 0 0; padding: 12px 14px; }
+
+        /* ---------- v12 : vraies matières : planches en bois, plastique rayé, papier des étiquettes ---------- */
+        .vhs .case { background-image: url(textures/grain.png), linear-gradient(180deg, #161616, #080808); background-size: 180px, auto; background-blend-mode: overlay, normal; }
+        .vhs .gloss::before { content: ''; position: absolute; inset: 0; background: url(textures/grain.png) 0 0/160px; mix-blend-mode: multiply; opacity: .22; }
+        .vhs .gloss::after { content: ''; position: absolute; inset: 0; background: url(textures/rayures.png) 0 0/260px; mix-blend-mode: screen; opacity: .28; }
+        /* lumière : une seule source, le plafonnier au-dessus du rayon ; plus de reflets en diagonale */
+        .vhs .gloss { background: radial-gradient(70% 55% at var(--lx, 35%) var(--ly, -10%), rgba(255, 244, 228, .10), transparent 70%), linear-gradient(180deg, rgba(255, 244, 228, .05), transparent 30%, transparent 70%, rgba(0, 0, 0, .22)); opacity: 1; transition: none; }
+        .vhs:hover .gloss { opacity: 1; background-position: 0 0; }
+        .vhs .case::before, .vhs .case::after { background: rgba(255, 255, 255, .05); height: 2px; }
+        .sv::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(255, 244, 228, .07), transparent 28%, transparent 62%, rgba(0, 0, 0, .32)), url(textures/grain.png) 0 0/150px; mix-blend-mode: soft-light; opacity: .7; }
+        .sv { box-shadow: 0 10px 14px -6px rgba(0, 0, 0, .7), 0 2px 3px rgba(0, 0, 0, .5); }
+        .vhs .price, .vhs .rew { background-image: url(textures/grain.png); background-size: 120px; background-blend-mode: soft-light; }
+        @media (min-width: 1100px) {
+            .shelf .row { position: relative; border-bottom: 0; box-shadow: none; background: radial-gradient(70% 90% at 50% 0%, rgba(255, 228, 190, .07), transparent 75%); }
+            .shelf .row + .row { margin-top: 40px; }
+            .shelf .row::after { content: ''; position: absolute; left: -4px; right: -4px; bottom: -24px; height: 24px; border-radius: 1px;
+                background: linear-gradient(180deg, rgba(255, 238, 215, .32) 0, rgba(255, 238, 215, .14) 6px, rgba(0, 0, 0, .35) 6px, rgba(0, 0, 0, 0) 9px, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, .5)), url(textures/bois.jpg) 0 0/960px auto;
+                box-shadow: 0 1px 0 rgba(0, 0, 0, .7), 0 26px 30px -12px rgba(0, 0, 0, .85); }
+            .shelf .row::before { content: ''; position: absolute; left: 6px; right: 6px; bottom: 0; height: 14px; pointer-events: none;
+                background: radial-gradient(50% 100% at 50% 100%, rgba(0, 0, 0, .7), transparent); }
+        }
+        /* navigation du jeu : le retour aux projets et « recommencer » sur une même ligne, sous la bande de couleur */
+        html.kk-in body > a[href*="/work/"] { display: none !important; }
+        .snav { position: absolute; left: var(--m); top: calc(12px + var(--m) * .6); z-index: 4; display: flex; align-items: baseline; gap: 28px; }
+        .snav a, .snav .quit { position: static; color: var(--tx); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; }
+        .snav a:hover, .snav .quit:hover { color: var(--hi); }
+        /* ombres : la planche passe devant l'ombre des jaquettes, l'ombre reste sur le dessus de la planche */
+        @media (min-width: 1100px) { .shelf .row::after { z-index: 2; } .shelf .row::before { z-index: 1; } .sv { z-index: 1; box-shadow: 0 8px 10px -6px rgba(0, 0, 0, .75); } }
     </style>
 </head>
 <body>
@@ -489,7 +517,7 @@
 
     <div id="interactive-stage">
         <div class="shelf" aria-hidden="true" data-shelf></div>
-        <button type="button" class="quit" data-quit data-t="quit"></button>
+        <nav class="snav"><a href="/fr/work/" data-home>← Projets</a><button type="button" class="quit" data-quit data-t="quit"></button></nav>
         <p class="step-count" data-count></p>
         <div class="text-container"><div class="main-dialogue-text" id="dialogue-text"></div></div>
         <div class="action-area" id="action-area"></div>
@@ -521,6 +549,8 @@
     <script src="/lab/back.js"></script>
     <script src="jszip.min.js"></script>
     <script src="api.js"></script>
+    <script>{ const h = document.querySelector('[data-home]'), en = (new URLSearchParams(location.search).get('lang') || document.documentElement.lang) === 'en'; if (h) { h.href = en ? '/en/work/' : '/fr/work/'; h.textContent = en ? '← Work' : '← Projets'; } }</script>
+    <script>addEventListener('pointermove', (e) => { const v = e.target.closest && e.target.closest('.vhs'); if (!v) return; const r = v.getBoundingClientRect(); v.style.setProperty('--lx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%'); v.style.setProperty('--ly', ((e.clientY - r.top) / r.height * 60 - 20).toFixed(1) + '%'); });</script>
     <script>
     (() => {
         // langue : ?lang=en, sinon celle du navigateur ; bouton pour basculer
@@ -587,7 +617,7 @@
             if (F.total < 10) { err.textContent = t('few'); return; }
             S = LR.script(F, lang); A = {}; i = 0;
             S.filter((s) => s.kind === 'duel').forEach((s) => s.films.forEach((f) => LR.poster(f.title, f.year))); // affiches chargées d'avance
-            $('#stage-home').style.display = 'none'; stage.style.display = 'flex';
+            $('#stage-home').style.display = 'none'; stage.style.display = 'flex'; document.documentElement.classList.add('kk-in');
             // ton rayon : une étagère de cassettes avec tes propres films sur les tranches
             const PAL = ['#ff8000', '#00e054', '#40bcf4', '#e2a93b', '#b5462a', '#2f5d50', '#e9dcc0', '#5b3a29', '#24201c', '#c7562a', '#7b8b3a'];
             const nine = F.shelf.slice(0, 9);
@@ -652,7 +682,7 @@
         const KEEP = 'letteroastd:affiche:2'; // :2 : l'affiche épurée (une affiche gardée de l'ancienne version n'est pas remontrée)
         let file = 'letteroastd.png';
         function finish() {
-            stage.style.display = 'none';
+            stage.style.display = 'none'; document.documentElement.classList.remove('kk-in');
             const R = LR.score(F, A, lang), V = LR.verdict(F, A, lang), L = (fr, en) => (lang === 'en' ? en : fr);
             const nf = (v, d = 0) => Number(v).toLocaleString(lang === 'en' ? 'en-GB' : 'fr-FR', { maximumFractionDigits: d, minimumFractionDigits: d });
             const who = demo ? t('demoName') : F.username ? '@' + F.username : '—';
