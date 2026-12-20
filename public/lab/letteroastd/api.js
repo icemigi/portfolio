@@ -425,7 +425,7 @@
         ['Terence Fletcher', L('Il balance une chaise si t\'es pas au tempo. Toi, tu balances 2 étoiles.', 'He throws a chair if you\'re off tempo. You throw 2 stars.')]] },
       { s: F.avg != null && (F.avg >= 3.9 || F.high >= 0.45) ? 0.6 + (F.avg - 3.6) + F.high : 0, proof: L(`${pc(F.high)} de tes notes à 4,5 ★ ou plus`, `${pc(F.high)} of your ratings at 4.5 ★ or more`), c: [
         ['Forrest Gump', L('La vie, c\'est comme une boîte de chocolats. Pour toi, ils ont tous 4 étoiles.', 'Life is like a box of chocolates. To you, they all get 4 stars.')],
-        ['Olaf', L('Il fait des câlins à tout le monde, même à ceux qui le font fondre. Toi, c\'est 5 étoiles à tout le monde.', 'He hugs everyone, even what melts him. You give everyone 5 stars.')]] },
+        ['Olaf', L('Il adore tout, même l\'été qui va le faire fondre. Toi, tu mets 5 étoiles à tout.', 'He loves everything, even the summer that will melt him. You give everything 5 stars.')]] },
       { s: F.total >= 1000 ? 0.5 + F.total / 3000 : 0, proof: L(`${n(F.total)} films vus`, `${n(F.total)} films seen`), c: [
         ['Augustus Gloop', L('Le gamin qui bouffe tout dans la chocolaterie. Toi, c\'est pareil avec les films.', 'The kid who eats everything in the chocolate factory. You do the same with films.')],
         ['Obélix', L('Il est tombé dans la marmite quand il était petit. Toi, dans Letterboxd.', 'He fell into the cauldron as a baby. You fell into Letterboxd.')]] },
@@ -433,7 +433,7 @@
         ['Benjamin Button', L('Il est né vieux. Vu tes films, toi aussi.', 'He was born old. Judging by your films, so were you.')],
         ['Jacquouille', L('Il débarque du Moyen Âge et comprend rien à l\'époque. Toi, pareil passé 1990.', 'He lands from the Middle Ages and gets nothing about today. Same for you after 1990.')]] },
       { s: F.recent >= 0.4 ? 0.5 + F.recent : 0, proof: L(`${pc(F.recent)} de tes films sortis ces trois dernières années`, `${pc(F.recent)} of your films released in the last three years`), c: [
-        ['Brice de Nice', L('Il attend la vague que tout le monde attend. Toi, c\'est le film dont tout le monde parle.', 'He waits for the wave everyone\'s waiting for. You wait for the film everyone\'s talking about.')],
+        ['Brice de Nice', L('Lui, il suit la vague. Toi, tu suis la hype : le film dont tout le monde parle, t\'y es le premier.', 'He rides the wave. You ride the hype: whatever everyone\'s talking about, you\'re first in line.')],
         ['Regina George', L('Le mercredi, on s\'habille en rose. Toi, le mercredi, tu vas voir le film dont tout le monde parle.', 'On Wednesdays we wear pink. On Wednesdays you see the film everyone\'s talking about.')]] },
       { s: rw >= 0.15 ? 0.5 + rw * 2 : 0, proof: F.rewatch ? L(`${n(F.rewatches)} revisionnages, dont ${F.rewatch.f.title} ${F.rewatch.n + 1} fois`, `${n(F.rewatches)} rewatches, including ${F.rewatch.f.title} ${F.rewatch.n + 1} times`) : L(`${n(F.rewatches)} revisionnages`, `${n(F.rewatches)} rewatches`), c: [
         ['Doctor Strange', L(`Il revit la même boucle jusqu'à ce que Dormammu craque. Toi, c'est ${F.rewatch ? F.rewatch.f.title : 'le même film'}.`, `He relives the same loop until Dormammu cracks. You do it with ${F.rewatch ? F.rewatch.f.title : 'the same film'}.`)],
@@ -442,8 +442,8 @@
         ['Gollum', L('Il garde son précieux sans jamais s\'en servir. Ta watchlist, pareil.', 'He guards his precious and never uses it. Same with your watchlist.')],
         ['Scrat', L('Il court après son gland depuis cinq films sans jamais le croquer. Toi, c\'est ta watchlist.', 'He\'s chased that acorn for five films and never bitten it. That\'s your watchlist.')]] },
       { s: F.massacred.length >= 3 ? 0.5 + F.massacred.length / 6 : 0, proof: L(`${n(F.massacred.length)} classiques sous 2,5 ★${F.heresy ? `, dont ${F.heresy.title}` : ''}`, `${n(F.massacred.length)} classics under 2.5 ★${F.heresy ? `, including ${F.heresy.title}` : ''}`), c: [
-        ['Le Grinch', L('Il vole Noël à tout le monde. Toi, c\'est les classiques.', 'He steals Christmas from everyone. You steal the classics.')],
-        ['Thanos', L('Un claquement de doigts, et la moitié des chefs-d\'œuvre disparaissent.', 'One snap, and half the masterpieces are gone.')]] },
+        ['Le Grinch', L('Il déteste ce que tout le monde adore. Lui, c\'est Noël. Toi, c\'est les classiques.', 'He hates what everyone loves. For him it\'s Christmas. For you, the classics.')],
+        ['Thanos', L('Lui, il efface la moitié de l\'univers d\'un claquement de doigts. Toi, la moitié des classiques d\'une seule note.', 'He wipes out half the universe with a snap. You wipe out half the classics with one rating.')]] },
       { s: (F.entropy >= 0.75 && F.old >= 0.12) || (A.foreign?.v ?? 0) >= 6 ? 0.5 + F.entropy * 0.5 + F.old : 0, proof: L(`${F.decs.length} décennies${F.oldest ? `, et un film de ${F.oldest.year}` : ''}`, `${F.decs.length} decades${F.oldest ? `, and a film from ${F.oldest.year}` : ''}`), c: [
         ['Indiana Jones', L('Il déterre des trucs que personne n\'a touchés depuis des siècles. Toi, des films muets.', 'He digs up things nobody has touched in centuries. You dig up silent films.')],
         ['Lara Croft', L('Elle pille des tombeaux oubliés. Toi, des filmos tchèques des années 60.', 'She raids forgotten tombs. You raid 1960s Czech filmographies.')]] },
