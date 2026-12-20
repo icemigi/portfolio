@@ -10,7 +10,7 @@
     <link rel="canonical" href="https://kerningkastle.com/lab/letteroastd/" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@500;700&family=Permanent+Marker&display=swap">
     <style>
         /* Letteroastd : une affiche de cinéma. Titre géant coupé par le bord, texte calé à gauche,
            bandes orange / verte / bleue (les couleurs de Letterboxd) comme éléments graphiques, mentions en bloc-générique. */
@@ -481,6 +481,24 @@
         .snav a:hover, .snav .quit:hover { color: var(--hi); }
         /* ombres : la planche passe devant l'ombre des jaquettes, l'ombre reste sur le dessus de la planche */
         @media (min-width: 1100px) { .shelf .row::after { z-index: 2; } .shelf .row::before { z-index: 1; } .sv { z-index: 1; box-shadow: 0 8px 10px -6px rgba(0, 0, 0, .75); } }
+        /* ---------- l'affiche de cinéma (20/12) : « @pseudo dans » + ton personnage, la phrase qui fait le pont, le score dans les lauriers, le générique ---------- */
+        .aff { position: absolute; inset: 0; background: var(--ac, #ff8000); color: #16120e; }
+        .aff-in { position: absolute; left: 36px; right: 36px; top: 46px; font: 500 17px/1 Oswald, sans-serif; letter-spacing: .22em; text-transform: uppercase; text-align: center; }
+        .aff-in b { font-weight: 700; }
+        .aff-t { position: absolute; left: 18px; right: 18px; top: 86px; height: 370px; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 400 190px/.9 Anton, sans-serif; text-transform: uppercase; text-align: center; color: #16120e; }
+        .aff-t span { display: block; line-height: .9; }
+        .aff-l { position: absolute; left: 44px; right: 44px; top: 476px; height: 112px; margin: 0; font: 500 28px/1.12 Oswald, sans-serif; text-align: center; text-wrap: balance; }
+        .aff-sc { position: absolute; left: 50%; top: 600px; width: 320px; height: 170px; margin-left: -160px; display: flex; align-items: center; justify-content: center; }
+        .aff-sc svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .aff-sc div { position: relative; text-align: center; line-height: 1; }
+        .aff-sc b { display: block; font: 400 84px/.85 Anton, sans-serif; }
+        .aff-sc small { display: block; margin: 8px auto 0; font: 700 12px/1.15 Oswald, sans-serif; letter-spacing: .16em; text-transform: uppercase; max-width: 170px; }
+        .aff-bill { position: absolute; left: 30px; right: 30px; bottom: 76px; margin: 0; font: 500 15px/1.05 Oswald, sans-serif; text-transform: uppercase; text-align: center; transform: scaleY(1.3); transform-origin: 50% 100%; }
+        .aff-bill b { font-weight: 700; }
+        .aff-ft { position: absolute; left: 30px; right: 30px; bottom: 24px; display: flex; justify-content: space-between; align-items: center; font: 700 9px/1.1 Oswald, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+        .aff-ft i { display: inline-grid; place-items: center; width: 30px; height: 30px; margin-right: 8px; border: 2px solid #16120e; border-radius: 50%; font: 400 15px Anton, sans-serif; font-style: normal; vertical-align: middle; }
+        .aff-ft span:first-child { display: flex; align-items: center; }
+        .aff-ft b { font: 700 12px Geist, sans-serif; letter-spacing: 0; text-transform: none; }
     </style>
 </head>
 <body>
@@ -679,7 +697,7 @@
         let fpReady = Promise.resolve(), fpBlob = null, fpJob = null;
         const blob = () => (fpJob ??= fpReady.then(() => render()).then((b) => (fpBlob = b), (e) => { fpJob = null; throw e; }));
         // l'affiche est gardée dans le navigateur : un rechargement la remontre (« Recommencer » l'efface)
-        const KEEP = 'letteroastd:affiche:2'; // :2 : l'affiche épurée (une affiche gardée de l'ancienne version n'est pas remontrée)
+        const KEEP = 'letteroastd:affiche:3'; // :2 : l'affiche épurée (une affiche gardée de l'ancienne version n'est pas remontrée)
         let file = 'letteroastd.png';
         function finish() {
             stage.style.display = 'none'; document.documentElement.classList.remove('kk-in');
@@ -697,20 +715,17 @@
             // trois chiffres en grand, presque sans mots
             const stats = [[nf(F.total), L('films vus', 'films seen')], F.avg != null ? [`${nf(F.avg, 1)}<small>★</small>`, L('de moyenne', 'average')] : null,
                 [F.decs.length, L('décennies', 'decades')]].filter(Boolean);
+            const P = LR.persona(F, A, lang), accents = ['#ff8000', '#00e054', '#40bcf4'], ac = accents[num % 3];
+            const leaf = '<g><path d="M80 160c-34-20-54-56-52-98 3 34 21 68 55 92z"/><ellipse cx="44" cy="128" rx="13" ry="5.5" transform="rotate(-50 44 128)"/><ellipse cx="33" cy="104" rx="13" ry="5.5" transform="rotate(-70 33 104)"/><ellipse cx="29" cy="79" rx="13" ry="5.5" transform="rotate(-90 29 79)"/><ellipse cx="33" cy="54" rx="12" ry="5" transform="rotate(-110 33 54)"/><ellipse cx="62" cy="142" rx="13" ry="5.5" transform="rotate(-25 62 142)"/></g>';
             const card = $('[data-fp]');
-            card.innerHTML = `
-                <div class="fp-wall">${wall.map((f, i) => `<div class="tile" data-pt="${esc(f.title)}" data-py="${esc(f.year)}" style="background:${cols[i % 3]}">${esc(f.title)}</div>`).join('')}</div>
-                <div class="fp-shade"></div>
-                <div class="fp-bands"><i></i><i></i><i></i></div>
-                <p class="fp-head"><span>${t('present')}</span><span>n° ${String(num).padStart(4, '0')}</span></p>
-                <div class="fp-body">
-                    <p class="fp-in"><b>${esc(who)}</b> ${t('in')}</p>
-                    <h2 class="fp-title" data-fp-title>${esc(R.rank)}</h2>
-                    <div class="fp-sc"><b>${R.total}</b><span class="fp-scb"><em>/100</em><i></i><i></i><i></i></span></div>
-                    ${punch ? `<p class="fp-punch">${punch}</p>` : ''}
-                    <ul class="fp-stats">${stats.map(([v, l]) => `<li><b>${v}</b>${l}</li>`).join('')}</ul>
-                    <p class="fp-url"><span>${t('yours')}</span><b>→ kerningkastle.com/lab/letteroastd</b></p>
-                </div>`;
+            card.innerHTML = `<div class="aff" style="--ac:${ac}">
+                <p class="aff-in"><b>${esc(who)}</b> ${t('in')}</p>
+                <h2 class="aff-t" data-fp-title data-t2="${esc(P.name)}">${esc(P.name)}</h2>
+                <p class="aff-l">${esc(P.line)}</p>
+                <div class="aff-sc"><svg viewBox="0 0 320 170" aria-hidden="true" fill="#16120e">${leaf}<g transform="translate(320 0) scale(-1 1)">${leaf}</g></svg><div><b>${R.total}/100</b><small>${esc(R.rank)}</small></div></div>
+                <p class="aff-bill">${L('D\'après une histoire vraie', 'Based on a true story')} : <b>${esc(P.proof)}</b> · ${L('un film de', 'a film by')} <b>Letteroastd</b> · ${L('une production', 'a')} <b>kerningkastle</b>${L('', ' production')}</p>
+                <div class="aff-ft"><span><i>!</i>${L(`Déconseillé<br>aux moins de ${nf(F.total)} films`, `Not suitable<br>under ${nf(F.total)} films`)}</span><b>kerningkastle.com/lab/letteroastd</b></div>
+            </div>`;
             // à côté de l'affiche : ce que mesure chaque axe
             const axes = R.axes.map((a) => `<li><span>${a.name} · ${a.v}</span>${a.line} <em>${a.stat}</em></li>`).join('');
             show({ card: card.innerHTML, axes, file: `letteroastd-${demo ? 'exemple' : F.username || 'affiche'}.png` }, true);
@@ -729,8 +744,8 @@
                 img.onload = () => { el.className = ''; el.style.background = ''; el.replaceChildren(img); ok(); };
                 img.onerror = () => ok(); img.src = u + (u.includes('?') ? '&' : '?') + 'cors=1';
             })).catch(() => {})));
-            fpReady = Promise.race([posters, new Promise((ok) => setTimeout(ok, 8000))]).then(() => document.fonts.ready).then(() => { fitTitle(); fitBody(); });
-            fitTitle();
+            fpReady = Promise.race([posters, new Promise((ok) => setTimeout(ok, 8000))]).then(() => document.fonts.load('400 100px Anton')).then(() => document.fonts.ready).then(() => { fitTitle(); fitBody(); });
+            document.fonts.load('400 100px Anton').then(() => { fitTitle(); fitBody(); });
             // gardée une fois complète (affiches comprises)
             if (fresh) fpReady.then(() => { try { localStorage.setItem(KEEP, JSON.stringify({ card: card.innerHTML, axes: st.axes, file })); } catch { /* stockage plein ou bloqué */ } });
             // l'image est prête d'avance : « Partager » ouvre la feuille de partage tout de suite (Safari exige un geste récent)
@@ -739,14 +754,16 @@
         // titre : le plus grand possible sur deux lignes au plus
         function fitTitle() {
             const tt = $('[data-fp-title]'); if (!tt) return;
-            let z = 70; tt.style.fontSize = z + 'px'; while (tt.offsetHeight > z * 0.88 * 2 + 4 && z > 36) { z -= 2; tt.style.fontSize = z + 'px'; }
+            const w = (tt.dataset.t2 || tt.textContent).toUpperCase().split(/\s+/), cv = (fitTitle.c ??= document.createElement('canvas').getContext('2d'));
+            cv.font = '400 100px Anton'; const sets = []; (function rec(i, cur) { if (i === w.length) { sets.push(cur); return; } rec(i + 1, [...cur.slice(0, -1), cur[cur.length - 1] + ' ' + w[i]]); if (cur.length < 4) rec(i + 1, [...cur, w[i]]); })(1, [w[0]]);
+            let best = { f: 0, L: [w.join(' ')] };
+            for (const Ls of sets) { const mw = Math.max(...Ls.map((l) => cv.measureText(l).width)); const f = Math.min(490 / mw * 100, 350 / (Ls.length * 0.92), 220); if (f > best.f) best = { f, L: Ls }; }
+            tt.style.fontSize = best.f + 'px'; tt.innerHTML = best.L.map((l) => `<span>${esc(l)}</span>`).join('');
         }
         // rien ne dépasse du bas de l'affiche (le bandeau de l'adresse reste visible) : si c'est trop long, la phrase puis le score rétrécissent
         function fitBody() {
-            const card = $('[data-fp]'), body = card.querySelector('.fp-body'); if (!body) return;
-            const over = () => body.scrollHeight > body.clientHeight + 1;
-            const steps = [() => card.querySelector('.fp-punch')?.classList.add('sm'), () => card.querySelector('.fp-sc')?.classList.add('sm')];
-            for (const step of steps) { if (!over()) break; step(); }
+            const l = $('[data-fp] .aff-l'); if (!l) return; let z = 28; l.style.fontSize = z + 'px';
+            while (l.scrollHeight > 114 && z > 18) { z -= 1; l.style.fontSize = z + 'px'; }
         }
         // l'affiche (540 × 960) réduite pour tenir dans l'écran, sans défilement
         function fitPoster() {
