@@ -56,6 +56,9 @@
   const uriSlug = (u) => { const p = (u || '').split('/').filter(Boolean); return p[p.length - 1] || ''; };
   const inTop = (f) => { const a = slug(f.title), b = uriSlug(f.uri); return TOP.find((t) => t === a || t === b || (t.length > 6 && a.replace(/-/g, '') === t.replace(/-/g, ''))); };
   const inCine = (f) => { const a = slug(f.title), b = uriSlug(f.uri); return CINE.find((t) => t === a || t === b); };
+  // navets unanimes : une mauvaise note là-dessus, c'est du bon sens
+  const BAD = ['cats-2019','the-matrix-resurrections','fast-x','the-room','disaster-movie','morbius','madame-web','batman-and-robin','catwoman','dragonball-evolution','the-last-airbender','fantastic-four-2015','suicide-squad-2016','artemis-fowl','house-of-gucci','borderlands-2024','joker-folie-a-deux','argylle','the-flash-2023','black-adam','eternals','fifty-shades-of-grey','twilight','transformers-revenge-of-the-fallen','battlefield-earth','movie-43','emoji-movie','the-emoji-movie','space-jam-a-new-legacy','velma','kraven-the-hunter','red-one','the-crow-2024','venom-the-last-dance','snow-white-2025','war-of-the-worlds-2025'];
+  const isBad = (f) => { const a = slug(f.title), b = uriSlug(f.uri); return BAD.includes(a) || BAD.includes(b) || BAD.includes(`${a}-${f.year}`); };
   const pretty = (s) => s.replace(/-\d{4}$/, '').split('-').map((w) => (w.length > 2 || /^(i|ii)$/.test(w) ? w[0].toUpperCase() + w.slice(1) : w)).join(' ').replace(/^./, (c) => c.toUpperCase());
 
   // ---------- les chiffres ----------
@@ -138,11 +141,14 @@
     const delays = raw.diary.filter((f) => /^\d{4}-\d{2}-\d{2}$/.test(f.date) && /^\d{4}-\d{2}-\d{2}$/.test(f.logged || '')).map((f) => (new Date(f.logged) - new Date(f.date)) / 864e5).filter((d) => d >= 0).sort((a, b) => a - b);
     const logDelay = delays.length >= 10 ? delays[Math.floor(delays.length / 2)] : 0;
     const wlOld = (raw.watchlist || []).filter((f) => /^\d{4}/.test(f.added || '')).sort((a, b) => a.added.localeCompare(b.added))[0] || null;
-    const worst = [...rated].sort((a, b) => a.rating - b.rating)[0] || null;
+    // pire note : on ne s'en moque que si le film est réputé bon (panthéon) ; un navet unanime, on est d'accord avec toi
+    const famous = rated.filter((f) => (inTop(f) || inCine(f)) && f.rating <= 1.5).sort((a, b) => a.rating - b.rating)[0] || null;
+    const flop = rated.filter((f) => isBad(f) && f.rating <= 1.5).sort((a, b) => a.rating - b.rating)[0] || null;
+    const worst = famous;
     const Rs = [...R].sort((a, b) => a - b), minR = Rs.length ? Rs[0] : null, maxR = Rs.length ? Rs[Rs.length - 1] : null;
     const q10 = Rs.length ? Rs[Math.floor(Rs.length * 0.1)] : null, q90 = Rs.length ? Rs[Math.floor(Rs.length * 0.9)] : null;
     return {
-      cine, massacred, favLow, guilty, logDelay, wlOld, worst, minR, maxR, q10, q90, lists: raw.lists || 0,
+      flop, cine, massacred, favLow, guilty, logDelay, wlOld, worst, minR, maxR, q10, q90, lists: raw.lists || 0,
       hist, halves, canon, avgYear, newest, streak, streakEnd, active, months: mo, decAvg, trend, lastYearLabel: ly, wlRatio, nRated: R.length,
       years: Object.entries(yc).sort((a, b) => b[1] - a[1]), weekdays: wd, modeR: Object.entries(rc).sort((a, b) => b[1] - a[1]).map(([r, c]) => [+r, c]), dated: dd,
       sd, low, high, entropy: H / Math.log(12), old, revLen,
@@ -215,14 +221,15 @@
     const nd = (v, d = 1) => v.toLocaleString(lang === 'en' ? 'en-GB' : 'fr-FR', { maximumFractionDigits: d, minimumFractionDigits: d });
     const date = (d) => new Date(d).toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long' });
     const dateY = (d) => new Date(d).toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-    const st = (r) => (r == null ? '' : r === 0.5 ? L('½ étoile', '½ star') : `${stars(r)}`);
+    const st = (r) => (r == null ? '' : r === 0.5 ? L('½ étoile', '½ star') : r === 1 ? L('1 étoile', '1 star') : `${stars(r)}`);
     // réserve des bonnes réponses : jamais deux fois la même phrase dans une partie
     const GOOD = shuffle([L('Bonne mémoire. Tu triches ou quoi ?', 'Good memory. Are you cheating?'), L('Ok, t\'as révisé avant de venir.', 'Okay, you revised before coming.'),
       L('Bien vu. Tu passes trop de temps sur Letterboxd, toi.', 'Spot on. You spend way too much time on Letterboxd.'), L('Ouais. Flippant que tu saches ça.', 'Yep. Creepy that you know that.')]);
     let gi = 0; const good = () => GOOD[gi++ % GOOD.length];
     const S = [];
     S.push({ kind: 'say', text: V(L(`${n(F.total)} films. Ok. J'ai des questions.`, `${n(F.total)} films. Okay. I have questions.`),
-      F.worst && F.worst.rating <= 1 ? L(`${n(F.total)} films, dont ${F.worst.title} à ${st(F.worst.rating)}. Ça commence bien.`, `${n(F.total)} films, including ${F.worst.title} at ${st(F.worst.rating)}. Off to a great start.`) : null) });
+      F.worst ? L(`${n(F.total)} films, dont ${F.worst.title} à ${st(F.worst.rating)}. Ça commence bien.`, `${n(F.total)} films, including ${F.worst.title} at ${st(F.worst.rating)}. Off to a great start.`) : null,
+      F.flop ? L(`${n(F.total)} films. ${F.flop.title} à ${st(F.flop.rating)} : là-dessus, on est d'accord. Pour le reste, on va voir.`, `${n(F.total)} films. ${F.flop.title} at ${st(F.flop.rating)}: fair enough. The rest, we'll see.`) : null) });
 
     // --- bloc 1 : questions perso ---
     S.push({ kind: 'choice', id: 'vo', text: L('Un film étranger, tu le mates comment ?', 'A foreign film, how do you watch it?'),
