@@ -581,9 +581,14 @@
         .aff-pre { position: absolute; left: 36px; right: 36px; top: 22px; margin: 0; padding-bottom: 8px; border-bottom: 1.5px solid rgba(22, 18, 14, .35); font: 700 11px/1 Oswald, sans-serif; letter-spacing: .2em; text-transform: uppercase; text-align: center; }
         .aff-in { top: 52px !important; }
         .aff-sc em { display: block; margin: 0 0 6px; font: 700 9px/1 Oswald, sans-serif; letter-spacing: .18em; text-transform: uppercase; font-style: normal; }
+        /* retour aux projets : un lien du site, pas le bouton gris générique */
+        .pnav { position: fixed; left: var(--m); top: calc(12px + var(--m) * .6); z-index: 50; color: var(--tx); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; }
+        .pnav:hover { color: var(--hi); }
+        html.kk-in .pnav { display: none; }
     </style>
 </head>
 <body>
+    <a class="pnav" href="/fr/work/" data-home data-own-back>← Projets</a>
     <div class="stage-fullscreen" id="stage-home">
         <h1 class="home-title" aria-label="Letteroastd">Lettero<span class="l2">astd<span class="bands" aria-hidden="true"><i></i><i></i><i></i></span></span></h1>
         <div></div>
@@ -650,7 +655,7 @@
     <script src="/lab/back.js"></script>
     <script src="jszip.min.js"></script>
     <script src="api.js"></script>
-    <script>{ const h = document.querySelector('[data-home]'), en = (new URLSearchParams(location.search).get('lang') || document.documentElement.lang) === 'en'; if (h) { h.href = en ? '/en/work/' : '/fr/work/'; h.textContent = en ? '← Work' : '← Projets'; } }</script>
+    <script>{ const en = (new URLSearchParams(location.search).get('lang') || document.documentElement.lang) === 'en'; document.querySelectorAll('[data-home]').forEach((h) => { h.href = en ? '/en/work/' : '/fr/work/'; h.textContent = en ? '← Work' : '← Projets'; }); }</script>
     <script>addEventListener('pointermove', (e) => { const v = e.target.closest && e.target.closest('.vhs'); if (!v) return; const r = v.getBoundingClientRect(); v.style.setProperty('--lx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%'); v.style.setProperty('--ly', ((e.clientY - r.top) / r.height * 60 - 20).toFixed(1) + '%'); });</script>
     <script>
     (() => {
