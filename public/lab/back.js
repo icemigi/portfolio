@@ -5,7 +5,7 @@
 (() => {
   const night = () => { try { const t = localStorage.getItem('kk-theme'); if (t) return t === 'nuit'; } catch { /* */ } return matchMedia('(prefers-color-scheme: dark)').matches; };
   let a = null;
-  const paint = () => { if (!a) return; const n = window.kkNight; a.style.color = n ? '#ece5d8' : '#111'; a.style.background = n ? 'rgba(18,17,15,.92)' : 'rgba(243,243,243,.92)'; a.style.boxShadow = `0 0 0 1px ${n ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.08)'}`; };
+  const paint = () => { if (!a) return; const n = window.kkNight; a.style.color = n ? 'rgba(236,229,216,.62)' : 'rgba(17,17,17,.6)'; };
   const apply = () => { const n = night(); window.kkNight = n; document.documentElement.dataset.theme = n ? 'nuit' : 'jour'; paint(); dispatchEvent(new CustomEvent('kk:theme', { detail: { night: n } })); };
   apply();
   addEventListener('storage', (e) => { if (e.key === 'kk-theme' || e.key === null) apply(); });
@@ -27,8 +27,8 @@
   const lang = new URLSearchParams(location.search).get('lang') || (/^fr/i.test(document.documentElement.lang || navigator.language) ? 'fr' : 'en');
   a = document.createElement('a');
   a.href = `/${lang}/work/`; a.textContent = lang === 'fr' ? '← projets' : '← work'; a.setAttribute('aria-label', lang === 'fr' ? 'Retour aux projets' : 'Back to work');
-  a.style.cssText = 'position:fixed;left:16px;top:14px;z-index:2147483647;padding:6px 10px;font:12px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-0.02em;border-radius:3px;text-decoration:none';
+  a.style.cssText = 'position:fixed;left:24px;top:22px;z-index:2147483647;padding:4px 0;font:500 12px/1 Geist,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:none;text-decoration:none;transition:color .2s';
   paint();
-  a.onmouseenter = () => (a.style.color = '#FF8716'); a.onmouseleave = paint;
+  a.onmouseenter = () => (a.style.color = window.kkNight ? '#ece5d8' : '#111'); a.onmouseleave = paint;
   (document.body ? Promise.resolve() : new Promise((r) => addEventListener('DOMContentLoaded', r))).then(() => document.body.appendChild(a));
 })();
