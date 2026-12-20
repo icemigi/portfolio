@@ -672,14 +672,16 @@
                     el.style.backgroundImage = `linear-gradient(90deg, rgba(0,0,0,.25), rgba(255,255,255,.06) 40%, rgba(0,0,0,.3)), url("${u}")`; el.classList.add('has-p'); } catch { /* image sans CORS : on garde la couleur */ } };
                 im.src = u + (u.includes('?') ? '&' : '?') + 'cors=1'; });
             document.querySelectorAll('.spn').forEach((el) => { const f = rest.find((x) => x.title === el.dataset.t); if (f) paint(el, f); });
-            // jaquettes : sans affiche trouvée, pas de grand aplat ; le film est rangé en tranche, avec deux voisins
-            let extra = 18;
-            document.querySelectorAll('.sv').forEach((el, k) => LR.poster(nine[k].title, nine[k].year).then((u) => {
-                if (u) { const im = el.querySelector('img'); im.onload = () => { im.hidden = false; el.classList.add('has-p'); }; im.src = u; return; }
-                const mk = (f) => { const sp = document.createElement('span'); sp.className = 'spn'; sp.dataset.t = f.title; sp.style.setProperty('--c', '#2a241e'); sp.innerHTML = `<b>${esc2(f.title)}</b>`; paint(sp, f); return sp; };
-                const cube = el.parentElement, add = [F.shelf[extra % F.shelf.length], F.shelf[(extra + 1) % F.shelf.length], F.shelf[(extra + 2) % F.shelf.length]]; extra += 3;
-                el.replaceWith(mk(nine[k]), ...add.filter((f) => f && f.title !== nine[k].title).map(mk)); cube.classList.add('no-p');
-            }));
+            // jaquettes : sans affiche trouvée, on prend le film suivant de ta liste ; en dernier recours seulement, le film est rangé en tranche
+            const spare = rest.slice(18), used = new Set(nine.map((f) => f.title));
+            const take = () => { while (spare.length) { const f = spare.shift(); if (!used.has(f.title)) { used.add(f.title); return f; } } return null; };
+            const mk = (f) => { const sp = document.createElement('span'); sp.className = 'spn'; sp.dataset.t = f.title; sp.style.setProperty('--c', '#2a241e'); sp.innerHTML = `<b>${esc2(f.title)}</b>`; paint(sp, f); return sp; };
+            const fill = (el, f, tries) => LR.poster(f.title, f.year).then((u) => {
+                if (u) { el.dataset.title = f.title.toLowerCase().replace(/"/g, ''); el.querySelector('.sv-t').textContent = f.title; const im = el.querySelector('img'); im.onload = () => { im.hidden = false; el.classList.add('has-p'); }; im.src = u; return; }
+                const next = tries > 0 && take(); if (next) return fill(el, next, tries - 1);
+                el.replaceWith(mk(f));
+            });
+            document.querySelectorAll('.sv').forEach((el, k) => fill(el, nine[k], 6));
             say(t('read'), true); setTimeout(step, 900);
         }
         $('[data-quit]').onclick = () => location.reload();

@@ -159,7 +159,7 @@
       revs: raw.reviews.filter((r) => r.text && r.text.trim()).sort((a, b) => b.text.length - a.text.length), fives: rated.filter((f) => f.rating === 5).map((f) => f.title),
       duels: duelPairs(rated),
       // étagère du vidéoclub : tes films (les mieux notés d'abord, puis le reste), pour les tranches de cassettes
-      shelf: shuffle([...rated].sort((a, b) => b.rating - a.rating).slice(0, 40)).slice(0, 22).map((f) => ({ title: f.title, year: f.year, rating: f.rating })),
+      shelf: shuffle([...rated].sort((a, b) => b.rating - a.rating).slice(0, 60)).slice(0, 40).map((f) => ({ title: f.title, year: f.year, rating: f.rating })),
     };
   }
   function duelPairs(rated) {
