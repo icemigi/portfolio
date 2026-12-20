@@ -519,6 +519,12 @@
             .spn.has-p { background-color: var(--c); background-size: auto, 700% auto; background-position: 0 0, 18% 50%; }
             .spn.has-p::before { content: ''; position: absolute; inset: 0; background: var(--c); opacity: .55; }
         }
+        /* répliques : lignes équilibrées, pas de mot seul en bout de phrase, corps adapté à la longueur */
+        .main-dialogue-text { text-wrap: balance; max-width: 17em; }
+        .main-dialogue-text.long { font-size: clamp(26px, 3.6vw, 50px); max-width: 19em; }
+        .main-dialogue-text.xlong { font-size: clamp(24px, 2.9vw, 40px); max-width: 21em; }
+        /* duel : rien que l'affiche dans le boîtier, en attendant le vrai boîtier photographié */
+        .vhs .dvdbar, .vhs .specs, .vhs .code, .vhs .price, .vhs .rew { display: none !important; }
     </style>
 </head>
 <body>
@@ -689,10 +695,12 @@
         function say(text, reply) {
             document.querySelectorAll('.sv.out').forEach((x) => x.classList.remove('out'));
             const low = text.toLowerCase(); document.querySelectorAll('.sv').forEach((x) => { if (x.dataset.title.length > 2 && low.includes(x.dataset.title)) x.classList.add('out'); });
-            txt.className = 'main-dialogue-text' + (reply === 'reply' ? ' reply' : '');
+            // la ponctuation française reste collée à son mot (espace insécable), les lignes sont équilibrées, et le corps baisse quand la phrase est longue
+            const words = text.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').split(' ');
+            txt.className = 'main-dialogue-text' + (reply === 'reply' ? ' reply' : '') + (text.length > 150 ? ' xlong' : text.length > 95 ? ' long' : '');
             txt.innerHTML = '';
-            text.split(' ').forEach((w, k) => { const s = document.createElement('span'); s.className = 'word-fade'; if (/\d|★|½/.test(w)) s.classList.add('highlight'); s.textContent = w; s.style.animationDelay = `${k * 35}ms`; txt.appendChild(s); txt.appendChild(document.createTextNode(' ')); });
-            return text.split(' ').length * 35 + 120;
+            words.forEach((w, k) => { const s = document.createElement('span'); s.className = 'word-fade'; if (/\d|★|½/.test(w)) s.classList.add('highlight'); s.textContent = w; s.style.animationDelay = `${k * 35}ms`; txt.appendChild(s); txt.appendChild(document.createTextNode(' ')); });
+            return words.length * 35 + 120;
         }
         function cont(after) {
             area.innerHTML = `<div class="hint-text fade-in-up">${t('next')}</div>`; area.style.opacity = '1';
