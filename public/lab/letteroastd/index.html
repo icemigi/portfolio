@@ -515,7 +515,9 @@
             .spn { flex: none; width: 13px; height: 80%; position: relative; z-index: 1; background: var(--c); border-radius: 1px; display: flex; align-items: center; justify-content: center; overflow: hidden;
                 box-shadow: inset 1px 0 0 rgba(255, 255, 255, .12), inset -2px 0 0 rgba(0, 0, 0, .35), 0 6px 8px -4px rgba(0, 0, 0, .7); }
             .spn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 244, 228, .08), transparent 30%, rgba(0, 0, 0, .3)); }
-            .spn b { writing-mode: vertical-rl; transform: rotate(180deg); font: 700 8px/1 Oswald, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: rgba(18, 14, 10, .85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 88%; }
+            .spn b { writing-mode: vertical-rl; transform: rotate(180deg); font: 700 8px/1 Oswald, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: var(--tc, rgba(255, 248, 236, .7)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 88%; position: relative; z-index: 1; text-shadow: 0 0 2px rgba(0, 0, 0, .25); }
+            .spn.has-p { background-color: var(--c); background-size: auto, 700% auto; background-position: 0 0, 18% 50%; }
+            .spn.has-p::before { content: ''; position: absolute; inset: 0; background: var(--c); opacity: .55; }
         }
     </style>
 </head>
@@ -660,8 +662,16 @@
             // meuble de salon type Kallax : 3 × 3 cases, une jaquette de face par case, et deux tranches rangées à côté
             const rest = F.shelf.slice(9), esc2 = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
             $('[data-shelf]').innerHTML = [0, 1, 2].map((r) => `<div class="row">${nine.slice(r * 3, r * 3 + 3).map((f, k) => { const c = PAL[((r * 3 + k) * 7 + f.title.length) % PAL.length], j = (r * 3 + k) * 2;
-                const sp = [rest[j % Math.max(1, rest.length)], rest[(j + 1) % Math.max(1, rest.length)]].filter(Boolean).map((x, m) => `<span class="spn" style="--c:${PAL[(j + m * 5 + x.title.length) % PAL.length]}"><b>${esc2(x.title)}</b></span>`).join('');
+                const sp = [rest[j % Math.max(1, rest.length)], rest[(j + 1) % Math.max(1, rest.length)]].filter(Boolean).map((x, m) => `<span class="spn" data-t="${esc2(x.title)}" style="--c:#2a241e"><b>${esc2(x.title)}</b></span>`).join('');
                 return `<div class="cube">${(r + k) % 2 ? sp : ''}<div class="sv" data-title="${f.title.toLowerCase().replace(/"/g, '')}" style="--c:${c}"><span class="sv-t">${esc2(f.title)}</span><img alt="" hidden></div>${(r + k) % 2 ? '' : sp}</div>`; }).join('')}</div>`).join('');
+            // tranches : la couleur dominante de l'affiche du film (pixels moyens sur une vignette 8 × 8), titre clair ou foncé selon le fond
+            { const cv = document.createElement('canvas'); cv.width = cv.height = 8; const cx = cv.getContext('2d', { willReadFrequently: true });
+              document.querySelectorAll('.spn').forEach((el) => { const f = rest.find((x) => x.title === el.dataset.t); if (!f) return;
+                LR.poster(f.title, f.year).then((u) => { if (!u) return; const im = new Image(); im.crossOrigin = 'anonymous';
+                  im.onload = () => { try { cx.drawImage(im, 0, 0, 8, 8); const d = cx.getImageData(0, 0, 8, 8).data; let r = 0, g = 0, b = 0; for (let k = 0; k < d.length; k += 4) { r += d[k]; g += d[k + 1]; b += d[k + 2]; }
+                    r /= 64; g /= 64; b /= 64; el.style.setProperty('--c', `rgb(${r | 0},${g | 0},${b | 0})`); el.style.setProperty('--tc', 0.299 * r + 0.587 * g + 0.114 * b > 150 ? 'rgba(18,14,10,.85)' : 'rgba(255,248,236,.9)');
+                    el.style.backgroundImage = `linear-gradient(90deg, rgba(0,0,0,.25), rgba(255,255,255,.06) 40%, rgba(0,0,0,.3)), url("${u}")`; el.classList.add('has-p'); } catch { /* image sans CORS : on garde la couleur */ } };
+                  im.src = u + (u.includes('?') ? '&' : '?') + 'cors=1'; }); }); }
             document.querySelectorAll('.sv').forEach((el, k) => LR.poster(nine[k].title, nine[k].year).then((u) => { if (!u) return; const im = el.querySelector('img'); im.onload = () => { im.hidden = false; el.classList.add('has-p'); }; im.src = u; }));
             say(t('read'), true); setTimeout(step, 900);
         }
