@@ -148,6 +148,7 @@
     const Rs = [...R].sort((a, b) => a - b), minR = Rs.length ? Rs[0] : null, maxR = Rs.length ? Rs[Rs.length - 1] : null;
     const q10 = Rs.length ? Rs[Math.floor(Rs.length * 0.1)] : null, q90 = Rs.length ? Rs[Math.floor(Rs.length * 0.9)] : null;
     return {
+      favFilms: favs, killer: raw.reviews.filter((r) => r.rating != null && r.text.length >= 12 && r.text.length <= 170).sort((a, b) => a.rating - b.rating || a.text.length - b.text.length)[0] || null,
       flop, cine, massacred, favLow, guilty, logDelay, wlOld, worst, minR, maxR, q10, q90, lists: raw.lists || 0,
       hist, halves, canon, avgYear, newest, streak, streakEnd, active, months: mo, decAvg, trend, lastYearLabel: ly, wlRatio, nRated: R.length,
       years: Object.entries(yc).sort((a, b) => b[1] - a[1]), weekdays: wd, modeR: Object.entries(rc).sort((a, b) => b[1] - a[1]).map(([r, c]) => [+r, c]), dated: dd,

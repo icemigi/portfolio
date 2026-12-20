@@ -534,6 +534,45 @@
         .vhs .rr { position: absolute; inset: 0; background: url(textures/reflet.webp) center/100% 100% no-repeat; mix-blend-mode: screen; opacity: .45; pointer-events: none; transition: opacity .3s; }
         .vhs:hover .rr { opacity: .6; }
         .duel-wrap .dcap { display: block; }
+        /* ---------- carrousel de fin : 4 images au même format, même cadre ---------- */
+        .fp.flip > * { animation: fpIn .35s cubic-bezier(.2, .8, .2, 1); } @keyframes fpIn { from { opacity: 0; translate: 16px 0; } }
+        .cnav { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; }
+        .cnav button { width: 40px; height: 40px; border: 1px solid var(--ln); border-radius: 50%; background: none; color: var(--hi); font-size: 16px; cursor: pointer; }
+        .cnav button:hover { border-color: var(--hi); }
+        .cnav span { display: flex; gap: 8px; } .cnav i { width: 8px; height: 8px; border-radius: 50%; background: var(--ln); cursor: pointer; } .cnav i.on { background: var(--hi); }
+        .cs { position: absolute; inset: 0; background: #14181c; color: #fff; font-family: Geist, system-ui, sans-serif; }
+        .cs-hd, .cs-ft { position: absolute; left: 40px; right: 40px; display: flex; justify-content: space-between; align-items: center; font: 500 11px/1 Geist, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #9ab; }
+        .cs-hd { top: 34px; height: 30px; border-bottom: 1px solid #2c3440; } .cs-hd b { font: 700 15px/1 Geist, sans-serif; letter-spacing: -0.02em; text-transform: none; color: #fff; }
+        .cs-ft { bottom: 30px; height: 34px; border-top: 1px solid #2c3440; } .cs-ft i { display: flex; gap: 5px; } .cs-ft u { width: 9px; height: 9px; border-radius: 50%; }
+        .cs-ft u:nth-child(1) { background: #ff8000; } .cs-ft u:nth-child(2) { background: #00e054; } .cs-ft u:nth-child(3) { background: #40bcf4; }
+        .cs-lab { margin: 0; font: 500 11px/1 Geist, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #9ab; }
+        .cs > .cs-lab { position: absolute; left: 40px; top: 96px; }
+        .cs-big { position: absolute; left: 30px; right: 40px; top: 120px; display: flex; align-items: flex-end; justify-content: space-between; }
+        .cs-big b { font-size: 330px; font-weight: 700; line-height: .76; letter-spacing: -0.075em; }
+        .cs-big small { font: 500 22px/1 Geist, sans-serif; color: #9ab; padding-bottom: 10px; }
+        .cs-rk { position: absolute; left: 40px; right: 40px; top: 400px; } .cs-rk h3 { margin: 12px 0 0; font: 700 60px/1 Geist, sans-serif; letter-spacing: -0.045em; color: #ff8000; }
+        .cs-scale { position: absolute; left: 40px; right: 40px; top: 540px; }
+        .cs-bar { position: relative; height: 10px; background: #2c3440; border-radius: 5px; } .cs-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: linear-gradient(90deg, #40bcf4, #00e054 55%, #ff8000); }
+        .cs-bar u { position: absolute; top: -9px; width: 2px; height: 28px; margin-left: -1px; background: #fff; }
+        .cs-scale ol { list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid #2c3440; }
+        .cs-scale li { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid #2c3440; font: 500 16px/1.2 Geist, sans-serif; color: #9ab; } .cs-scale li span:last-child { font-size: 12px; }
+        .cs-scale li.on { color: #fff; } .cs-scale li.on span:first-child::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ff8000; margin-right: 10px; vertical-align: 2px; }
+        .cs-who { position: absolute; left: 40px; right: 40px; top: 126px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+        .cs-who h2 { margin: 0; font: 400 64px/.95 Anton, sans-serif; text-transform: uppercase; } .cs-who b { font: 400 64px/.95 Anton, sans-serif; color: #ff8000; }
+        .cs-fav { position: absolute; left: 40px; right: 40px; top: 290px; } .cs-fav > div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+        .cs-po { position: relative; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 3px; background: #1c2228; border: 1px solid #2c3440; }
+        .cs-po span { position: absolute; left: 8px; right: 8px; bottom: 8px; font: 500 10px/1.15 Geist, sans-serif; color: #9ab; text-transform: uppercase; }
+        .cs-po img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .cs-tab { position: absolute; left: 40px; top: 520px; width: 460px; border-collapse: collapse; }
+        .cs-tab td { padding: 12px 0; border-top: 1px solid #2c3440; font: 500 15px/1.2 Geist, sans-serif; vertical-align: baseline; }
+        .cs-tab td:first-child { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #9ab; width: 150px; } .cs-tab td:last-child { text-align: right; font-size: 12px; color: #9ab; }
+        .cs-tab tr:last-child td { border-bottom: 1px solid #2c3440; } .cs-tab b { font-weight: 700; } .cs .st { color: #00e054; }
+        .cs-rv { position: absolute; left: 40px; right: 40px; top: 124px; display: grid; grid-template-columns: 110px 1fr; gap: 18px; align-items: end; padding-bottom: 18px; border-bottom: 1px solid #2c3440; }
+        .cs-rv h3 { margin: 0; font: 700 30px/1 Geist, sans-serif; letter-spacing: -0.035em; } .cs-rv h3 small { font: 500 18px Geist, sans-serif; color: #9ab; margin-left: 8px; } .cs-rv p { margin: 10px 0 0; font-size: 24px; }
+        .cs-q { position: absolute; left: 40px; right: 40px; top: 340px; font: 500 46px/1.08 Geist, sans-serif; letter-spacing: -0.04em; quotes: '« ' ' »'; text-wrap: balance; } .cs-q.sm { font-size: 32px; line-height: 1.15; }
+        .cs-rep { position: absolute; left: 40px; right: 40px; top: 640px; padding-top: 18px; border-top: 1px solid #2c3440; display: grid; grid-template-columns: 40px 1fr; gap: 14px; }
+        .cs-rep i { width: 40px; height: 40px; border-radius: 50%; background: #ff8000; display: grid; place-items: center; font: 700 18px Geist, sans-serif; font-style: normal; color: #14181c; }
+        .cs-ans { margin: 10px 0 0; font: 400 52px/1 Anton, sans-serif; color: #ff8000; text-transform: uppercase; }
     </style>
 </head>
 <body>
@@ -589,6 +628,7 @@
         <div class="fp-fit" data-fp-fit><div class="fp" id="capture-target" data-fp></div></div>
         <div class="fp-side">
             <p class="billing" data-t="ready"></p>
+            <div class="cnav" data-cnav></div>
             <ul class="fp-axes" data-fp-axes></ul>
             <div class="fp-acts">
                 <button class="btn-action-primary" data-share data-t="share" hidden></button>
@@ -757,7 +797,7 @@
         let fpReady = Promise.resolve(), fpBlob = null, fpJob = null;
         const blob = () => (fpJob ??= fpReady.then(() => render()).then((b) => (fpBlob = b), (e) => { fpJob = null; throw e; }));
         // l'affiche est gardée dans le navigateur : un rechargement la remontre (« Recommencer » l'efface)
-        const KEEP = 'letteroastd:affiche:3'; // :2 : l'affiche épurée (une affiche gardée de l'ancienne version n'est pas remontrée)
+        const KEEP = 'letteroastd:affiche:4'; // :2 : l'affiche épurée (une affiche gardée de l'ancienne version n'est pas remontrée)
         let file = 'letteroastd.png';
         function finish() {
             stage.style.display = 'none'; document.documentElement.classList.remove('kk-in');
@@ -777,8 +817,7 @@
                 [F.decs.length, L('décennies', 'decades')]].filter(Boolean);
             const P = LR.persona(F, A, lang), accents = ['#ff8000', '#00e054', '#40bcf4'], ac = accents[num % 3];
             const leaf = '<g><path d="M80 160c-34-20-54-56-52-98 3 34 21 68 55 92z"/><ellipse cx="44" cy="128" rx="13" ry="5.5" transform="rotate(-50 44 128)"/><ellipse cx="33" cy="104" rx="13" ry="5.5" transform="rotate(-70 33 104)"/><ellipse cx="29" cy="79" rx="13" ry="5.5" transform="rotate(-90 29 79)"/><ellipse cx="33" cy="54" rx="12" ry="5" transform="rotate(-110 33 54)"/><ellipse cx="62" cy="142" rx="13" ry="5.5" transform="rotate(-25 62 142)"/></g>';
-            const card = $('[data-fp]');
-            card.innerHTML = `<div class="aff" style="--ac:${ac}">
+            const aff = `<div class="aff" style="--ac:${ac}">
                 <p class="aff-in"><b>${esc(who)}</b> ${t('in')}</p>
                 <h2 class="aff-t" data-fp-title data-t2="${esc(P.name)}">${esc(P.name)}</h2>
                 <p class="aff-l">${esc(P.line)}</p>
@@ -786,31 +825,69 @@
                 <p class="aff-bill">${L('D\'après une histoire vraie', 'Based on a true story')} : <b>${esc(P.proof)}</b> · ${L('un film de', 'a film by')} <b>Letteroastd</b> · ${L('une production', 'a')} <b>kerningkastle</b>${L('', ' production')}</p>
                 <div class="aff-ft"><span><i>!</i>${L(`Déconseillé<br>aux moins de ${nf(F.total)} films`, `Not suitable<br>under ${nf(F.total)} films`)}</span><b>kerningkastle.com/lab/letteroastd</b></div>
             </div>`;
+            // les autres images du carrousel : même cadre (fond Letterboxd, en-tête et pied fixes, filets)
+            const slides = [aff];
+            const RK = [[95, L('Palme d\'or', 'Palme d\'Or')], [85, L('Monstre sacré', 'Screen legend')], [72, L('Réalisateur', 'Director')], [58, L('Critique', 'Critic')], [42, L('Projectionniste', 'Projectionist')], [25, L('Stagiaire', 'Intern')], [0, L('Figurant', 'Extra')]];
+            const cur = RK.findIndex(([m]) => R.total >= m);
+            slides.push(`<p class="cs-lab">${L('Ton score de cinéphile', 'Your film-buff score')}</p><div class="cs-big"><b>${R.total}</b><small>/ 100</small></div>
+                <div class="cs-rk"><p class="cs-lab">${L(`Ton rang · ${7 - cur} sur 7`, `Your rank · ${7 - cur} of 7`)}</p><h3>${esc(R.rank)}</h3></div>
+                <div class="cs-scale"><div class="cs-bar"><i style="width:${R.total}%"></i><u style="left:${R.total}%"></u></div><ol>${RK.map(([m, n], k) => `<li${k === cur ? ' class="on"' : ''}><span>${n}</span><span>${m ? m : 0}</span></li>`).join('')}</ol></div>`);
+            const favs = (F.favFilms && F.favFilms.length ? F.favFilms : [...F.shelf].sort((a, b) => b.rating - a.rating)).slice(0, 4);
+            const row = (k, v, e) => `<tr><td>${k}</td><td><b>${v}</b></td><td>${e}</td></tr>`;
+            const rows = [row(L('Films vus', 'Films seen'), nf(F.total), F.avgYear ? L(`âge moyen ${F.avgYear}`, `average year ${F.avgYear}`) : ''),
+                F.avg != null ? row(L('Moyenne', 'Average'), `${nf(F.avg, 1)} <span class="st">★</span>`, F.avg < 3 ? L('sévère', 'harsh') : F.avg > 3.8 ? L('généreux', 'generous') : '') : '',
+                F.heresy ? row(L('Classique massacré', 'Murdered classic'), esc(F.heresy.title), `<span class="st">${LR.stars(F.heresy.rating) || '½'}</span>`) : '',
+                F.guilty ? row(L('Plaisir coupable', 'Guilty pleasure'), esc(F.guilty.title), L('liké, ', 'liked, ') + `<span class="st">${LR.stars(F.guilty.rating) || '½'}</span>`) : '',
+                F.rewatch ? row(L('Doudou', 'Comfort film'), esc(F.rewatch.f.title), L(`vu ${F.rewatch.n + 1} fois`, `seen ${F.rewatch.n + 1} times`)) : '',
+                F.streak >= 3 ? row(L('Record', 'Record'), L(`${F.streak} jours`, `${F.streak} days`), L('d\'affilée', 'in a row')) : '',
+                F.watchlist ? row('Watchlist', nf(F.watchlist), L('en attente', 'waiting')) : ''].filter(Boolean).slice(0, 7).join('');
+            slides.push(`<p class="cs-lab">${L('Ton récap', 'Your recap')} · ${esc(who)}</p><div class="cs-who"><h2>${esc(P.name)}</h2><b>${R.total}</b></div>
+                <div class="cs-fav"><p class="cs-lab">${F.favFilms && F.favFilms.length ? L('Tes 4 favoris', 'Your top 4') : L('Tes mieux notés', 'Your best rated')}</p><div>${favs.map((f) => `<div class="tile cs-po" data-pt="${esc(f.title)}" data-py="${esc(f.year)}"><span>${esc(f.title)}</span></div>`).join('')}</div></div>
+                <table class="cs-tab">${rows}</table>`);
+            if (F.killer) { const k = F.killer;
+                const rep = F.flop && F.flop.title === k.title ? L('Là-dessus, on est d\'accord.', 'Fair enough.') : k.rating <= 1 ? L('Le réal a lu ça. Il a changé de métier.', 'The director read that. He changed careers.') : k.rating <= 2.5 ? L('Dur. Mais on va pas te contredire.', 'Harsh. But we won\'t argue.') : L('Tout ça pour dire que t\'as aimé.', 'All that to say you liked it.');
+                slides.push(`<p class="cs-lab">${L('Ta review la plus assassine', 'Your most savage review')}</p>
+                    <div class="cs-rv"><div class="tile cs-po" data-pt="${esc(k.title)}" data-py="${esc(k.year)}"><span>${esc(k.title)}</span></div><div><h3>${esc(k.title)}<small>${esc(k.year)}</small></h3><p><span class="st">${LR.stars(k.rating) || '½'}</span></p></div></div>
+                    <q class="cs-q${k.text.length > 90 ? ' sm' : ''}">${esc(k.text)}</q>
+                    <div class="cs-rep"><i>L</i><div><p class="cs-lab">${L('Réponse de Letteroastd', 'Letteroastd replies')}</p><p class="cs-ans">${rep}</p></div></div>`); }
+            const tot = slides.length;
+            for (let n = 1; n < tot; n++) slides[n] = `<div class="cs"><div class="cs-hd"><b>letteroastd</b><span>0${n + 1} / 0${tot}</span></div>${slides[n]}<div class="cs-ft"><span>kerningkastle.com/lab/letteroastd</span><i><u></u><u></u><u></u></i></div></div>`;
             // à côté de l'affiche : ce que mesure chaque axe
             const axes = R.axes.map((a) => `<li><span>${a.name} · ${a.v}</span>${a.line} <em>${a.stat}</em></li>`).join('');
-            show({ card: card.innerHTML, axes, file: `letteroastd-${demo ? 'exemple' : F.username || 'affiche'}.png` }, true);
+            show({ slides, axes, file: `letteroastd-${demo ? 'exemple' : F.username || 'affiche'}` }, true);
         }
+        // le carrousel : une image à la fois, flèches, points, clavier et glisser ; « Télécharger » exporte l'image affichée
+        let ST = null, cur = 0;
         function show(st, fresh) {
-            const card = $('[data-fp]'); file = st.file;
-            card.innerHTML = st.card; $('[data-fp-axes]').innerHTML = st.axes;
+            ST = st; cur = 0; file = st.file;
+            $('[data-fp-axes]').innerHTML = st.axes;
             $('#stage-home').style.display = 'none';
             const fs = $('#final-stage'); fs.style.display = 'flex'; fs.classList.add('fade-in-up');
+            const nav = $('[data-cnav]'); nav.innerHTML = `<button type="button" data-cp aria-label="←">←</button><span>${st.slides.map((_, k) => `<i data-ck="${k}"></i>`).join('')}</span><button type="button" data-cn aria-label="→">→</button>`;
+            nav.querySelector('[data-cp]').onclick = () => go(cur - 1); nav.querySelector('[data-cn]').onclick = () => go(cur + 1);
+            nav.querySelectorAll('[data-ck]').forEach((d) => (d.onclick = () => go(+d.dataset.ck)));
             fitPoster(); addEventListener('resize', fitPoster);
-            // les affiches remplacent les tuiles une fois chargées. CORS : l'image doit pouvoir être exportée ; l'adresse est
-            // marquée pour ne pas reprendre la copie sans CORS déjà en cache (affiches vues pendant le jeu) ; 8 s au plus
-            const tiles = [...card.querySelectorAll('.fp-wall .tile')];
+            go(0);
+            if (fresh) fpReady.then(() => { try { localStorage.setItem(KEEP, JSON.stringify({ slides: st.slides, axes: st.axes, file })); } catch { /* stockage plein ou bloqué */ } });
+        }
+        function go(n) {
+            if (!ST) return; cur = (n + ST.slides.length) % ST.slides.length;
+            const card = $('[data-fp]'); card.innerHTML = ST.slides[cur];
+            document.querySelectorAll('[data-ck]').forEach((d, k) => d.classList.toggle('on', k === cur));
+            card.classList.remove('flip'); void card.offsetWidth; card.classList.add('flip');
+            // les affiches remplacent les tuiles une fois chargées (CORS pour l'export, 8 s au plus)
+            const tiles = [...card.querySelectorAll('.tile')];
             const posters = Promise.all(tiles.map((el) => LR.poster(el.dataset.pt, el.dataset.py).then((u) => u && new Promise((ok) => {
                 const img = new Image(); img.crossOrigin = 'anonymous'; img.alt = ''; img.decoding = 'async';
-                img.onload = () => { el.className = ''; el.style.background = ''; el.replaceChildren(img); ok(); };
+                img.onload = () => { el.classList.add('has-i'); el.style.background = ''; el.replaceChildren(img); ok(); };
                 img.onerror = () => ok(); img.src = u + (u.includes('?') ? '&' : '?') + 'cors=1';
             })).catch(() => {})));
             fpReady = Promise.race([posters, new Promise((ok) => setTimeout(ok, 8000))]).then(() => document.fonts.load('400 100px Anton')).then(() => document.fonts.ready).then(() => { fitTitle(); fitBody(); });
             document.fonts.load('400 100px Anton').then(() => { fitTitle(); fitBody(); });
-            // gardée une fois complète (affiches comprises)
-            if (fresh) fpReady.then(() => { try { localStorage.setItem(KEEP, JSON.stringify({ card: card.innerHTML, axes: st.axes, file })); } catch { /* stockage plein ou bloqué */ } });
-            // l'image est prête d'avance : « Partager » ouvre la feuille de partage tout de suite (Safari exige un geste récent)
             fpBlob = null; fpJob = null; blob().catch(() => {});
         }
+        addEventListener('keydown', (e) => { if (!ST || $('#final-stage').style.display === 'none') return; if (e.key === 'ArrowRight') go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1); });
+        { let x0 = null; const fit = $('[data-fp-fit]'); fit.addEventListener('pointerdown', (e) => (x0 = e.clientX)); fit.addEventListener('pointerup', (e) => { if (x0 != null && Math.abs(e.clientX - x0) > 40) go(cur + (e.clientX < x0 ? 1 : -1)); x0 = null; }); }
         // titre : le plus grand possible sur deux lignes au plus
         function fitTitle() {
             const tt = $('[data-fp-title]'); if (!tt) return;
@@ -849,7 +926,7 @@
         const SITE = 'https://kerningkastle.com/lab/letteroastd/';
         // copier le lien : pour le sticker « lien » d'une story Instagram
         { const cb = $('[data-copy]'); cb.onclick = () => navigator.clipboard?.writeText(SITE).then(() => { cb.textContent = t('copied'); setTimeout(() => (cb.textContent = t('copy')), 2000); }); }
-        const fname = () => file;
+        const fname = () => `${file}-${cur + 1}.png`;
         // le lien est posé dans la page le temps du clic (Firefox ne télécharge pas toujours depuis un lien détaché)
         const save = (blob) => { const a = document.createElement('a'); a.download = fname(); a.href = URL.createObjectURL(blob); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
         const shot = (node) => html2canvas(node, { backgroundColor: '#16120e', scale: 2, useCORS: true }).then((c) => c.toBlob(save, 'image/png'));
@@ -871,7 +948,7 @@
         }
         document.querySelectorAll('[data-restart]').forEach((b) => (b.onclick = () => { try { localStorage.removeItem(KEEP); } catch { /* */ } location.reload(); }));
         // au rechargement : l'affiche gardée revient directement
-        { let kept = null; try { kept = JSON.parse(localStorage.getItem(KEEP) || 'null'); } catch { /* */ } if (kept?.card) show(kept, false); }
+        { let kept = null; try { kept = JSON.parse(localStorage.getItem(KEEP) || 'null'); } catch { /* */ } if (kept?.slides) show(kept, false); }
 
         // ---------- fiche duo ----------
         function showDuo(A, B, isDemo) {
