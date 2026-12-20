@@ -499,6 +499,24 @@
         .aff-ft i { display: inline-grid; place-items: center; width: 30px; height: 30px; margin-right: 8px; border: 2px solid #16120e; border-radius: 50%; font: 400 15px Anton, sans-serif; font-style: normal; vertical-align: middle; }
         .aff-ft span:first-child { display: flex; align-items: center; }
         .aff-ft b { font: 700 12px Geist, sans-serif; letter-spacing: 0; text-transform: none; }
+        /* ---------- ton rayon devient un meuble de salon (type Kallax, bois sombre) : 3 × 3 cases, jaquettes et tranches ---------- */
+        @media (min-width: 1100px) {
+            .shelf { padding: 14px; gap: 14px; justify-content: stretch; border-radius: 2px;
+                background: linear-gradient(180deg, rgba(255, 238, 215, .10), rgba(0, 0, 0, .25)), url(textures/bois.jpg) 0 0/960px auto;
+                box-shadow: 0 40px 60px -24px rgba(0, 0, 0, .85), 0 0 0 1px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 240, 220, .12); }
+            .shelf::before { top: -28px; left: 0; content: 'TA VIDÉOTHÈQUE'; } html[lang=en] .shelf::before { content: 'YOUR SHELF'; }
+            .shelf .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 0; margin: 0; background: none; align-items: stretch; }
+            .shelf .row + .row { margin-top: 0; }
+            .shelf .row::before, .shelf .row::after { content: none; }
+            .cube { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 2px; padding: 0 8px; min-height: 0; overflow: visible;
+                background: linear-gradient(180deg, rgba(0, 0, 0, .55), rgba(0, 0, 0, .38)), url(textures/bois.jpg) 300px 60px/700px auto;
+                box-shadow: inset 0 16px 22px -8px rgba(0, 0, 0, .85), inset 10px 0 16px -10px rgba(0, 0, 0, .8), inset -10px 0 16px -10px rgba(0, 0, 0, .8), inset 0 -2px 0 rgba(255, 240, 220, .06); }
+            .cube .sv { height: 80%; max-height: none; width: auto; margin: 0; flex: none; z-index: 1; box-shadow: -4px 6px 10px -4px rgba(0, 0, 0, .7); }
+            .spn { flex: none; width: 13px; height: 80%; position: relative; z-index: 1; background: var(--c); border-radius: 1px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+                box-shadow: inset 1px 0 0 rgba(255, 255, 255, .12), inset -2px 0 0 rgba(0, 0, 0, .35), 0 6px 8px -4px rgba(0, 0, 0, .7); }
+            .spn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 244, 228, .08), transparent 30%, rgba(0, 0, 0, .3)); }
+            .spn b { writing-mode: vertical-rl; transform: rotate(180deg); font: 700 8px/1 Oswald, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: rgba(18, 14, 10, .85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 88%; }
+        }
     </style>
 </head>
 <body>
@@ -639,8 +657,11 @@
             // ton rayon : une étagère de cassettes avec tes propres films sur les tranches
             const PAL = ['#ff8000', '#00e054', '#40bcf4', '#e2a93b', '#b5462a', '#2f5d50', '#e9dcc0', '#5b3a29', '#24201c', '#c7562a', '#7b8b3a'];
             const nine = F.shelf.slice(0, 9);
-            $('[data-shelf]').innerHTML = [0, 1, 2].map((r) => `<div class="row">${nine.slice(r * 3, r * 3 + 3).map((f, k) => { const c = PAL[((r * 3 + k) * 7 + f.title.length) % PAL.length];
-                return `<div class="sv" data-title="${f.title.toLowerCase().replace(/"/g, '')}" style="--c:${c}"><span class="sv-t">${f.title}</span><img alt="" hidden></div>`; }).join('')}</div>`).join('');
+            // meuble de salon type Kallax : 3 × 3 cases, une jaquette de face par case, et deux tranches rangées à côté
+            const rest = F.shelf.slice(9), esc2 = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+            $('[data-shelf]').innerHTML = [0, 1, 2].map((r) => `<div class="row">${nine.slice(r * 3, r * 3 + 3).map((f, k) => { const c = PAL[((r * 3 + k) * 7 + f.title.length) % PAL.length], j = (r * 3 + k) * 2;
+                const sp = [rest[j % Math.max(1, rest.length)], rest[(j + 1) % Math.max(1, rest.length)]].filter(Boolean).map((x, m) => `<span class="spn" style="--c:${PAL[(j + m * 5 + x.title.length) % PAL.length]}"><b>${esc2(x.title)}</b></span>`).join('');
+                return `<div class="cube">${(r + k) % 2 ? sp : ''}<div class="sv" data-title="${f.title.toLowerCase().replace(/"/g, '')}" style="--c:${c}"><span class="sv-t">${esc2(f.title)}</span><img alt="" hidden></div>${(r + k) % 2 ? '' : sp}</div>`; }).join('')}</div>`).join('');
             document.querySelectorAll('.sv').forEach((el, k) => LR.poster(nine[k].title, nine[k].year).then((u) => { if (!u) return; const im = el.querySelector('img'); im.onload = () => { im.hidden = false; el.classList.add('has-p'); }; im.src = u; }));
             say(t('read'), true); setTimeout(step, 900);
         }
