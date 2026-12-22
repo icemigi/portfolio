@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Page cachée : envoyée en DM à ceux qui commentent « LISTE ». Ni dans le menu, ni dans le plan du site, ni sur Google. -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>La liste · premier bivouac · kern</title>
+<meta name="description" content="La check-list de ton premier bivouac.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: 'Instrument Sans'; src: url('/fonts/InstrumentSans-latin.woff2') format('woff2'); font-weight: 400 700; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: 'Instrument Sans'; src: url('/fonts/InstrumentSans-latin-ext.woff2') format('woff2'); font-weight: 400 700; font-display: swap; unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: 'Geist Mono'; src: url('/fonts/GeistMono-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+
+  /* Les réglages de la DA kern : à remplacer par le socle 2027 quand il sera tranché. */
+  :root {
+    --fond: #f4f2ee;
+    --encre: #111;
+    --gris: #6b6b6b;
+    --trait: #d9d6cf;
+    --accent: #ff8800;
+    --sans: 'Instrument Sans', system-ui, sans-serif;
+    --mono: 'Geist Mono', ui-monospace, monospace;
+    --marge: clamp(20px, 5vw, 48px);
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--fond); color: var(--encre); font-family: var(--sans); font-size: 17px; line-height: 1.45; }
+  main { max-width: 680px; margin: 0 auto; padding: var(--marge); padding-bottom: 120px; }
+
+  .sur-titre { font-family: var(--mono); font-size: 12px; text-transform: lowercase; color: var(--gris); margin: 0 0 24px; }
+  h1 { font-size: clamp(40px, 11vw, 72px); line-height: .95; letter-spacing: -.03em; font-weight: 600; margin: 0 0 20px; }
+  .intro { color: var(--gris); margin: 0 0 40px; max-width: 34em; }
+
+  .compteur { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 16px; background: var(--fond); border-bottom: 1px solid var(--encre); padding: 12px 0; margin: 0 0 8px; font-family: var(--mono); font-size: 13px; }
+  .compteur strong { font-weight: 400; color: var(--encre); }
+  .barre { flex: 1; height: 2px; background: var(--trait); }
+  .barre span { display: block; height: 100%; width: 0; background: var(--accent); }
+
+  section { margin: 40px 0 0; }
+  h2 { display: flex; justify-content: space-between; align-items: baseline; font-size: 22px; font-weight: 600; letter-spacing: -.01em; margin: 0 0 4px; }
+  h2 .n { font-family: var(--mono); font-size: 12px; font-weight: 400; color: var(--gris); }
+  .aparte { color: var(--gris); font-size: 15px; margin: 0 0 12px; }
+
+  ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--trait); }
+  li { border-bottom: 1px solid var(--trait); }
+  label { display: grid; grid-template-columns: 22px 1fr; gap: 14px; align-items: start; padding: 14px 0; cursor: pointer; }
+  input[type="checkbox"] { appearance: none; -webkit-appearance: none; width: 22px; height: 22px; margin: 1px 0 0; border: 1.5px solid var(--encre); border-radius: 0; background: transparent; display: grid; place-content: center; cursor: pointer; }
+  input[type="checkbox"]::after { content: '+'; font-family: var(--mono); font-size: 16px; line-height: 1; color: var(--fond); transform: rotate(45deg); }
+  input[type="checkbox"]:checked { background: var(--encre); }
+  input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .texte small { display: block; color: var(--gris); font-size: 14px; margin-top: 2px; }
+  input:checked + .texte { color: var(--gris); text-decoration: line-through; text-decoration-thickness: 1px; }
+
+  .note { margin: 56px 0 0; padding: 20px 0 0; border-top: 1px solid var(--encre); color: var(--gris); font-size: 15px; }
+  .note p { margin: 0 0 10px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 0; }
+  button { font: inherit; font-family: var(--mono); font-size: 13px; text-transform: lowercase; color: var(--encre); background: none; border: 1px solid var(--encre); border-radius: 0; padding: 10px 14px; cursor: pointer; }
+  button:hover { background: var(--encre); color: var(--fond); }
+  footer { margin: 56px 0 0; font-family: var(--mono); font-size: 12px; text-transform: lowercase; color: var(--gris); display: flex; flex-wrap: wrap; gap: 8px 20px; }
+  footer a { color: var(--encre); text-decoration: none; border-bottom: 1px solid var(--trait); }
+  footer a:hover { border-color: var(--encre); }
+
+  @media print {
+    body { background: #fff; font-size: 12px; }
+    main { padding: 0; max-width: none; }
+    .compteur, .actions, footer { display: none; }
+    section { break-inside: avoid; margin-top: 18px; }
+    label { padding: 6px 0; }
+    input:checked + .texte { text-decoration: none; color: inherit; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="sur-titre">kern.outdoor (la liste)</p>
+  <h1>Ton premier bivouac, la liste.</h1>
+  <p class="intro">Tout ce qu'il faut préparer et mettre dans ton sac pour une première nuit dehors. Coche au fur et à mesure : tes cases restent cochées sur ton téléphone. (Et si t'as pas tout, emprunte avant d'acheter.)</p>
+
+  <div class="compteur" aria-live="polite">
+    <span>(<strong id="fait">0</strong>/<span id="total">0</span>)</span>
+    <span class="barre" aria-hidden="true"><span id="progression"></span></span>
+    <span id="message">c'est parti</span>
+  </div>
+
+  <section>
+    <h2>Avant de partir <span class="n"></span></h2>
+    <p class="aparte">La moitié d'un bivouac réussi se joue chez toi.</p>
+    <ul>
+      <li><label><input type="checkbox" data-id="avant-rando"><span class="texte">Choisir une rando facile, pas trop loin, avec de l'eau sur le chemin</span></label></li>
+      <li><label><input type="checkbox" data-id="avant-droit"><span class="texte">Vérifier que t'as le droit de dormir là<small>Les règles changent selon les parcs, les communes et les terrains privés.</small></span></label></li>
+      <li><label><input type="checkbox" data-id="avant-tente"><span class="texte">Monter la tente une fois dans le salon</span></label></li>
+      <li><label><input type="checkbox" data-id="avant-matelas"><span class="texte">Tester le matelas une nuit par terre</span></label></li>
+      <li><label><input type="checkbox" data-id="avant-meteo"><span class="texte">Regarder la météo et l'heure du coucher du soleil</span></label></li>
+      <li><label><input type="checkbox" data-id="avant-carte"><span class="texte">Télécharger la carte et la trace hors ligne</span></label></li>
+      <li><label><input type="checkbox" data-id="avant-prevenir"><span class="texte">Dire à quelqu'un où tu vas et quand tu rentres</span></label></li>
+      <li><label><input type="checkbox" data-id="avant-charger"><span class="texte">Tout charger : téléphone, batterie externe, frontale</span></label></li>
+      <li><label><input type="checkbox" data-id="avant-peser"><span class="texte">Faire une rando test avec le sac chargé</span></label></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Dormir <span class="n"></span></h2>
+    <ul>
+      <li><label><input type="checkbox" data-id="dormir-tente"><span class="texte">Tente complète<small>Arceaux, sardines, haubans. Compte-les avant de partir.</small></span></label></li>
+      <li><label><input type="checkbox" data-id="dormir-matelas"><span class="texte">Matelas<small>Il compte autant que le duvet : c'est lui qui t'isole du sol.</small></span></label></li>
+      <li><label><input type="checkbox" data-id="dormir-duvet"><span class="texte">Duvet adapté à la nuit prévue<small>Regarde sa température de confort, pas sa température extrême.</small></span></label></li>
+      <li><label><input type="checkbox" data-id="dormir-oreiller"><span class="texte">Un oreiller<small>Ou une polaire roulée dans un sac. (Ça marche aussi.)</small></span></label></li>
+      <li><label><input type="checkbox" data-id="dormir-nuit"><span class="texte">Des vêtements secs réservés à la nuit</span></label></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Manger et boire <span class="n"></span></h2>
+    <ul>
+      <li><label><input type="checkbox" data-id="manger-rechaud"><span class="texte">Réchaud, cartouche de gaz et briquet<small>Teste-le dehors avant de partir.</small></span></label></li>
+      <li><label><input type="checkbox" data-id="manger-popote"><span class="texte">Popote, cuillère et couteau</span></label></li>
+      <li><label><input type="checkbox" data-id="manger-soir"><span class="texte">Repas du soir</span></label></li>
+      <li><label><input type="checkbox" data-id="manger-matin"><span class="texte">Petit-déj (et le café, évidemment)</span></label></li>
+      <li><label><input type="checkbox" data-id="manger-encas"><span class="texte">En-cas pour la marche</span></label></li>
+      <li><label><input type="checkbox" data-id="manger-eau"><span class="texte">Assez d'eau pour arriver jusqu'au prochain point d'eau</span></label></li>
+      <li><label><input type="checkbox" data-id="manger-filtre"><span class="texte">De quoi traiter l'eau<small>Filtre ou pastilles, si tu remplis dans la nature.</small></span></label></li>
+      <li><label><input type="checkbox" data-id="manger-dechets"><span class="texte">Un sac pour redescendre tes déchets</span></label></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>S'habiller <span class="n"></span></h2>
+    <p class="aparte">Le principe des trois couches : une qui respire, une qui tient chaud, une qui protège.</p>
+    <ul>
+      <li><label><input type="checkbox" data-id="habits-base"><span class="texte">Un t-shirt respirant<small>Pas en coton : il garde la transpiration et te refroidit.</small></span></label></li>
+      <li><label><input type="checkbox" data-id="habits-chaud"><span class="texte">Une couche chaude (polaire ou doudoune)</span></label></li>
+      <li><label><input type="checkbox" data-id="habits-pluie"><span class="texte">Une veste imperméable</span></label></li>
+      <li><label><input type="checkbox" data-id="habits-tete"><span class="texte">Bonnet, et gants selon la saison<small>Il fait plus froid la nuit qu'en journée, même l'été en montagne.</small></span></label></li>
+      <li><label><input type="checkbox" data-id="habits-chaussettes"><span class="texte">Une paire de chaussettes de rechange</span></label></li>
+      <li><label><input type="checkbox" data-id="habits-chaussures"><span class="texte">Des chaussures déjà faites à tes pieds</span></label></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Sécurité <span class="n"></span></h2>
+    <ul>
+      <li><label><input type="checkbox" data-id="secu-frontale"><span class="texte">Frontale, avec des piles neuves ou chargée</span></label></li>
+      <li><label><input type="checkbox" data-id="secu-trousse"><span class="texte">Trousse de secours</span></label></li>
+      <li><label><input type="checkbox" data-id="secu-couverture"><span class="texte">Couverture de survie</span></label></li>
+      <li><label><input type="checkbox" data-id="secu-batterie"><span class="texte">Téléphone et batterie externe</span></label></li>
+      <li><label><input type="checkbox" data-id="secu-soleil"><span class="texte">Crème solaire et lunettes de soleil</span></label></li>
+      <li><label><input type="checkbox" data-id="secu-numero"><span class="texte">Le 112 en tête<small>Le numéro d'urgence européen, qui marche depuis n'importe quel téléphone.</small></span></label></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Hygiène <span class="n"></span></h2>
+    <ul>
+      <li><label><input type="checkbox" data-id="hyg-papier"><span class="texte">Papier toilette et un petit sac pour le remporter</span></label></li>
+      <li><label><input type="checkbox" data-id="hyg-gel"><span class="texte">Gel hydroalcoolique</span></label></li>
+      <li><label><input type="checkbox" data-id="hyg-dents"><span class="texte">Brosse à dents et dentifrice</span></label></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Sur place <span class="n"></span></h2>
+    <ul>
+      <li><label><input type="checkbox" data-id="place-jour"><span class="texte">Arriver avant la nuit pour t'installer de jour</span></label></li>
+      <li><label><input type="checkbox" data-id="place-sol"><span class="texte">Choisir un sol plat, sans creux où l'eau stagne</span></label></li>
+      <li><label><input type="checkbox" data-id="place-feu"><span class="texte">Pas de feu<small>Dans la plupart des espaces naturels, c'est interdit.</small></span></label></li>
+      <li><label><input type="checkbox" data-id="place-trace"><span class="texte">Repartir sans laisser de trace</span></label></li>
+    </ul>
+  </section>
+
+  <div class="note">
+    <p>Cette liste est une base : adapte-la à la saison, à la météo et à ta rando. Pour le droit de bivouaquer, la règle du lieu passe avant tout.</p>
+    <div class="actions">
+      <button type="button" id="imprimer">imprimer</button>
+      <button type="button" id="effacer">tout décocher</button>
+    </div>
+  </div>
+
+  <footer>
+    <span>kern.outdoor</span>
+    <a href="https://www.tiktok.com/@kern.outdoor" rel="noopener">tiktok</a>
+    <a href="https://www.instagram.com/kern.outdoor" rel="noopener">instagram</a>
+  </footer>
+</main>
+
+<script>
+  (function () {
+    var CLE = 'kern-liste-bivouac-v1';
+    var cases = Array.prototype.slice.call(document.querySelectorAll('input[type="checkbox"]'));
+    var etat = {};
+
+    try { etat = JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) { etat = {}; }
+
+    function sauver() {
+      try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {}
+    }
+
+    function compter() {
+      var fait = cases.filter(function (c) { return c.checked; }).length;
+      var total = cases.length;
+      document.getElementById('fait').textContent = fait;
+      document.getElementById('total').textContent = total;
+      document.getElementById('progression').style.width = (total ? fait / total * 100 : 0) + '%';
+      document.getElementById('message').textContent =
+        fait === 0 ? "c'est parti" : fait === total ? 'bonne nuit dehors' : 'encore ' + (total - fait);
+      Array.prototype.forEach.call(document.querySelectorAll('section'), function (s) {
+        var c = s.querySelectorAll('input[type="checkbox"]');
+        var f = s.querySelectorAll('input[type="checkbox"]:checked').length;
+        s.querySelector('.n').textContent = '(' + f + '/' + c.length + ')';
+      });
+    }
+
+    cases.forEach(function (c) {
+      c.checked = !!etat[c.dataset.id];
+      c.addEventListener('change', function () {
+        if (c.checked) { etat[c.dataset.id] = true; } else { delete etat[c.dataset.id]; }
+        sauver();
+        compter();
+      });
+    });
+
+    document.getElementById('effacer').addEventListener('click', function () {
+      cases.forEach(function (c) { c.checked = false; });
+      etat = {};
+      sauver();
+      compter();
+    });
+
+    document.getElementById('imprimer').addEventListener('click', function () { window.print(); });
+
+    compter();
+  })();
+</script>
+</body>
+</html>
