@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Lien en bio de @kern.outdoor (TikTok et Instagram). Comme le reste du site hors accueil : pas dans les résultats de recherche. -->
+<meta name="robots" content="noindex">
+<title>kern · bivouac, randonnée & montagne</title>
+<meta name="description" content="Bivouac, randonnée et montagne : tous les liens de kern.outdoor.">
+<meta property="og:title" content="kern · bivouac, randonnée & montagne">
+<meta property="og:description" content="Bivouac, randonnée et montagne : tous les liens de kern.outdoor.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: 'Instrument Sans'; src: url('/fonts/InstrumentSans-latin.woff2') format('woff2'); font-weight: 400 700; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: 'Instrument Sans'; src: url('/fonts/InstrumentSans-latin-ext.woff2') format('woff2'); font-weight: 400 700; font-display: swap; unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: 'Geist Mono'; src: url('/fonts/GeistMono-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+
+  /* Mêmes réglages que /liste : à remplacer par le socle DA kern 2027. */
+  :root {
+    --fond: #f4f2ee;
+    --encre: #111;
+    --gris: #6b6b6b;
+    --trait: #d9d6cf;
+    --accent: #ff8800;
+    --sans: 'Instrument Sans', system-ui, sans-serif;
+    --mono: 'Geist Mono', ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; min-height: 100vh; background: var(--fond); color: var(--encre); font-family: var(--sans); font-size: 17px; line-height: 1.45; }
+  main { max-width: 520px; margin: 0 auto; padding: clamp(32px, 8vw, 64px) 20px 48px; }
+
+  .profil { display: grid; grid-template-columns: 72px 1fr; gap: 18px; align-items: center; margin: 0 0 32px; }
+  /* Photo de profil : déposer l'image dans /kern/photo.webp (carrée, 400 × 400) et remplacer le « k » par <img src="/kern/photo.webp" alt=""> */
+  .photo { width: 72px; height: 72px; border-radius: 50%; overflow: hidden; background: var(--encre); color: var(--fond); display: grid; place-content: center; font-size: 34px; font-weight: 600; line-height: 1; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  h1 { font-size: 34px; line-height: 1; letter-spacing: -.03em; font-weight: 600; margin: 0 0 6px; }
+  .bio { color: var(--gris); margin: 0; font-size: 16px; }
+
+  ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--encre); }
+  li { border-bottom: 1px solid var(--trait); }
+  li a { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: center; padding: 18px 0; min-height: 64px; color: inherit; text-decoration: none; }
+  li a:hover .nom, li a:focus-visible .nom { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  li a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .nom { font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+  .detail { grid-column: 1; color: var(--gris); font-size: 15px; }
+  .fleche { grid-row: 1 / span 2; grid-column: 2; font-family: var(--mono); font-size: 14px; color: var(--gris); }
+
+  .contact { margin: 40px 0 0; color: var(--gris); font-size: 15px; }
+  .contact p { margin: 0 0 4px; }
+  .contact a { color: var(--encre); }
+  footer { margin: 48px 0 0; font-family: var(--mono); font-size: 12px; text-transform: lowercase; color: var(--gris); }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <header class="profil">
+    <div class="photo" aria-hidden="true">k</div>
+    <div>
+      <h1>kern</h1>
+      <p class="bio">bivouac, randonnée & montagne. (ça grimpe des trucs ou quoi ?)</p>
+    </div>
+  </header>
+
+  <ul>
+    <li><a href="https://www.tiktok.com/@kern.outdoor" rel="noopener">
+      <span class="nom">TikTok</span><span class="detail">Conseils, guides et recos, chaque semaine</span><span class="fleche">(@kern.outdoor) ↗</span>
+    </a></li>
+    <li><a href="https://www.instagram.com/kern.outdoor" rel="noopener">
+      <span class="nom">Instagram</span><span class="detail">Les mêmes, plus les coulisses en story</span><span class="fleche">(@kern.outdoor) ↗</span>
+    </a></li>
+    <li><a href="https://www.komoot.com/fr-fr/user/4132060194821" rel="noopener">
+      <span class="nom">Komoot</span><span class="detail">Mes randos (pas mes spots secrets)</span><span class="fleche">↗</span>
+    </a></li>
+    <li><a href="/">
+      <span class="nom">Mon travail de designer</span><span class="detail">Celui qui fait les visuels du compte</span><span class="fleche">(kerningkastle) ↗</span>
+    </a></li>
+  </ul>
+
+  <div class="contact">
+    <p>Pour me parler d'autre chose que de bivouac :</p>
+    <p><a href="mailto:hello@kerningkastle.com">hello@kerningkastle.com</a></p>
+  </div>
+
+  <footer>kern.outdoor</footer>
+</main>
+</body>
+</html>
